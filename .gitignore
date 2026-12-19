@@ -1,0 +1,19 @@
+# dependencies and build output
+node_modules/
+dist/
+
+# secrets: copy .env.example to .env and never commit .env
+.env
+.env.*
+!.env.example
+
+# test output
+tests/shots/
+__pycache__/
+
+# editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

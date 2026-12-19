@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>MathBlot: find the mistake, understand fractions</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="MathBlot: a maths adventure where you catch a robot's mistakes. Picture puzzles, 8 fraction islands, for ages 7 to adult.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Lexend:wght@400;500;600&family=Patrick+Hand&display=swap" rel="stylesheet">
+</head><body>
+<div id="home">
+<header class="lp-nav"><div class="lp-w"><a class="logo" href="#h-top" aria-label="MathBlot home"><span class="bl" data-face="happy"></span>Math<i>Blot</i></a><nav><a href="#try">Try a puzzle</a><a href="#ages">Who it's for</a><a href="#parents">Parents</a><button class="lp-btn sm ghostw" id="cont" hidden>Continue</button><button class="lp-btn sm" data-start>Play free</button></nav></div></header>
+
+<section class="lp-hero" id="h-top">
+<div class="lp-w lp-hgrid">
+<div class="lp-htext">
+<h1>Learn fractions by catching a robot's mistakes.</h1>
+<p class="lp-lead">Blot the robot took the boat key, and he gets fractions wrong. Solve picture puzzles, spot his mistakes, and sail across 8 islands.</p>
+<div class="lp-acts" id="newacts"><button class="lp-btn big" data-start>Play free</button><a class="lp-btn big ghostw" href="#try">Try a puzzle</a></div>
+<div class="lp-acts" id="backacts" hidden><button class="lp-btn big" id="cont2">Continue playing</button><span class="lp-prog" id="prog"></span></div>
+<ul class="lp-chips"><li>Ages 7 to adult</li><li>No sign-up to try</li><li>10 minutes a day</li></ul>
+</div>
+<div class="lp-hart" aria-hidden="true"><div id="heroart"></div><div class="lp-blot bl" data-face="oops"></div><svg class="lp-key" viewBox="0 0 120 60"><circle cx="20" cy="30" r="15" fill="#ffcf33" stroke="#2a1f5c" stroke-width="5"/><circle cx="20" cy="30" r="5" fill="#fff" stroke="#2a1f5c" stroke-width="3"/><path d="M35 30h60M82 30v13M70 30v9" stroke="#2a1f5c" stroke-width="11" stroke-linecap="round"/><path d="M35 30h60M82 30v13M70 30v9" stroke="#ffcf33" stroke-width="5" stroke-linecap="round"/></svg><p class="lp-tag">"Pizza Island? Easy. Each slice is a quarter!"<small>Blot, with 4 slices that are not equal</small></p></div>
+</div>
+<svg class="lp-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40q120-36 240 0t240 0 240 0 240 0 240 0 240 0V80H0Z" fill="#fff8ec"/></svg>
+</section>
+
+<section class="lp-sec paper" id="try"><div class="lp-w">
+<h2>Try one right now.</h2>
+<p class="lp-sub">No sign-up. Pick a puzzle and see how MathBlot makes you think.</p>
+<div class="lp-tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="0">Cut the chocolate</button><button role="tab" aria-selected="false" data-tab="1">Catch Blot's mistake</button></div>
+<div class="lp-panel" data-panel="0">
+<div class="lp-game" id="choc">
+<p class="lp-q">Cut this chocolate into <b>3 equal pieces</b>. Tap the dotted lines to place your knife.</p>
+<svg viewBox="0 0 620 120" id="chocbar" role="img" aria-label="A chocolate bar with 12 squares"></svg>
+<p class="lp-count" id="choccount">1 piece</p>
+<div class="lp-gacts"><button class="lp-btn" id="chocgo">Check my cuts</button><button class="lp-btn ghostw" id="chocreset">Start again</button></div>
+<div class="lp-say" id="chocsay" aria-live="polite"><span class="bl" data-face="happy"></span><p>Take your time. Count the squares!</p></div>
+</div>
+</div>
+<div class="lp-panel" data-panel="1" hidden>
+<div class="sheet2" id="demo" aria-live="polite">
+<div class="peek bl" data-face="proud"></div><div class="say" id="say">I checked it twice. It's perfect!</div>
+<p class="qq" id="qq"></p><div class="wk" id="wk"></div>
+<p class="hint" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#f2503f" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16Z"/><path d="M14 6l3 3"/></svg>Tap the line where Blot went wrong.</p>
+<div class="fix" id="fix"></div>
+<div class="more" id="more" hidden><button class="cta sm" data-start>Play free</button><button class="ghost" id="nextq">Try another</button></div>
+</div>
+</div>
+</div></section>
+
+<section class="lp-sec" id="ages"><div class="lp-w">
+<h2>Made for every age.</h2>
+<p class="lp-sub">The same islands, explained in the way that fits you.</p>
+<div class="lp-ages">
+<article style="--c:#ff8a3c"><svg viewBox="0 0 120 90" aria-hidden="true"><circle cx="40" cy="48" r="30" fill="#ffe08a" stroke="#2a1f5c" stroke-width="4"/><path d="M40 48V18A30 30 0 0 1 68 58Z" fill="#f2503f" stroke="#2a1f5c" stroke-width="4" stroke-linejoin="round"/><path d="M92 20l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1Z" fill="#ffcf33" stroke="#2a1f5c" stroke-width="3.500" stroke-linejoin="round"/></svg><h3>Children</h3><p>Pictures first, then numbers. Stars, pets and a boss hunt keep them coming back.</p></article>
+<article style="--c:#36a9e1"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="14" y="16" width="92" height="60" rx="10" fill="#fff" stroke="#2a1f5c" stroke-width="4"/><path d="M30 60l16-18 14 10 26-24" fill="none" stroke="#36a9e1" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="86" cy="28" r="6" fill="#ffcf33" stroke="#2a1f5c" stroke-width="3"/></svg><h3>Teens and adults</h3><p>A 2-minute check finds your real level, so you skip what you know and fix only the gaps.</p></article>
+<article style="--c:#22b08a"><svg viewBox="0 0 120 90" aria-hidden="true"><rect x="22" y="10" width="76" height="72" rx="10" fill="#fff" stroke="#2a1f5c" stroke-width="4"/><path d="M36 32h48M36 48h32M36 64h40" stroke="#c9c2ee" stroke-width="6" stroke-linecap="round"/><circle cx="84" cy="62" r="14" fill="#22b08a" stroke="#2a1f5c" stroke-width="4"/><path d="M78 62l4 4 8-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Parents and teachers</h3><p>See which idea is still shaky, and see the day it gets fixed.</p></article>
+</div>
+</div></section>
+
+<section class="lp-sec sea" id="journey"><div class="lp-w">
+<h2>Every island is a small adventure.</h2>
+<p class="lp-sub">It starts gentle and gets harder, so you really have to think.</p>
+<ol class="lp-steps" id="steps"></ol>
+</div></section>
+
+<section class="lp-sec paper" id="islands"><div class="lp-w">
+<h2>8 islands. All of fractions.</h2>
+<p class="lp-sub">From cutting a pizza fairly to dividing fractions. Each island has 2 chapters, a puzzle lab and a boss.</p>
+<div class="lp-isl" id="islrow"></div>
+<div class="lp-next"><span class="bl" data-face="think"></span><p><b>After fractions:</b> decimals and percentages, times tables, ratio, and how maths works inside AI.</p></div>
+</div></section>
+
+<section class="lp-sec ink" id="how"><div class="lp-w">
+<h2>You think first. Then Blot answers.</h2>
+<p class="lp-sub">Answer apps do the work for you. MathBlot turns it around.</p>
+<ol class="lp-how">
+<li><b>You answer first</b><span>Blot doesn't peek. Your own answer earns the stars.</span></li>
+<li><b>Blot gives his answer</b><span>Sometimes right, often wrong, always sure of himself.</span></li>
+<li><b>You decide who's right, and why</b><span>Picking the reason is where the real learning happens.</span></li>
+</ol>
+<div class="lp-why">
+<p>Finding mistakes in worked examples helped students remember better a week later than solving problems alone. <a href="https://dfki.de/web/forschung/projekte-publikationen/publikation/8598" target="_blank" rel="noopener">Read the study</a></p>
+<p>Understanding fractions at age 10 predicts algebra and overall maths results in high school. <a href="https://www.cmu.edu/news/stories/archives/2012/june/june15_mathsuccess.html" target="_blank" rel="noopener">Read the research</a></p>
+</div>
+</div></section>
+
+<section class="band" id="parents" style="background:#ebe9fb"><div class="lp-w h-rep">
+<div><h2>See what is understood, not just stars.</h2><p class="sub">Every answer tells us something. The report names the exact idea that is still confusing, and shows when it gets fixed.</p>
+<ul class="pts">
+<li><svg viewBox="0 0 30 30" fill="none" stroke="#6a53ea" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="15" r="12"/><path d="M15 8v8l5 3"/></svg><span>10 calm minutes a day. No timers, no ads, no pay-to-win.</span></li>
+<li><svg viewBox="0 0 30 30" fill="none" stroke="#6a53ea" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 24V12M13 24V6M20 24v-9M27 24H3"/></svg><span>The same short check before and after, so improvement is real.</span></li>
+<li><svg viewBox="0 0 30 30" fill="none" stroke="#6a53ea" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="13" width="20" height="13" rx="3"/><path d="M10 13V9a5 5 0 0 1 10 0v4"/></svg><span>Progress stays on your device. Nothing is shared.</span></li>
+</ul></div>
+<div class="card"><span class="tag2">Example report</span><h3>Week 2, Intermediate</h3>
+<div class="row2"><span>Catches Blot's mistakes</span><b>8 of 10</b><i><u style="width:80%"></u></i><span>Trusts correct working</span><b>9 of 10</b><i><u style="width:90%"></u></i></div>
+<div class="flag w"><svg width="24" height="24" viewBox="0 0 24 24" fill="#f2503f"><circle cx="12" cy="12" r="11"/><path d="M12 6v8M12 17v1" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg><span><b>Still working on</b>Thinks a bigger bottom number means a bigger fraction.</span></div>
+<div class="flag g"><svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#128a5c"/><path d="M7 12l3.500 3.500L17 9" stroke="#fff" stroke-width="2.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Fixed this week</b>Adding fractions with the same bottom number.</span></div>
+</div>
+</div></section>
+
+<section class="lp-end"><div class="lp-w"><div class="lp-endart"><span class="bl" data-face="happy"></span></div><h2>Blot is waiting on Pizza Island.</h2><p class="lp-sub">Free to start. Two quick questions, then you play.</p><button class="lp-btn big" data-start>Play free</button></div></section>
+<footer class="lp-foot"><div class="lp-w"><span>MathBlot. Fractions you really understand.</span><span>For ages 7 and up. Grown-ups welcome.</span></div></footer>
+
+<div id="setup" hidden role="dialog" aria-modal="true" aria-labelledby="sth"><div class="box" id="box"></div></div>
+</div>
+
+<div id="title"><h1>Math<span>Blot</span></h1><div class="low"><p id="tag">Think it through. Catch Blot's mistakes.</p><button id="play" class="go" disabled>Loading…</button><button id="mgo" disabled>My town</button></div></div>
+
+<div id="tags"></div>
+<div id="hud" hidden><button id="homeb" class="rnd" aria-label="Back to the day map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11l8-7 8 7v9h-5v-5H9v5H4Z"/></svg></button><button id="gu" class="gu">For parents</button><div class="mid"><div id="dots" role="img"></div><div id="task" hidden></div></div><button id="snd" class="rnd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path id="wav" d=""/></svg></button></div>
+
+<div id="pic" hidden></div>
+<div id="ui" hidden><div id="face" aria-hidden="true"></div><div class="talk" aria-live="polite"><button id="bub" aria-label="Hear it again"></button><div id="btns"></div></div></div>
+
+<div id="full" hidden></div>
+
+<script type="module" src="/src/main.js"></script>
+</body></html>

@@ -1,0 +1,133 @@
+#isl{position:fixed;inset:0;z-index:40;overflow-y:auto;overflow-x:hidden;background:#8fdcf2;color:#2a1f5c;font:500 18px/1.4 Lexend,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#isl[hidden]{display:none}
+#isl *{box-sizing:border-box}
+:where(#isl) button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-appearance:none;appearance:none;box-shadow:none;min-height:0;min-width:0;padding:0;border-radius:0;margin:0}
+#isl button:focus-visible{outline:4px solid #7a5cf0;outline-offset:3px}
+#isl h1,#isl h2{font:800 30px/1.05 "Baloo 2",sans-serif;margin:0}
+#isl.iv-map{background:radial-gradient(circle at 30% 20%,#b8ecfa 0,#8fdcf2 40%,#5fc6e6 100%)}
+#isl.iv-isl{background:linear-gradient(#bfeefc,#8fdcf2 55%,#6fd0ec)}
+#isl.iv-act,#isl.iv-done{background:#fff8ec;background-image:linear-gradient(#2a1f5c0d 1px,transparent 1px),linear-gradient(90deg,#2a1f5c0d 1px,transparent 1px);background-size:28px 28px}
+.ihead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;padding:max(14px,env(safe-area-inset-top)) 20px 12px;max-width:1100px;margin:auto}
+.ihead h1{flex:1}
+.iic{width:56px;height:56px;border-radius:18px!important;display:grid;place-items:center;background:#fff!important;box-shadow:0 4px 0 #2a1f5c;border:3px solid #2a1f5c!important;flex:none}
+.iic:active{transform:translateY(3px);box-shadow:0 1px 0 #2a1f5c}
+.ipill{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid #2a1f5c;border-radius:99px;padding:4px 14px 4px 8px;font:800 20px/1 "Baloo 2",sans-serif}
+.istars{display:inline-flex;gap:2px;vertical-align:middle}
+/* map */
+.imap{position:relative;height:min(74vh,640px);max-width:1100px;margin:0 auto}
+.imap.tall{height:1180px}
+.iroute{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.iland{box-shadow:none!important;background:none!important;min-height:0!important;padding:0!important;border-radius:0!important;position:absolute;transform:translate(-50%,-50%);width:170px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:0}
+.iland>svg{width:180px;height:auto;filter:drop-shadow(0 5px 0 #2a1f5c25)}
+.iland b{font:800 19px/1.05 "Baloo 2",sans-serif;margin-top:-6px;text-shadow:0 2px 0 #fff,0 -2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff}
+.iland span{display:flex;align-items:center;gap:4px;font:700 15px/1 "Baloo 2",sans-serif;background:#fff;border-radius:99px;padding:3px 10px;margin-top:4px;border:2px solid #2a1f5c}
+.iland.off{color:#6b6296}.iland.off span{border-color:#9b96bd;background:#f1f0f8}
+.iland.off>svg{filter:none}
+.iland em{font:700 13px/1 Lexend,sans-serif;font-style:normal;background:#2a1f5c;color:#fff;border-radius:99px;padding:4px 10px;margin-top:4px}
+.iland.cur>svg{animation:ibob 2.400s ease-in-out infinite}
+@keyframes ibob{50%{transform:translateY(-6px)}}
+.ifootbar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 18px;padding:10px 20px 34px;max-width:760px;margin:auto;text-align:center}
+.ifootbar p{flex:1 1 100%;margin:0;font-size:16px}
+.ilink{text-decoration:underline;text-underline-offset:4px;font-weight:600!important;padding:10px 6px!important}
+.itoast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#2a1f5c;color:#fff;padding:14px 22px;border-radius:18px;font-weight:600;max-width:min(90vw,460px);text-align:center;z-index:5;animation:iup .25s ease-out}
+@keyframes iup{from{opacity:0;transform:translate(-50%,10px)}}
+/* island */
+.iisl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;max-width:1100px;margin:auto;padding:0 20px 40px}
+.iscene{position:sticky;top:96px}
+.iscene svg{width:100%;height:auto}
+.itrail{list-style:none;margin:0;padding:6px 0;display:flex;flex-direction:column;gap:6px}
+.itrail li{display:flex;align-items:center;gap:14px}
+.itrail li.r{padding-left:70px}.itrail li.m{padding-left:35px}
+.inode{padding:0!important;min-width:0!important;width:78px;height:78px;border-radius:50%!important;display:grid;place-items:center;flex:none;background:#ff8a3c!important;border:4px solid #2a1f5c!important;box-shadow:0 6px 0 #2a1f5c}
+.inode:active{transform:translateY(4px);box-shadow:0 2px 0 #2a1f5c}
+.inode.k-learn{background:#36a9e1!important}.inode.k-practice{background:#22b08a!important}.inode.k-challenge{background:#ff8a3c!important}.inode.k-puzzle{background:#7a5cf0!important}.inode.k-boss{background:#f2503f!important;width:92px;height:92px}
+.inode.lock{background:#e4e0f5!important;color:#9b96bd;box-shadow:0 6px 0 #9b96bd;border-color:#9b96bd!important}
+.inode.now{animation:ipulse 1.600s ease-in-out infinite}
+@keyframes ipulse{50%{box-shadow:0 6px 0 #2a1f5c,0 0 0 10px #ffffff90}}
+.itrail li>span{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.itrail b{font:800 19px/1.1 "Baloo 2",sans-serif}
+.itrail small{font-size:14px;color:#4b4378;font-weight:600}
+/* activity */
+.ihead.act{gap:16px}
+.iprog{flex:1;height:18px;border-radius:99px;background:#e4e0f5;border:3px solid #2a1f5c;overflow:hidden}
+.iprog i{display:block;height:100%;background:#22b08a;border-radius:99px;transition:width .4s}
+.ikind{font:800 18px/1 "Baloo 2",sans-serif;background:#2a1f5c;color:#fff;border-radius:99px;padding:6px 14px}
+.k-boss .iprog i{background:#f2503f}.k-puzzle .iprog i{background:#7a5cf0}
+.ihunt{width:calc(100% - 40px);position:relative;height:84px;max-width:760px;margin:0 auto;display:flex;justify-content:space-around;align-items:flex-end;padding:0 60px 10px;background:linear-gradient(transparent 60%,#ffd29a 60%);border-radius:0 0 30px 30px}
+.ihunt i{width:22px;height:30px;border-radius:50% 50% 45% 45%;background:#e4e0f5;border:2px dashed #b9b2db}
+.ihunt i.on{background:#2a1f5c;border:0;transform:rotate(-12deg)}
+.irun{position:absolute;bottom:18px;width:70px;transform:translateX(-50%);transition:left .6s}
+.irun svg{width:70px;height:auto}
+#isl.iv-act{display:flex;flex-direction:column}#isl.iv-act>.ihead{width:100%}
+.iwork{flex:1 0 auto;width:100%;max-width:760px;margin:0 auto;padding:16px 20px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.ipic{width:100%;max-width:620px;height:auto}
+svg.ipic[viewBox="0 0 260 260"]{max-width:320px}
+.ipic.sm{max-width:150px}
+.tp{cursor:pointer}
+.tp:hover{filter:brightness(1.06)}
+.icount{text-align:center;margin:0;font:700 20px/1 "Baloo 2",sans-serif;color:#4b4378}
+.ichoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;width:100%}
+.ichoices.big{grid-template-columns:1fr 1fr;max-width:520px}
+.ich{background:#fff!important;border:4px solid #2a1f5c!important;border-radius:24px!important;padding:12px!important;box-shadow:0 6px 0 #2a1f5c;display:grid;place-items:center;min-height:86px;font:800 24px/1.1 "Baloo 2",sans-serif!important}
+.ich:active{transform:translateY(4px);box-shadow:0 2px 0 #2a1f5c}
+.ich svg{width:100%;max-height:200px}
+.ich.on{background:#fff2b8!important;box-shadow:0 6px 0 #2a1f5c,inset 0 0 0 5px #ffcf33}
+.ich.yes{background:#d8f6e4!important;border-color:#22b08a!important;box-shadow:0 6px 0 #22b08a}
+.ich.no{opacity:.45;background:#fde1dd!important}
+.ich:disabled{cursor:default}
+.ichoices.pick{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+.ipic.cake{max-width:140px}
+.irow{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;width:100%}
+.irow figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.irow figcaption{font-size:26px}
+.ilay{background:#ff8a3c!important;color:#fff!important;font:800 20px/1 "Baloo 2",sans-serif!important;border:3px solid #2a1f5c!important;border-radius:18px!important;padding:14px 20px!important;box-shadow:0 5px 0 #2a1f5c}
+.ilay.ghost{background:#fff!important;color:#2a1f5c!important}
+.ilay:disabled{opacity:.4}
+.ipair{display:flex;gap:18px;justify-content:center;width:100%}
+.ipz{display:flex;flex-direction:column;align-items:center;gap:4px;font:700 20px/1 "Baloo 2",sans-serif!important;flex:1;max-width:260px}
+.ipz svg{width:100%}
+.ilab{display:flex;align-items:center;gap:24px;background:#fff;border:4px solid #2a1f5c;border-radius:28px;padding:20px 28px}
+.ilab>.if{font-size:84px}
+.ilab p{margin:0;font-size:19px}
+.if{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font:800 1em/1 "Baloo 2",sans-serif;margin:0 .1em}
+.if u{text-decoration:none;padding:0 .12em}.if u:first-child{border-bottom:.08em solid currentColor;padding-bottom:.04em}
+.ifoot{position:sticky;bottom:0;width:100%;z-index:3;background:linear-gradient(#fff8ec00,#fff8ec 22px);display:flex;align-items:flex-end;gap:12px;padding:12px 20px max(16px,env(safe-area-inset-bottom));max-width:900px;margin:auto;pointer-events:none}
+.ifoot>*{pointer-events:auto}
+.iface{width:110px;flex:none}.iface svg{width:100%;height:auto}
+.italk{flex:1;display:flex;flex-direction:column;gap:10px}
+.ibub{margin:0;background:#fff;border:4px solid #2a1f5c;border-radius:26px 26px 26px 6px;padding:14px 20px;font-size:20px;box-shadow:0 6px 0 #2a1f5c30}
+.ibub.pop{animation:ipop .25s ease-out}
+@keyframes ipop{from{transform:scale(.96);opacity:.4}}
+.ibub small{color:#6b6296;font-size:16px}
+.ibub .if{font-size:1.1em}
+.ibtns{display:flex;flex-wrap:wrap;gap:10px}
+.ibtns:empty{display:none}
+.ibtns button{flex:1 1 auto;min-height:60px;padding:8px 20px!important;border-radius:20px!important;background:#fff!important;border:4px solid #2a1f5c!important;box-shadow:0 5px 0 #2a1f5c;font:700 19px/1.15 "Baloo 2",sans-serif!important;text-align:center}
+.ibtns button:active{transform:translateY(4px);box-shadow:0 1px 0 #2a1f5c}
+.ibtns .go{background:#22b08a!important;color:#fff!important}
+.ibtns .iopt{font-size:24px!important;min-width:90px}
+/* done & reward */
+.idone{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:40px 20px;max-width:560px;margin:auto;position:relative}
+.idone h2{font-size:40px}
+.idone p{margin:0;font-size:20px}
+.ibig{width:150px}.ibig svg{width:100%;height:auto}
+.inew{background:#fff;border:3px solid #2a1f5c;border-radius:20px;padding:12px 20px;font-weight:600}
+.ismall{font-size:17px!important;color:#4b4378}
+.idone .go,.idone .irow button{min-height:64px;padding:8px 34px!important;border-radius:22px!important;border:4px solid #2a1f5c!important;box-shadow:0 6px 0 #2a1f5c;font:800 22px/1 "Baloo 2",sans-serif!important;background:#fff!important}
+.idone .go{background:#22b08a!important;color:#fff!important}
+.iprize{display:flex;gap:18px;justify-content:center}
+.iconf{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.iconf i{position:absolute;left:50%;top:-20px;width:12px;height:18px;border-radius:3px;animation:ifall 2.600s var(--d) ease-in forwards;transform:rotate(var(--r))}
+@keyframes ifall{to{transform:translate(var(--x),110vh) rotate(calc(var(--r) + 540deg))}}
+@media(max-width:760px){
+ #isl h1{font-size:25px}.ihead{gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 10px}.iic{width:50px;height:50px}
+ .iland{width:150px}.iland>svg{width:124px}.iland b{font-size:17px}
+ .iisl{grid-template-columns:1fr;padding:0 14px 40px}.iscene{position:static;max-width:360px;margin:0 auto}
+ .itrail li.r{padding-left:46px}.itrail li.m{padding-left:23px}.inode{width:68px;height:68px}.inode.k-boss{width:80px;height:80px}.inode svg{width:44px}
+ .iwork{padding:10px 14px 18px;justify-content:flex-start}svg.ipic[viewBox="0 0 260 260"]{max-width:250px}.ifoot{padding:10px 12px max(12px,env(safe-area-inset-bottom));gap:6px}.iface{width:66px}
+ .ibub{font-size:18px;padding:12px 14px}.ibtns{gap:8px}.ibtns button{min-height:54px;font-size:18px!important;padding:6px 12px!important}.ibtns .iopt{font-size:22px!important;min-width:70px}
+ .ichoices{grid-template-columns:1fr 1fr;gap:10px}.ichoices:not(.big):has(> :nth-child(3):last-child){grid-template-columns:1fr 1fr 1fr}.ich{min-height:70px;padding:6px!important;border-radius:18px!important}
+ .ihunt{padding:0 30px 10px;height:72px}.irun svg{width:54px}.ikind{font-size:15px;padding:5px 10px}
+ .ilab{flex-direction:column;gap:10px;padding:16px}.ilab>.if{font-size:64px}.ipic.sm{max-width:96px}.irow{gap:8px}.idone h2{font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){#isl *{animation:none!important;transition:none!important}}
