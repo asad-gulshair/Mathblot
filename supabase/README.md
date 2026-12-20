@@ -8,11 +8,12 @@ parents can see reports.
 1. Create a project at https://supabase.com (free plan is enough to start).
 2. Open **SQL Editor**, paste `migrations/20261219000000_init.sql`, run it.
    (Or with the Supabase CLI: `supabase link` then `supabase db push`.)
-3. **Project Settings → API**: copy the Project URL and the `anon` public key.
+3. Copy the **Project URL** (click **Connect** at the top of the dashboard) and the
+   **publishable key** (**Settings → API Keys**, starts with `sb_publishable_`).
 4. In the project root, copy `.env.example` to `.env` and paste both values.
 5. Restart `npm run dev`.
 
-Never put the `service_role` key in `.env` or in the browser. It is only for
+Never put the secret key (`sb_secret_...`, called `service_role` in older projects) in `.env` or in the browser. It is only for
 server code such as the payment webhook.
 
 ## Tables

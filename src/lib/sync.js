@@ -1,35 +1,84 @@
-/* Cloud sync: copies saved progress to Supabase for a signed-in user.
+/* Cloud sync: copies saved progress to Supabase for the chosen learner.
    Progress is always saved in the browser first, so a slow or missing
    connection never blocks play. */
 import { supabase } from './supabase.js';
-import { onSave, saveState } from './storage.js';
+import { onSave, saveState, loadState } from './storage.js';
 
 const DELAY_MS = 2000;
+const LEARNER_KEY = 'mathblot.learner';
+const CHECKS_KEY = id => `mathblot.checksSent.${id}`;
+
 let learnerId = null;
 let pending = null;
 let timer = 0;
 let stop = null;
+const status = new Set();
+
+const setStatus = s => status.forEach(fn => { try { fn(s); } catch { /* ignore */ } });
+/** Listen for 'saving' | 'saved' | 'offline'. */
+export const onSyncStatus = fn => { status.add(fn); return () => status.delete(fn); };
+
+export const selectedLearner = () => { try { return localStorage.getItem(LEARNER_KEY); } catch { return null; } };
+export const setSelectedLearner = id => { try { id ? localStorage.setItem(LEARNER_KEY, id) : localStorage.removeItem(LEARNER_KEY); } catch { /* ignore */ } };
+
+/* stars per island step, as rows for island_progress */
+function islandRows(id, state) {
+  const n = state?.isl?.n || {};
+  return Object.entries(n).flatMap(([k, stars]) => {
+    const m = /^i(\d+)\.(\w+)$/.exec(k);
+    return m ? [{ learner_id: id, island: +m[1], step: m[2], stars: Math.max(0, Math.min(3, stars | 0)), updated_at: new Date().toISOString() }] : [];
+  });
+}
+
+/* checks taken since the last upload, as rows for check_results */
+function newCheckRows(id, state) {
+  const all = Array.isArray(state?.checks) ? state.checks : [];
+  let sent = 0;
+  try { sent = +localStorage.getItem(CHECKS_KEY(id)) || 0; } catch { /* ignore */ }
+  const fresh = all.slice(Math.min(sent, all.length));
+  return { rows: fresh.filter(c => c && c.step).map(c => ({ learner_id: id, start_step: Math.max(1, Math.min(16, c.step | 0)), score: Math.max(0, Math.min(8, c.right | 0)), mistakes: (c.codes || []).slice(0, 5) })), total: all.length };
+}
 
 async function push() {
   if (!supabase || !learnerId || !pending) return;
-  const state = pending;
+  const id = learnerId, state = pending;
   pending = null;
-  const { error } = await supabase
-    .from('progress')
-    .upsert({ learner_id: learnerId, state, updated_at: new Date().toISOString() });
+  setStatus('saving');
+  const now = new Date().toISOString();
+  const { error } = await supabase.from('progress').upsert({ learner_id: id, state, updated_at: now });
   if (error) {
     console.warn('Cloud save failed, will retry on the next save:', error.message);
     pending = pending || state;
+    setStatus('offline');
+    return;
   }
+  const rows = islandRows(id, state);
+  if (rows.length) {
+    const r = await supabase.from('island_progress').upsert(rows);
+    if (r.error) console.warn('Island stars not saved:', r.error.message);
+  }
+  const { rows: checks, total } = newCheckRows(id, state);
+  if (checks.length) {
+    const r = await supabase.from('check_results').insert(checks);
+    if (r.error) console.warn('Check results not saved:', r.error.message);
+    else try { localStorage.setItem(CHECKS_KEY(id), String(total)); } catch { /* ignore */ }
+  }
+  setStatus('saved');
 }
 
-/** Download a learner's progress and make it the local state. */
-export async function pullProgress(id) {
+/** The learner's progress in the cloud, or null. */
+export async function fetchProgress(id) {
   if (!supabase) return null;
   const { data, error } = await supabase.from('progress').select('state').eq('learner_id', id).maybeSingle();
   if (error) { console.warn('Could not load cloud progress:', error.message); return null; }
-  if (data?.state) saveState(data.state);
   return data?.state ?? null;
+}
+
+/** Upload a state as this learner's progress right away. */
+export async function uploadProgress(id, state) {
+  learnerId = id;
+  pending = state;
+  await push();
 }
 
 /** Start copying every save for this learner to the cloud. */
@@ -52,11 +101,13 @@ export function stopSync() {
   removeEventListener('pagehide', push);
 }
 
-/** If someone is already signed in, sync their first learner. Safe to call when offline. */
+/** On start-up: if someone is signed in and has chosen a learner, sync that learner. Safe offline. */
 export async function initSync() {
   if (!supabase) return;
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return;
-  const { data: learners } = await supabase.from('learners').select('id').order('created_at').limit(1);
-  if (learners?.[0]) startSync(learners[0].id);
+  const id = selectedLearner();
+  if (!session || !id) return;
+  startSync(id);
+  const s = loadState();
+  if (s) { pending = s; push(); }
 }

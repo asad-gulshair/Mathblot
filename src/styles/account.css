@@ -1,0 +1,64 @@
+/* sign in, create account, who's playing */
+#acct{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:#2a1f5c99;overflow-y:auto;font:500 17px/1.45 Lexend,system-ui,sans-serif;color:#2a1f5c}
+#acct[hidden]{display:none}
+#acct *{box-sizing:border-box}
+#acct button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;margin:0;min-width:0;min-height:0;box-shadow:none;border-radius:0}
+#acct button:focus-visible,#acct input:focus-visible{outline:4px solid #7a5cf0;outline-offset:2px}
+.ac-card{width:min(460px,100%);background:#fff8ec;border:4px solid #2a1f5c;border-radius:30px;box-shadow:0 10px 0 #2a1f5c;padding:20px 24px 24px;animation:acin .2s ease-out}
+@keyframes acin{from{transform:translateY(12px);opacity:0}}
+.ac-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;margin-bottom:6px}
+.ac-head h2{margin:0;text-align:center;font:800 27px/1.1 "Baloo 2",sans-serif}
+#acct .ac-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:#fff;border:3px solid #2a1f5c}
+.ac-sub{margin:0 0 14px;text-align:center;color:#4b4378;font-size:16px}
+.ac-tabs{display:flex;background:#fff;border:3px solid #2a1f5c;border-radius:18px;padding:4px;gap:4px;margin-bottom:16px}
+#acct .ac-tabs button{flex:1;padding:10px;border-radius:13px;font:700 17px/1 "Baloo 2",sans-serif}
+#acct .ac-tabs button[aria-selected=true]{background:#2a1f5c;color:#fff}
+.ac-form{display:flex;flex-direction:column;gap:12px}
+.ac-form label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.ac-form input[type=email],.ac-form input[type=password],.ac-form input:not([type]),.ac-form input[name=name]{font:500 18px/1.2 Lexend,sans-serif;padding:13px 14px;border:3px solid #2a1f5c;border-radius:16px;background:#fff;color:#2a1f5c;width:100%}
+.ac-form fieldset{border:0;margin:0;padding:0}
+.ac-form legend{font-weight:600;font-size:15px;margin-bottom:6px;padding:0}
+.ac-pills{display:flex;flex-wrap:wrap;gap:8px}
+.ac-pills label{flex-direction:row;font-weight:600}
+.ac-pills input{position:absolute;opacity:0;pointer-events:none}
+.ac-pills span{display:block;padding:9px 14px;border:3px solid #c9c2ee;border-radius:99px;background:#fff;cursor:pointer}
+.ac-pills input:checked+span{border-color:#2a1f5c;background:#2a1f5c;color:#fff}
+.ac-pills input:focus-visible+span{outline:4px solid #7a5cf0;outline-offset:2px}
+.ac-check{flex-direction:row!important;align-items:flex-start;gap:10px!important;font-weight:500!important;background:#fff;border:3px solid #c9c2ee;border-radius:16px;padding:10px 12px}
+.ac-check input{width:22px;height:22px;accent-color:#22b08a;flex:none;margin-top:1px}
+#acct .ac-go{width:100%;min-height:58px;background:#ffcf33;border:4px solid #2a1f5c;border-radius:18px;box-shadow:0 5px 0 #2a1f5c;font:800 21px/1 "Baloo 2",sans-serif;margin-top:4px}
+#acct .ac-go:active{transform:translateY(3px);box-shadow:0 2px 0 #2a1f5c}
+#acct .ac-go:disabled{opacity:.6;cursor:wait}
+#acct .ac-link{text-decoration:underline;text-underline-offset:4px;font-weight:600;font-size:15px;align-self:center;padding:8px}
+#acct .ac-skip{display:block;margin:10px auto 0;color:#4b4378}
+.ac-err{margin:0;background:#fdebe8;border:2px solid #f2503f;color:#a8291b;border-radius:14px;padding:10px 12px;font-size:15px}
+.ac-err[hidden]{display:none}
+.ac-ok{margin:0 0 10px;background:#e6f8ee;border:2px solid #22b08a;color:#0e6b47;border-radius:14px;padding:10px 12px;font-size:15px}
+.ac-fine{margin:0;font-size:13px;color:#6b6296;text-align:center}
+.ac-center{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.ac-center p{margin:0}
+.ac-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 16px}
+#acct .ac-kid{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 14px;background:#fff;border:3px solid #2a1f5c;border-radius:22px;box-shadow:0 5px 0 #2a1f5c}
+#acct .ac-kid:active{transform:translateY(3px);box-shadow:0 2px 0 #2a1f5c}
+#acct .ac-kid.on{background:#fffbea;box-shadow:0 5px 0 #ffcf33,0 0 0 3px #ffcf33}
+#acct .ac-kid b{font:800 21px/1.1 "Baloo 2",sans-serif;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acct .ac-kid small{font-size:13px;color:#6b6296}
+#acct .ac-add{border-style:dashed;box-shadow:none;background:#ffffffa0}
+.ac-av{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--c,#e4e0f5);color:#fff;font:800 32px/1 "Baloo 2",sans-serif;border:3px solid #2a1f5c}
+.ac-add .ac-av{background:#fff;color:#2a1f5c;border-style:dashed}
+.ac-av.big{width:96px;height:96px;font-size:48px}
+.ac-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-top:2px solid #e4e0f5;padding-top:12px;font-size:14px;color:#4b4378}
+.ac-foot b{color:#2a1f5c;word-break:break-all}
+/* entry buttons */
+#home .lp-acct{gap:6px}
+#home .lp-acct[hidden]{display:none}
+#isl .iacct b{font:800 24px/1 "Baloo 2",sans-serif}
+@media(max-width:520px){.ac-card{padding:16px 16px 20px;border-radius:24px}.ac-head h2{font-size:23px}#home .lp-acct span{display:none}}
+@media(prefers-reduced-motion:reduce){.ac-card{animation:none}}
+@media(max-width:520px){
+ #home .lp-nav nav{gap:8px}
+ #home .lp-nav .lp-btn.sm{white-space:nowrap;padding:9px 14px;font-size:17px}
+ #home .logo{font-size:23px}#home .logo .bl{width:34px}
+ #isl .ihead h1{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ #isl .ihead{gap:8px}#isl .ihead .iic{width:46px;height:46px}#isl .ipill{padding:3px 10px 3px 6px;font-size:18px}
+}

@@ -2,7 +2,7 @@
    The game passes in what it shares (saved state, sounds, Blot's face, voice...). */
 import {ART} from '../landing/art.js';
 
-export function createIslands({S,save,SFX,blot,speak,mark,ri,rnd,shuf,map,mathPlay,fracCheck,IC}){
+export function createIslands({S,save,SFX,blot,speak,mark,today,ri,rnd,shuf,map,mathPlay,fracCheck,IC}){
 const any=a=>a[ri(0,a.length-1)];
 const root=document.createElement('div');root.id='isl';root.hidden=true;document.body.append(root);
 /* ---------- saved progress ---------- */
@@ -11,17 +11,20 @@ if(!S.isl.n||typeof S.isl.n!=='object')S.isl.n={};
 if(!Array.isArray(S.isl.got))S.isl.got=[];
 const ISLANDS=[
  {id:1,name:'Pizza Island',ch:[1,2],col:'#ff8a3c',land:'#ffd29a',built:1},
- {id:2,name:'Sweet Shop Isle',ch:[3,4],col:'#ff6fa5',land:'#ffc6dc'},
- {id:3,name:'Frog Path',ch:[5,6],col:'#22b08a',land:'#bdeed6'},
+ {id:2,name:'Sweet Shop Isle',ch:[3,4],col:'#ff6fa5',land:'#ffc6dc',built:1},
+ {id:3,name:'Frog Path',ch:[5,6],col:'#22b08a',land:'#bdeed6',built:1},
  {id:4,name:'Balance Bay',ch:[7,8],col:'#36a9e1',land:'#c4e7fa'},
  {id:5,name:'Lighthouse Rock',ch:[9,10],col:'#f2503f',land:'#ffd0c8'},
  {id:6,name:'Bridge Harbour',ch:[11,12],col:'#7a5cf0',land:'#ddd3ff'},
  {id:7,name:'Market Cove',ch:[13,14],col:'#d99a00',land:'#ffe9a6'},
  {id:8,name:'Sky Workshop',ch:[15,16],col:'#2a1f5c',land:'#cfd3ec'}];
+const CHAP={1:['equal parts','unit fractions'],2:['counting parts','fraction of a group'],3:['number lines','comparing']};
 const NODES=[
- {id:'c1l',k:'learn',ch:0,t:'Learn: equal parts'},{id:'c1p',k:'practice',ch:0,t:'Practice: equal parts'},{id:'c1c',k:'challenge',ch:0,t:'Challenge: equal parts'},
- {id:'c2l',k:'learn',ch:1,t:'Learn: unit fractions'},{id:'c2p',k:'practice',ch:1,t:'Practice: unit fractions'},{id:'c2c',k:'challenge',ch:1,t:'Challenge: unit fractions'},
+ {id:'c1l',k:'learn',ch:0,t:'Learn'},{id:'c1p',k:'practice',ch:0,t:'Practice'},{id:'c1c',k:'challenge',ch:0,t:'Challenge'},
+ {id:'c2l',k:'learn',ch:1,t:'Learn'},{id:'c2p',k:'practice',ch:1,t:'Practice'},{id:'c2c',k:'challenge',ch:1,t:'Challenge'},
  {id:'pz',k:'puzzle',ch:2,t:'Puzzle Lab'},{id:'boss',k:'boss',ch:2,t:'Boss Hunt'}];
+const title=(i,n)=>n.ch<2?`${n.t}: ${CHAP[i][n.ch]}`:n.t;
+const isOpen=k=>{const x=ISLANDS[k];return!!x.built&&(k===0||done(ISLANDS[k-1].id)||(S.place|0)>=x.ch[0])};
 const st=(i,n)=>S.isl.n[`i${i}.${n}`]|0,setSt=(i,n,v)=>{const k=`i${i}.${n}`;S.isl.n[k]=Math.max(S.isl.n[k]|0,v);save()};
 const open=(i,k)=>k===0||st(i,NODES[k-1].id)>0;
 const stars=i=>NODES.reduce((a,n)=>a+st(i,n.id),0),done=i=>st(i,'boss')>0;
@@ -44,12 +47,24 @@ const norm=w=>{const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)};
 /* unequal pieces that are clearly (d=1) or only slightly (d=3) different */
 const uneven=(n,d=1)=>{const k=[.55,.4,.28][d-1]||.4;let w;do{w=norm([...Array(n)].map(()=>1+rnd(-k,k)))}while(Math.max(...w)/Math.min(...w)<[1.7,1.45,1.28][d-1]);return w};
 const even=n=>Array(n).fill(1/n);
-function bar(w,o={}){const W=600,H=o.h||92,x0=10,y0=12;let x=x0,s='';w.forEach((f,i)=>{const pw=f*W,on=o.sel&&o.sel.has(i);s+=`<rect ${o.tap?`data-p="${i}" class="tp"`:''} x="${x}" y="${y0}" width="${pw}" height="${H}" fill="${on?RED:(o.fill||CHOC2)}" stroke="${INK}" stroke-width="4"/>`;if(o.choc&&!on)for(let k=1;k<3;k++)s+=`<path d="M${x+6} ${y0+k*H/3}h${Math.max(0,pw-12)}" stroke="${CHOC}" stroke-width="2" opacity=".5"/>`;x+=pw});
+function bar(w,o={}){const W=600,H=o.h||92,x0=10,y0=12;let x=x0,s='';w.forEach((f,i)=>{const pw=f*W,on=o.sel&&o.sel.has(i);s+=`<rect ${o.tap?`data-p="${i}" class="tp"`:''} x="${x}" y="${y0}" width="${pw}" height="${H}" fill="${on?RED:(o.fill||CHOC2)}" stroke="${INK}" stroke-width="4"/>`;if(o.choc&&!on&&!o.num)for(let k=1;k<3;k++)s+=`<path d="M${x+6} ${y0+k*H/3}h${Math.max(0,pw-12)}" stroke="${CHOC}" stroke-width="2" opacity=".5"/>`;if(o.num)s+=`<text x="${x+pw/2}" y="${y0+H/2+11}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="${Math.min(34,pw*.6)}" fill="${on?'#fff':INK}" pointer-events="none">${i+1}</text>`;x+=pw});
  return`<svg viewBox="0 0 620 ${H+24}" class="ipic${o.cls?' '+o.cls:''}" role="img" aria-label="${o.label||'A bar cut into '+w.length+' parts'}">${s}</svg>`}
 function pizza(w,o={}){const R=112,c=130;let a=-Math.PI/2,s=`<circle cx="${c}" cy="${c}" r="${R+12}" fill="${CRU}" stroke="${INK}" stroke-width="4"/>`;
  w.forEach((f,i)=>{const b=a+f*Math.PI*2,on=o.sel&&o.sel.has(i),big=f>.5?1:0;s+=w.length===1?`<circle cx="${c}" cy="${c}" r="${R}" fill="${on?RED:CHE}" stroke="${INK}" stroke-width="3.500" ${o.tap?`data-p="${i}" class="tp"`:''}/>`:`<path ${o.tap?`data-p="${i}" class="tp"`:''} d="M${c} ${c}L${c+Math.cos(a)*R} ${c+Math.sin(a)*R}A${R} ${R} 0 ${big} 1 ${c+Math.cos(b)*R} ${c+Math.sin(b)*R}Z" fill="${on?RED:CHE}" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"/>`;
-  if(!on&&o.pep!==false){const m=(a+b)/2;s+=`<circle cx="${c+Math.cos(m)*R*.62}" cy="${c+Math.sin(m)*R*.62}" r="${Math.min(11,f*90)}" fill="#e2553f" opacity=".85" pointer-events="none"/>`}a=b});
+  if(o.num){const m=(a+b)/2;s+=`<text x="${c+Math.cos(m)*R*.62}" y="${c+Math.sin(m)*R*.62+10}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="${Math.min(30,f*160)}" fill="${on?'#fff':INK}" pointer-events="none">${i+1}</text>`}
+  else if(!on&&o.pep!==false){const m=(a+b)/2;s+=`<circle cx="${c+Math.cos(m)*R*.62}" cy="${c+Math.sin(m)*R*.62}" r="${Math.min(11,f*90)}" fill="#e2553f" opacity=".85" pointer-events="none"/>`}a=b});
  return`<svg viewBox="0 0 260 260" class="ipic${o.cls?' '+o.cls:''}" role="img" aria-label="${o.label||'A pizza cut into '+w.length+' slices'}">${s}</svg>`}
+/* sweets: N sweets, optionally shared into g jars; hi jars are lit up; tap/sel for tapping single sweets */
+const SWC=['#ff6fa5','#ffcf33','#36a9e1','#22b08a','#7a5cf0','#ff8a3c'];
+function sweet(x,y,i,on,tap){const c=SWC[i%SWC.length];return`<g ${tap?`data-p="${i}" class="tp"`:''} transform="translate(${x} ${y})"><circle r="20" fill="transparent"/><path d="M-13 0l-9-8v16ZM13 0l9-8v16Z" fill="${c}" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/><circle r="11" fill="${c}" stroke="${INK}" stroke-width="2.500"/><path d="M-5-4q5-4 10 0" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round" opacity=".8"/>${on?`<circle r="17" fill="none" stroke="${RED}" stroke-width="4"/>`:''}</g>`}
+function sweets(N,o={}){const g=o.g||0,sel=o.sel||new Set;let s='',W,H;
+ if(g){const per=N/g,cols=per<=4?2:per<=6?3:per<=9?3:4,rows=Math.ceil(per/cols),jw=cols*40+24,jh=rows*40+30,gap=18,perRow=g<=4?g:Math.ceil(g/2),jr=Math.ceil(g/perRow);W=perRow*(jw+gap)+gap;H=jr*(jh+gap)+gap;
+  for(let j=0;j<g;j++){const jx=gap+(j%perRow)*(jw+gap),jy=gap+Math.floor(j/perRow)*(jh+gap),lit=j<(o.hi||0);
+   s+=`<rect x="${jx}" y="${jy+8}" width="${jw}" height="${jh-8}" rx="18" fill="${lit?'#fff2b8':'#ffffffc0'}" stroke="${lit?'#e0a800':INK}" stroke-width="${lit?5:3}"/><rect x="${jx+14}" y="${jy}" width="${jw-28}" height="14" rx="5" fill="${lit?'#ffcf33':'#c9c2ee'}" stroke="${INK}" stroke-width="3"/>`;
+   if(o.jarNum)s+=`<text x="${jx+jw/2}" y="${jy+jh+4}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="16" fill="${INK}" opacity=".6">jar ${j+1}</text>`;
+   for(let q=0;q<per;q++){const i=j*per+q;s+=sweet(jx+32+(q%cols)*40,jy+34+Math.floor(q/cols)*40,i,sel.has(i),o.tap)}}}
+ else{const cols=o.cols||(N<=8?4:N<=12?4:N<=15?5:N<=24?6:7),rows=Math.ceil(N/cols),G=58;W=cols*G+16;H=rows*G+16;for(let i=0;i<N;i++)s+=sweet(8+G/2+(i%cols)*G,8+G/2+Math.floor(i/cols)*G,i,sel.has(i),o.tap)}
+ return`<svg viewBox="0 0 ${W} ${H+(o.jarNum?14:0)}" class="ipic sweets" style="max-width:${Math.min(560,W*1.5)}px" role="img" aria-label="${N} sweets${g?` in ${g} jars`:''}">${s}</svg>`}
 /* square cakes: 4 equal parts in different ways, or 4 unequal parts */
 const CAKE={grid:{eq:1,p:['M10 10h60v60H10Z','M70 10h60v60H70Z','M10 70h60v60H10Z','M70 70h60v60H70Z']},rows:{eq:1,p:['M10 10h120v30H10Z','M10 40h120v30H10Z','M10 70h120v30H10Z','M10 100h120v30H10Z']},diag:{eq:1,p:['M10 10L130 10L70 70Z','M130 10L130 130L70 70Z','M130 130L10 130L70 70Z','M10 130L10 10L70 70Z']},
  cross:{eq:0,p:['M10 10h40v80H10Z','M50 10h80v80H50Z','M10 90h40v40H10Z','M50 90h80v40H50Z']},steps:{eq:0,p:['M10 10h120v18H10Z','M10 28h120v40H10Z','M10 68h120v26H10Z','M10 94h120v36H10Z']},half:{eq:0,p:['M10 10h60v120H10Z','M70 10h60v40H70Z','M70 50h60v40H70Z','M70 90h60v40H70Z']}};
@@ -61,29 +76,38 @@ function leave(){root.hidden=true;root.innerHTML='';window.__pause3d=0;try{speec
 /* the map of all islands */
 const POS={wide:[[8,64],[21,30],[34,66],[47,30],[60,66],[73,30],[86,66],[94,26]],tall:[[28,6],[70,18],[28,30],[70,42],[28,54],[70,66],[28,78],[70,90]]};
 const blob=ART.blob,islandShape=(x,i,on)=>ART.island(i,on);
-function mapScreen(){const tall=innerWidth<innerHeight,P=tall?POS.tall:POS.wide,cur=ISLANDS.findIndex(x=>x.built&&!done(x.id));back=()=>{leave();map()};
+function mapScreen(){const tall=innerWidth<innerHeight,P=tall?POS.tall:POS.wide,cur=(()=>{let c=-1;ISLANDS.forEach((x,k)=>{if(isOpen(k)&&!done(x.id)&&c<0)c=k});return c})();back=()=>{leave();map()};
  const path=P.map(([x,y])=>`${x},${y}`).join(' ');const place=S.place||0,pl=place?ISLANDS.findIndex(x=>place>=x.ch[0]&&place<=x.ch[1]):-1;
- show(`<div class="ihead"><button data-a="0" class="iic" aria-label="Back to town">${BACK}</button><h1>Fraction Islands</h1><span class="ipill">${star(1,22)} ${total()}</span><button data-a="11" class="iic" aria-label="MathBlot home page">${HOME}</button></div>
+ show(`<div class="ihead"><button data-a="0" class="iic" aria-label="Back to town">${BACK}</button><h1>Fraction Islands</h1><span class="ipill">${star(1,22)} ${total()}</span>${window.__account?.enabled()?`<button data-a="12" class="iic iacct" aria-label="Account and learners">${S.name?`<b>${String(S.name).charAt(0).toUpperCase()}</b>`:'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>'}</button>`:''}<button data-a="11" class="iic" aria-label="MathBlot home page">${HOME}</button></div>
  <div class="imap${tall?' tall':''}"><svg class="iroute" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${path}" fill="none" stroke="#fff" stroke-width="${tall?.9:.6}" stroke-dasharray="1.400 1.400" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:6px"/></svg>
- ${ISLANDS.map((x,i)=>{const on=x.built&&(i===0||done(ISLANDS[i-1].id)),[l,t]=P[i];return`<button class="iland${on?'':' off'}${i===cur?' cur':''}" style="left:${l}%;top:${t}%" data-a="${i+1}" ${on?'':'aria-disabled="true"'} aria-label="${x.name}${on?`, ${stars(x.id)} of 24 stars`:x.built?', locked':', coming soon'}">${islandShape(x,i,on)}<b>${x.name}</b><span>${on?`${star(1,16)} ${stars(x.id)}/24`:x.built?LOCK:'Coming soon'}</span>${i===pl?'<em>Your level</em>':''}</button>`}).join('')}</div>
- <div class="ifootbar">${place?`<p>Your check said: start at chapter ${place}.${place>2?' Pizza Island is a quick warm-up; your island opens when it is built.':''}</p>`:''}<button data-a="9" class="ilink">Quick practice</button><button data-a="10" class="ilink">Retake the check</button></div>`,
- [back,...ISLANDS.map((x,i)=>()=>{const on=x.built&&(i===0||done(ISLANDS[i-1].id));if(on)islandScreen(x.id);else bubble(x.built?'Finish the island before to sail here.':`${x.name} is being built. It opens in a coming update.`)}),()=>{leave();mathPlay([3])},()=>{leave();fracCheck()},()=>{leave();const h=document.getElementById('home');h.hidden=false;h.scrollTop=0}],'iv-map');speak('Fraction Islands')}
+ ${ISLANDS.map((x,i)=>{const on=isOpen(i),[l,t]=P[i];return`<button class="iland${on?'':' off'}${i===cur?' cur':''}" style="left:${l}%;top:${t}%" data-a="${i+1}" ${on?'':'aria-disabled="true"'} aria-label="${x.name}${on?`, ${stars(x.id)} of 24 stars`:x.built?', locked':', coming soon'}">${islandShape(x,i,on)}<b>${x.name}</b><span>${on?`${star(1,16)} ${stars(x.id)}/24`:x.built?LOCK:'Coming soon'}</span>${x.built&&x.id>FREE_ISLANDS&&!S.plus?'<em class="iplus-tag">Plus</em>':''}${i===pl?'<em>Your level</em>':''}</button>`}).join('')}</div>
+ <div class="ifootbar">${place?`<p>Your check said: start at chapter ${place}.${place>Math.max(...ISLANDS.filter(x=>x.built).map(x=>x.ch[1]))?' Your island is being built. Until then, the open islands are great practice.':''}</p>`:''}<button data-a="9" class="ilink">Quick practice</button><button data-a="10" class="ilink">Retake the check</button></div>`,
+ [back,...ISLANDS.map((x,i)=>()=>{const on=isOpen(i);if(on&&needsPlus(x.id))plusScreen(x.id);else if(on)islandScreen(x.id);else bubble(x.built?'Finish the island before to sail here.':`${x.name} is being built. It opens in a coming update.`)}),()=>{leave();mathPlay([3])},()=>{leave();fracCheck()},()=>{leave();const h=document.getElementById('home');h.hidden=false;h.scrollTop=0},()=>window.__account?.open()],'iv-map');speak('Fraction Islands')}
 function bubble(t){const e=document.createElement('div');e.className='itoast';e.textContent=t;root.append(e);setTimeout(()=>e.remove(),2600)}
 /* one island: a trail of 8 steps */
-const BUILD=[['Fair Share Bakery','c1c'],['Slice Pizzeria','c2c'],['Lighthouse','boss']];
+const FROG=`<ellipse cy="6" rx="22" ry="16" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="-10" cy="-10" r="8" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="10" cy="-10" r="8" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="-10" cy="-11" r="3.500" fill="${INK}"/><circle cx="10" cy="-11" r="3.500" fill="${INK}"/><path d="M-8 8q8 6 16 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+const BUILD={1:[['Fair Share Bakery','c1c'],['Slice Pizzeria','c2c'],['Lighthouse','boss']],2:[['Candy Stall','c1c'],['Jar Tower','c2c'],['Sweet Factory','boss']],3:[['Lily Pad Bridge','c1c'],['Frog Pond','c2c'],['Lookout Tower','boss']]};
+const HOUSES={
+ 'Fair Share Bakery':`<rect x="-26" y="-26" width="52" height="34" rx="4" fill="#fff4e0" stroke="${INK}" stroke-width="3"/><path d="M-32-24l32-20 32 20Z" fill="${CHOC2}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="-7" y="-10" width="14" height="18" fill="${CHOC}"/>`,
+ 'Slice Pizzeria':`<rect x="-30" y="-28" width="60" height="38" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M-36-24h72l-6-16h-60Z" fill="${RED}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cy="-6" r="11" fill="${CHE}" stroke="${INK}" stroke-width="3"/>`,
+ 'Lighthouse':`<path d="M-10 10l6-62h8l6 62Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-8-20h16M-9-2h18" stroke="${RED}" stroke-width="7"/><rect x="-8" y="-64" width="16" height="12" fill="#ffcf33" stroke="${INK}" stroke-width="3"/>`,
+ 'Lily Pad Bridge':`<path d="M-36 6q36-34 72 0" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M-36 6q36-34 72 0" fill="none" stroke="#b57a4c" stroke-width="5" stroke-linecap="round"/><ellipse cx="-30" cy="12" rx="12" ry="5" fill="#22b08a" stroke="${INK}" stroke-width="2.500"/><ellipse cx="30" cy="12" rx="12" ry="5" fill="#22b08a" stroke="${INK}" stroke-width="2.500"/>`,
+ 'Frog Pond':`<ellipse cy="0" rx="36" ry="16" fill="#7fd3ef" stroke="${INK}" stroke-width="3"/><ellipse cx="-12" cy="-2" rx="9" ry="4" fill="#22b08a" stroke="${INK}" stroke-width="2"/><g transform="translate(14 -8) scale(.5)">${FROG}</g>`,
+ 'Lookout Tower':`<path d="M-14 10l6-56h16l6 56Z" fill="#c79c62" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="-18" y="-62" width="36" height="14" rx="3" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M-20-62l20-14 20 14Z" fill="#22b08a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
+ 'Candy Stall':`<rect x="-28" y="-20" width="56" height="30" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M-34-20h68l-4-16h-60Z" fill="#ff6fa5" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-20-36v16M0-36v16M20-36v16" stroke="#fff" stroke-width="7"/><circle cx="-12" cy="-4" r="6" fill="#ffcf33" stroke="${INK}" stroke-width="2.500"/><circle cx="4" cy="-4" r="6" fill="#36a9e1" stroke="${INK}" stroke-width="2.500"/>`,
+ 'Jar Tower':`<rect x="-20" y="-60" width="40" height="70" rx="14" fill="#ffffffd0" stroke="${INK}" stroke-width="3"/><rect x="-14" y="-70" width="28" height="12" rx="4" fill="#ff6fa5" stroke="${INK}" stroke-width="3"/>${[[-8,-40],[6,-36],[-6,-20],[8,-14],[-8,-2],[6,2]].map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="6" fill="${SWC[k]}" stroke="${INK}" stroke-width="2"/>`).join('')}`,
+ 'Sweet Factory':`<rect x="-32" y="-30" width="64" height="40" rx="4" fill="#ffe3ee" stroke="${INK}" stroke-width="3"/><path d="M-32-30l16-14v14l16-14v14l16-14v14" fill="#ff6fa5" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="18" y="-62" width="10" height="24" fill="#b9b2db" stroke="${INK}" stroke-width="3"/><path d="M0-56v-24" stroke="${INK}" stroke-width="3"/><circle cy="-84" r="10" fill="#ffcf33" stroke="${INK}" stroke-width="3"/><rect x="-8" y="-8" width="16" height="18" fill="${CHOC}"/>`};
 function islandScreen(i){const x=ISLANDS[i-1];back=mapScreen;const nx=NODES.findIndex(n=>!st(i,n.id));
  show(`<div class="ihead"><button data-a="0" class="iic" aria-label="Back to the map">${BACK}</button><h1>${x.name}</h1><span class="ipill">${star(1,22)} ${stars(i)}/24</span></div>
- <div class="iisl"><div class="iscene" aria-hidden="true">${scene(i)}</div><ol class="itrail">${NODES.map((n,k)=>{const o=open(i,k),s=st(i,n.id),now=k===nx;return`<li class="${['l','r','m'][k%3]}"><button data-a="${k+1}" class="inode k-${n.k}${o?'':' lock'}${now?' now':''}" ${o?'':'aria-disabled="true"'} aria-label="${n.t}${s?`, ${s} stars`:o?'':', locked'}">${o?kindIcon(n.k):LOCK}</button><span><b>${n.t}</b>${s?stars3(s,18):o?'<small>Ready</small>':'<small>Locked</small>'}</span></li>`}).join('')}</ol></div>`,
+ <div class="iisl"><div class="iscene" aria-hidden="true">${scene(i)}</div><ol class="itrail">${NODES.map((n,k)=>{const o=open(i,k),s=st(i,n.id),now=k===nx;return`<li class="${['l','r','m'][k%3]}"><button data-a="${k+1}" class="inode k-${n.k}${o?'':' lock'}${now?' now':''}" ${o?'':'aria-disabled="true"'} aria-label="${title(i,n)}${s?`, ${s} stars`:o?'':', locked'}">${o?kindIcon(n.k):LOCK}</button><span><b>${title(i,n)}</b>${s?stars3(s,18):o?'<small>Ready</small>':'<small>Locked</small>'}</span></li>`}).join('')}</ol></div>`,
  [back,...NODES.map((n,k)=>()=>open(i,k)?run(i,k):bubble('Finish the step before this one first.'))],'iv-isl')}
-function scene(i){const b=BUILD.map(([n,id])=>st(i,id)>0),x=ISLANDS[i-1];const lot=(on,body,lx,ly)=>on?`<g transform="translate(${lx} ${ly})">${body}</g>`:`<g transform="translate(${lx} ${ly})"><ellipse rx="34" ry="12" fill="none" stroke="#6fae45" stroke-width="3" stroke-dasharray="7 6"/><text y="5" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="14" fill="#4c8a2a">?</text></g>`;
- return`<svg viewBox="0 0 340 230"><path d="${blob(170,122,160,98,i)}" fill="#ffffff" opacity=".5"/><path d="${blob(170,118,148,88,i)}" fill="#ffe0a3" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="${blob(170,110,118,64,i+1)}" fill="#8ed65f"/>
+function scene(i){const B=BUILD[i]||[],b=B.map(([n,id])=>st(i,id)>0),x=ISLANDS[i-1];const lot=(on,body,lx,ly)=>on?`<g transform="translate(${lx} ${ly})">${body}</g>`:`<g transform="translate(${lx} ${ly})"><ellipse rx="34" ry="12" fill="none" stroke="#6fae45" stroke-width="3" stroke-dasharray="7 6"/><text y="5" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="14" fill="#4c8a2a">?</text></g>`;
+ return`<svg viewBox="0 0 340 230"><path d="${blob(170,122,160,98,i)}" fill="#ffffff" opacity=".5"/><path d="${blob(170,118,148,88,i)}" fill="#ffe0a3" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="${blob(170,110,118,64,i+1)}" fill="#8ed65f"/><g transform="translate(255 175) scale(.6)" opacity=".9">${ART.EMB[i-1](x.col)}</g>
  <path d="M70 150q60-50 100-20t110-30" fill="none" stroke="#f6e7c6" stroke-width="12" stroke-linecap="round"/>
- ${lot(b[0],`<rect x="-26" y="-26" width="52" height="34" rx="4" fill="#fff4e0" stroke="${INK}" stroke-width="3"/><path d="M-32-24l32-20 32 20Z" fill="${CHOC2}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="-7" y="-10" width="14" height="18" fill="${CHOC}"/>`,95,128)}
- ${lot(b[1],`<rect x="-30" y="-28" width="60" height="38" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M-36-24h72l-6-16h-60Z" fill="${RED}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cy="-6" r="11" fill="${CHE}" stroke="${INK}" stroke-width="3"/>`,252,118)}
- ${lot(b[2],`<path d="M-10 10l6-62h8l6 62Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-8-20h16M-9-2h18" stroke="${RED}" stroke-width="7"/><rect x="-8" y="-64" width="16" height="12" fill="#ffcf33" stroke="${INK}" stroke-width="3"/>`,175,92)}
+ ${B.map(([nm],k)=>lot(b[k],HOUSES[nm],[95,252,175][k],[128,118,92][k])).join('')}
  <g transform="translate(40 185)"><path d="M-20 0h40l-8 12h-24Z" fill="${CHOC2}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M0 0v-30l16 22Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g></svg>`}
 /* ---------- the activity runner ---------- */
-function run(i,k){const n=NODES[k],set=SETS[n.id];let idx=0,miss=0,d=n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=set.count||items.length;
+function run(i,k){const n=NODES[k],set=CONTENT[i][n.id];let idx=0,miss=0,d=n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=set.count||items.length;
  back=()=>islandScreen(i);
  const frame=()=>show(`<div class="ihead act"><button data-x="close" class="iic" aria-label="Stop and go back">${CLOSE}</button><div class="iprog" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${idx}"><i style="width:${idx/N*100}%"></i></div><span class="ikind">${KIND[n.k][0]}</span></div>
  ${boss?`<div class="ihunt" aria-label="Footprints found: ${idx} of ${N}">${[...Array(N)].map((_,q)=>`<i class="${q<idx?'on':''}"></i>`).join('')}<span class="irun" style="left:${8+(idx+1)/(N+1)*84}%">${blot(idx>=N?'oops':'happy')}</span></div>`:''}
@@ -99,20 +123,52 @@ function run(i,k){const n=NODES[k],set=SETS[n.id];let idx=0,miss=0,d=n.k==='chal
  const mount=()=>{frame();root.querySelector('[data-x=close]').onclick=()=>{SFX.tap();islandScreen(i)};cur=(set.count?items[idx%items.length]:items[idx]);if(typeof cur==='function')cur=cur(d);cur.tries=0;cur.mount(api);window.__icur=cur};
  const finish=()=>{const s=n.k==='learn'?3:miss===0?3:miss<=2?2:1;const was=stars(i);setSt(i,n.id,s);mark();if(typeof S.ms==='number'){S.ms+=s;save()}
   if(boss)return reward(i);
-  const built=BUILD.find(([,id])=>id===n.id);SFX.win();
-  show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>${n.t}</h2>${stars3(s,48)}<p>${s===3?'Perfect!':s===2?'Great work!':'Done! Try again later for 3 stars.'}</p>${built?`<div class="inew">New on ${ISLANDS[i-1].name}: <b>${built[0]}</b></div>`:''}<div class="irow"><button data-a="0" class="go">Continue</button>${s<3&&n.k!=='learn'?'<button data-a="1">Try again</button>':''}</div></div>`,[()=>islandScreen(i),()=>run(i,k)],'iv-done');speak(n.t+' complete')};
+  const built=(BUILD[i]||[]).find(([,id])=>id===n.id);SFX.win();
+  show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>${title(i,n)}</h2>${stars3(s,48)}<p>${s===3?'Perfect!':s===2?'Great work!':'Done! Try again later for 3 stars.'}</p>${built?`<div class="inew">New on ${ISLANDS[i-1].name}: <b>${built[0]}</b></div>`:''}<div class="irow"><button data-a="0" class="go">Continue</button>${s<3&&n.k!=='learn'?'<button data-a="1">Try again</button>':''}</div></div>`,[()=>islandScreen(i),()=>run(i,k)],'iv-done');speak(title(i,n)+' complete')};
  mount()}
-function reward(i){const x=ISLANDS[i-1],nx=ISLANDS[i];if(!S.isl.got.includes('parrot'))S.isl.got.push('parrot');save();SFX.win();
- show(`<div class="idone big"><div class="iconf" aria-hidden="true">${[...Array(24)].map((_,q)=>`<i style="--x:${rnd(-48,48)}vw;--r:${ri(0,360)}deg;--d:${(q%8)*.08}s;background:${['#ffcf33','#f2503f','#36a9e1','#22b08a','#7a5cf0'][q%5]}"></i>`).join('')}</div><h2>You caught Blot!</h2><p>He gives back the <b>boat key</b>, and a new friend joins you.</p>
- <div class="iprize"><svg viewBox="0 0 120 120" width="120" height="120" aria-label="A golden key"><circle cx="40" cy="60" r="24" fill="#ffcf33" stroke="${INK}" stroke-width="5"/><circle cx="40" cy="60" r="9" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M62 60h48M96 60v16M84 60v12" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M62 60h48M96 60v16M84 60v12" stroke="#ffcf33" stroke-width="5" stroke-linecap="round"/></svg>
- <svg viewBox="0 0 120 120" width="120" height="120" aria-label="Pip the parrot"><path d="M60 104q-30-6-30-44q0-34 30-40q30 6 30 40q0 38-30 44Z" fill="#22b08a" stroke="${INK}" stroke-width="5"/><path d="M60 104q-14-24 0-50q14 26 0 50Z" fill="#ffcf33" stroke="${INK}" stroke-width="4"/><circle cx="50" cy="44" r="7" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="51" cy="45" r="3" fill="${INK}"/><path d="M68 40q18 2 16 18l-14-8Z" fill="${RED}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg></div>
- <p class="inew">Pip the parrot joined your crew.</p>${nx?`<p class="ismall">${nx.built?`Next stop: <b>${nx.name}</b>.`:`Next stop: <b>${nx.name}</b>. It opens in a coming update, so you will be the first to sail there.`}</p>`:''}<button data-a="0" class="go">Back to the map</button></div>`,[mapScreen],'iv-done');speak('You caught Blot! Island complete.')}
+const PET={
+ parrot:{name:'Pip the parrot',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Pip the parrot"><path d="M60 104q-30-6-30-44q0-34 30-40q30 6 30 40q0 38-30 44Z" fill="#22b08a" stroke="${INK}" stroke-width="5"/><path d="M60 104q-14-24 0-50q14 26 0 50Z" fill="#ffcf33" stroke="${INK}" stroke-width="4"/><circle cx="50" cy="44" r="7" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="51" cy="45" r="3" fill="${INK}"/><path d="M68 40q18 2 16 18l-14-8Z" fill="${RED}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`},
+ frog:{name:'Hop the frog',svg:`<svg viewBox="-60 -60 120 120" width="120" height="120" aria-label="Hop the frog"><g transform="scale(1.900)">${FROG}</g></svg>`},
+ cat:{name:'Coco the cat',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Coco the cat"><path d="M30 46l4-28 18 16h16l18-16 4 28" fill="#ff8a3c" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><ellipse cx="60" cy="68" rx="34" ry="32" fill="#ff8a3c" stroke="${INK}" stroke-width="5"/><circle cx="47" cy="62" r="6" fill="${INK}"/><circle cx="73" cy="62" r="6" fill="${INK}"/><circle cx="49" cy="60" r="2" fill="#fff"/><circle cx="75" cy="60" r="2" fill="#fff"/><path d="M56 74h8l-4 5Z" fill="#ff6fa5" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/><path d="M60 79q-6 8-12 4M60 79q6 8 12 4M30 72h14M30 80l14-3M90 72h-14M90 80l-14-3" stroke="${INK}" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>`}};
+const PRIZE={
+ key:{name:'boat key',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="A golden key"><circle cx="40" cy="60" r="24" fill="#ffcf33" stroke="${INK}" stroke-width="5"/><circle cx="40" cy="60" r="9" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M62 60h48M96 60v16M84 60v12" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M62 60h48M96 60v16M84 60v12" stroke="#ffcf33" stroke-width="5" stroke-linecap="round"/></svg>`},
+ glass:{name:'spyglass',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="A spyglass"><path d="M18 80l60-44" stroke="${INK}" stroke-width="26" stroke-linecap="round"/><path d="M18 80l60-44" stroke="#ffcf33" stroke-width="18" stroke-linecap="round"/><path d="M46 60l16-12" stroke="#b57a4c" stroke-width="20"/><circle cx="86" cy="30" r="16" fill="#7fd3ef" stroke="${INK}" stroke-width="5"/></svg>`},
+ sail:{name:'striped sail',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="A striped sail"><path d="M60 10v96" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M64 14q40 30 34 80H64Z" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M66 38h26M66 62h32" stroke="#ff6fa5" stroke-width="10"/><path d="M56 30q-30 30-26 64h26Z" fill="#ffe3ee" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/></svg>`}};
+const REWARD={1:{pet:'parrot',prize:'key',line:'He gives back the <b>boat key</b>, and a new friend joins you.'},2:{pet:'cat',prize:'sail',line:'He hands over a <b>striped sail</b> for your boat, and a new friend joins you.'},3:{pet:'frog',prize:'glass',line:'He hands over a <b>spyglass</b>, so you can see the next islands, and Hop joins your crew.'}};
+function reward(i){const x=ISLANDS[i-1],nx=ISLANDS[i],R=REWARD[i],pet=PET[R.pet],pz=PRIZE[R.prize];if(!S.isl.got.includes(R.pet))S.isl.got.push(R.pet);save();SFX.win();
+ show(`<div class="idone big"><div class="iconf" aria-hidden="true">${[...Array(24)].map((_,q)=>`<i style="--x:${rnd(-48,48)}vw;--r:${ri(0,360)}deg;--d:${(q%8)*.08}s;background:${['#ffcf33','#f2503f','#36a9e1','#22b08a','#7a5cf0'][q%5]}"></i>`).join('')}</div><h2>You caught Blot!</h2><p>${R.line}</p>
+ <div class="iprize">${pz.svg}${pet.svg}</div>
+ <p class="inew">${pet.name} joined your crew.${S.isl.got.length>1?` Your crew: ${S.isl.got.map(k=>PET[k]?.name.split(' ')[0]).filter(Boolean).join(', ')}.`:''}</p>${nx?`<p class="ismall">${nx.built?needsPlus(nx.id)?`Next stop: <b>${nx.name}</b>, with MathBlot Plus.`:`Next stop: <b>${nx.name}</b>. Its boat is waiting.`:`Next stop: <b>${nx.name}</b>. It opens in a coming update, so you will be the first to sail there.`}</p>`:''}${nx&&nx.built&&needsPlus(nx.id)?'<button data-a="1" class="go">See MathBlot Plus</button><button data-a="0" class="ilink">Back to the map</button>':'<button data-a="0" class="go">Back to the map</button>'}</div>`,[mapScreen,()=>plusScreen(nx.id)],'iv-done');speak('You caught Blot! Island complete.')}
+/* ---------- MathBlot Plus: what a family pays for ---------- */
+const FREE_ISLANDS=2;
+const needsPlus=id=>id>FREE_ISLANDS&&!S.plus;
+const TICK='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#22b08a"/><path d="M7 12.500l3.200 3.200L17 9" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let plan='year';
+function plusScreen(nextId){const nx=ISLANDS.find(x=>x.id===nextId);back=mapScreen;
+ const card=(k,name,price,per,note)=>`<button class="iplan${plan===k?' on':''}" data-a="${k==='year'?1:2}" aria-pressed="${plan===k}"><span class="idot"></span><span><b>${name}</b><small>${note}</small></span><span class="iprice"><b>${price}</b><small>${per}</small></span></button>`;
+ show(`<div class="ihead"><button data-a="0" class="iic" aria-label="Back to the map">${BACK}</button><h1>MathBlot Plus</h1></div>
+ <div class="iplus"><div class="iplus-hero"><div class="iplus-blot">${blot('happy')}</div><div><h2>${nx?`Keep sailing to ${nx.name}.`:'Keep sailing.'}</h2><p>Pizza Island and Sweet Shop Isle are free. Plus opens every other island, and the parent report that shows what changed.</p></div></div>
+ <ul class="iplus-list">
+  <li>${TICK}<span><b>All Fraction Islands.</b> Frog Path is open now, and a new island arrives every few weeks until all 8 are done.</span></li>
+  <li>${TICK}<span><b>Parent report.</b> Which ideas are fixed this week, and which still need practice.</span></li>
+  <li>${TICK}<span><b>Up to 4 learners</b> on one plan, each with their own progress.</span></li>
+  <li>${TICK}<span><b>New subjects as they arrive.</b> Decimals and percentages are next.</span></li>
+ </ul>
+ <div class="iplans">${card('year','Yearly','$49','per year','About $4 a month. Best value.')}${card('month','Monthly','$6.99','per month','Cancel any time.')}</div>
+ <button class="iplus-go" data-a="3">Start 7-day free trial</button>
+ <p class="iplus-small">No charge for 7 days. Cancel any time before and you pay nothing.</p>
+ <button class="ilink" data-a="0">Not now</button></div>`,
+ [mapScreen,()=>{plan='year';plusScreen(nextId)},()=>{plan='month';plusScreen(nextId)},()=>earlyAccess(nextId)],'iv-plus');speak('MathBlot Plus')}
+/* payments are not live yet: early testers get Plus free, and we say so plainly */
+function earlyAccess(nextId){S.plus={early:1,plan,since:today()};save();SFX.win();
+ show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>You're an early sailor!</h2><p>Payments aren't open yet. While MathBlot is being tested, Plus is <b>free for you</b>. We'll tell you before anything changes.</p><button data-a="0" class="go">Sail on</button></div>`,[()=>{const x=ISLANDS.find(y=>y.id===nextId);x&&isOpenId(nextId)?islandScreen(nextId):mapScreen()}],'iv-done')}
+const isOpenId=id=>isOpen(ISLANDS.findIndex(x=>x.id===id));
 /* ---------- item types ---------- */
 /* choose one picture or answer */
-function choice(o){return{why:o.why,answer:o.answer,mount(api){const w=api.work();w.innerHTML=`${o.pic||''}<div class="ichoices${o.big?' big':''}">${o.opts.map((x,q)=>`<button class="ich" data-c="${q}">${x.t}</button>`).join('')}</div>`;api.say(o.face||'happy',o.q);
+function choice(o){return{why:o.why,answer:o.answer,mount(api){const w=api.work();w.innerHTML=`${o.pic||''}<div class="ichoices${o.big?' big':''}${o.wide?' wide':''}">${o.opts.map((x,q)=>`<button class="ich" data-c="${q}">${x.t}</button>`).join('')}</div>`;api.say(o.face||'happy',o.q);
  this.lock=()=>w.querySelectorAll('.ich').forEach(b=>b.disabled=true);this.reveal=()=>w.querySelectorAll('.ich').forEach((b,q)=>{b.disabled=true;if(o.opts[q].ok)b.classList.add('yes')});
  this.auto=()=>w.querySelectorAll('.ich')[o.opts.findIndex(x=>x.ok)].click();
- w.onclick=e=>{const b=e.target.closest('.ich');if(!b||b.disabled)return;SFX.tap();const x=o.opts[+b.dataset.c];if(x.ok){b.classList.add('yes');api.ok()}else{b.classList.add('no');b.disabled=true;api.no(x.m)}}}}}
+ w.onclick=e=>{const b=e.target.closest('.ich');if(!b||b.disabled)return;SFX.tap();const x=o.opts[+b.dataset.c];if(x.ok){b.classList.add('yes');w.querySelector('.isee')?.remove();api.ok()}else{b.classList.add('no');b.disabled=true;if(x.see){let e=w.querySelector('.isee');if(!e){e=document.createElement('div');e.className='isee';w.querySelector('.ichoices').before(e)}e.innerHTML=`<b>Let's look closer</b>${x.see}`}api.no(x.m)}}}}}
 /* tap parts to colour them, then check */
 function colour(o){return{why:o.why,answer:o.answer,mount(api){const w=api.work(),sel=new Set;const draw=()=>{w.innerHTML=(o.kind==='pizza'?pizza(o.w,{tap:1,sel}):bar(o.w,{tap:1,sel,choc:1}))+`<p class="icount">${sel.size} of ${o.w.length} coloured</p>`};draw();api.say('happy',o.q,[]);
  const chk=()=>{const r=o.test(sel);r===true?api.ok():api.no(r)};api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];
@@ -135,6 +191,15 @@ function pickAll(o){return{why:o.why,answer:o.answer,mount(api){const w=api.work
  api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];this.lock=()=>{lk=1};this.reveal=()=>{sel.clear();o.opts.forEach((x,q)=>x.ok&&sel.add(q));lk=1;draw()};
  this.auto=()=>{sel.clear();o.opts.forEach((x,q)=>x.ok&&sel.add(q));draw();chk()};
  w.onclick=e=>{const b=e.target.closest('.ich');if(!b||lk)return;SFX.tap();const q=+b.dataset.c;sel.has(q)?sel.delete(q):sel.add(q);draw()}}}}
+/* tap single sweets to pick a fraction of them */
+function tapSet(a,b,u,o={}){const N=b*u,want=a*u;return{why:`${N} sweets in ${b} equal groups is ${u} in each. ${F(a,b)} is ${a} group${a>1?'s':''}: ${want} sweets.`,answer:`Pick ${want} sweets.`,mount(api){const w=api.work(),sel=new Set;let lk=0;
+ const draw=(g)=>{w.innerHTML=sweets(N,{g:g?b:(o.jars?b:0),tap:!lk,sel,hi:g?a:0})+`<p class="icount">${sel.size} picked</p>`};draw();
+ api.say('happy',`Tap <b>${F(a,b)}</b> of the ${N} sweets.${o.jars?'':' Think about sharing them into groups first!'}`,[]);
+ const chk=()=>{if(!sel.size)return api.no('Tap the sweets you want to pick.');if(sel.size===want)return api.ok();
+  api.no(sel.size===u&&a>1?`That's one group of ${u}. ${F(a,b)} means <b>${a}</b> groups.`:sel.size===b?`${b} is the number of groups. How many sweets are in each group?`:`Share ${N} into ${b} equal groups: ${u} in each. ${F(a,b)} is ${a} group${a>1?'s':''}. You picked ${sel.size}.`)};
+ api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];this.lock=()=>{lk=1;draw(1)};this.reveal=()=>{sel.clear();for(let q=0;q<want;q++)sel.add(q);lk=1;draw(1)};
+ this.auto=()=>{sel.clear();for(let q=0;q<want;q++)sel.add(q);chk()};
+ w.onclick=e=>{const p=e.target.closest('[data-p]');if(!p||lk)return;SFX.tap();const q=+p.dataset.p;sel.has(q)?sel.delete(q):sel.add(q);draw()}}}}
 /* lay copies of a piece along a bar to find what fraction it is */
 function fits(k,o={}){return{why:`${k} pieces fill the bar, so one piece is ${F(1,k)}.`,answer:`${k} pieces fill the bar: it is ${F(1,k)}.`,mount(api){const w=api.work();let c=1,lk=0;
  const draw=()=>{let s=`<rect x="10" y="20" width="600" height="70" fill="#fff" stroke="${INK}" stroke-width="4" stroke-dasharray="10 8"/>`;for(let q=0;q<c;q++){const x=10+q*600/k,wd=Math.min(600/k,610-x);s+=`<rect x="${x}" y="20" width="${wd}" height="70" fill="${q?'#ffb3c7':RED}" stroke="${INK}" stroke-width="4"/>`}
@@ -175,14 +240,139 @@ const pickQ=d=>{const n=d===1?any([2,4]):any([3,4,6]),piz=Math.random()<.5,draw=
 const quartersQ=d=>{const ks=shuf(d>2?['grid','rows','diag','cross','steps']:['grid','rows','cross','half']);return pickAll({q:'Tap <b>every</b> cake cut into <b>4 equal parts</b>. Then press Check.',opts:ks.map(k=>({t:cake(k),ok:!!CAKE[k].eq,m:'That cake has 4 parts, but they are not all the same size.'})),why:'Equal parts can be different shapes, like triangles, as long as they are the same size.',answer:'These are the equal ones.'})};
 const blotFair=()=>think({pic:pizza(uneven(4,1),{pep:false}),q:'Is each slice <b>one quarter</b> of the pizza?',opts:['Yes','No'],ok:1,blot:0,because:'because there are 4 slices',hint:'Quarters must be 4 <b>equal</b> slices. Compare the biggest and the smallest.',reasons:['Quarters need 4 equal slices, and these are not equal.','There should be 3 slices.','Pizza can never be cut into quarters.'],why:'4 slices are only quarters when they are equal.'});
 const nameQ=d=>{const n=d===1?any([2,3,4]):any([4,5,6,8]),piz=Math.random()<.5,sel=new Set([ri(0,n-1)]);const pic=piz?pizza(even(n),{sel}):bar(even(n),{sel,choc:1});
- return choice({pic,q:'What fraction is <b>red</b>?',opts:shuf([{t:F(1,n),ok:1},{t:F(1,n-1),m:'Count <b>all</b> the parts for the bottom number, the red one too.'},{t:F(n,1),m:'The bottom number tells how many equal parts the whole has.'}]),why:`1 of ${n} equal parts is ${F(1,n)}.`,answer:`It is ${F(1,n)}.`})};
+ return choice({pic,q:'What fraction is <b>red</b>?',opts:shuf([{t:F(1,n),ok:1},{t:F(1,n-1),m:'Count <b>all</b> the parts for the bottom number, the red one too.',see:piz?pizza(even(n),{sel,num:1}):bar(even(n),{sel,num:1})},{t:F(n,1),m:'The bottom number tells how many equal parts the whole has.'}]),why:`1 of ${n} equal parts is ${F(1,n)}.`,answer:`It is ${F(1,n)}.`})};
 const colourQ=d=>{const n=any([3,4,5,6]),m=d>2?2:1,parts=n*m,piz=m===1&&Math.random()<.5;
  return colour({kind:piz?'pizza':'bar',w:even(parts),q:`Colour <b>${F(1,n)}</b> of the ${piz?'pizza':'chocolate'}.${m>1?' Careful: count the parts first!':''}`,test:s=>s.size===m?true:s.size===0?'Tap the parts you want to colour.':m>1&&s.size===1?`There are ${parts} parts. ${F(1,n)} means 1 of every ${n} equal groups. How many parts is that?`:`${F(1,n)} means ${m===1?'1 part out of '+n:m+' parts here'}. You coloured ${s.size}.`,show:[...Array(m).keys()],why:m>1?`${parts} parts in ${n} equal groups: each group has ${m} parts.`:`1 of ${n} equal parts.`,answer:`Colour ${m} part${m>1?'s':''}.`})};
 const whichQ=d=>{const n=any([3,4,5,6]),piz=Math.random()<.5,dr=(w,s)=>piz?pizza(w,{sel:new Set([s])}):bar(w,{sel:new Set([s]),choc:1});
  return choice({q:`Which picture shows <b>${F(1,n)}</b> in red?`,opts:shuf([{t:dr(even(n),0),ok:1},{t:dr(uneven(n,d),ri(0,n-1)),m:'That whole is not cut into equal parts, so the red part is not '+F(1,n)+'.'},{t:dr(even(n+1),0),m:'Count the parts: the bottom number must match.'}]),why:`1 of ${n} equal parts.`,answer:'This one.'})};
 const blotUnit=()=>{const n=any([5,6,8]);return think({pic:pizza(even(n),{sel:new Set([0])}),q:'What fraction of the pizza is red?',opts:[`1/${n}`,`1/${n-1}`].map(x=>x.replace(/(\d+)\/(\d+)/,(m,a,b)=>F(a,b))),ok:0,blot:1,because:`because 1 slice is red and ${n-1} are not`,hint:'The bottom number counts <b>all</b> the equal slices.',reasons:[`The whole pizza has ${n} equal slices, so the bottom is ${n}.`,`The red slice is the biggest.`,`We only count the slices that are not red.`],why:`1 of ${n} slices.`})};
 const thirdsBlot=()=>think({pic:bar(uneven(3,2),{sel:new Set([0]),choc:1}),q:'Is the red piece <b>one third</b> of the chocolate?',opts:['Yes','No'],ok:1,blot:0,because:'because there are 3 pieces and 1 is red',hint:'Thirds need 3 <b>equal</b> pieces. Are these equal?',reasons:['The 3 pieces are not equal, so it is not a third.','A third must be red.','There should be 4 pieces.'],why:'Equal parts first, then we can name the fraction.'});
-const SETS={
+/* ---------- content: island 2, Sweet Shop Isle ---------- */
+/* chapter 3: counting parts (k of n parts), chapter 4: a fraction of a group */
+function ISLAND2(){
+ const pickParts=(n,k,mix)=>{const all=[...Array(n).keys()];return new Set(mix?shuf(all).slice(0,k):all.slice(0,k))};
+ const draw=(n,sel,piz,num)=>piz?pizza(even(n),{sel,num,pep:!num}):bar(even(n),{sel,choc:1,num});
+ /* what fraction is coloured, with numbered parts when wrong */
+ const nameK=d=>{const n=any(d>1?[5,6,8]:[4,5,6]),k=ri(2,n-1),piz=Math.random()<.5,sel=pickParts(n,k,d>1),see=draw(n,sel,piz,1);
+  return choice({pic:draw(n,sel,piz),q:'What fraction is <b>red</b>?',opts:shuf([{t:F(k,n),ok:1},
+   ...(n-k!==k?[{t:F(k,n-k),m:`The bottom counts <b>all</b> the parts: red and not red. Count them all: ${n}.`,see}]:[{t:F(k,n+1),m:`Count all the parts again: there are ${n}.`,see}]),
+   {t:F(n-k,n),m:`The top counts the <b>red</b> parts. You counted the others. Red parts: ${k}.`,see}]),
+   why:`${k} red out of ${n} equal parts: ${F(k,n)}.`,answer:`It is ${F(k,n)}.`})};
+ /* colour k of n */
+ const colourK=d=>{const n=any(d>1?[6,8,10]:[4,5,6]),k=ri(2,n-1),piz=d<2&&Math.random()<.5;
+  return colour({kind:piz?'pizza':'bar',w:even(n),q:`Colour <b>${F(k,n)}</b> of the ${piz?'pizza':'chocolate'}.`,test:x=>x.size===k?true:!x.size?'Tap the parts to colour them.':x.size===n-k?`That's the part left over. ${F(k,n)} means colour <b>${k}</b> parts.`:`The top number says how many parts to colour: ${k}. You coloured ${x.size}.`,show:[...Array(k).keys()],why:`${k} of the ${n} equal parts.`,answer:`Colour ${k} parts.`})};
+ /* how many pieces make a whole */
+ const wholeQ=d=>{const n=any([3,4,5,6,8]);return d>1&&Math.random()<.5
+  ?choice({pic:bar(even(n),{sel:new Set([...Array(n).keys()]),choc:1}),q:`All ${n} parts are red. What fraction is red?`,opts:shuf([{t:F(n,n)+' = 1 whole',ok:1},{t:F(1,n),m:`Count the red parts: all ${n} of them.`},{t:F(n,1),m:`The bottom counts the parts in one whole: ${n}.`}]),why:`${n} of ${n} parts is the whole bar: ${F(n,n)} = 1.`,answer:`${F(n,n)}, one whole.`})
+  :choice({pic:bar(even(n),{sel:new Set([0]),choc:1}),q:`How many ${F(1,n)} pieces make the <b>whole</b> bar?`,big:n<5,opts:shuf([{t:String(n),ok:1},{t:String(n-1),m:'Count every piece, the red one too.',see:bar(even(n),{sel:new Set([0]),choc:1,num:1})},{t:'1',m:`One piece is only ${F(1,n)}. How many pieces fill the bar?`,see:bar(even(n),{sel:new Set([0]),choc:1,num:1})}]),why:`${n} pieces of ${F(1,n)} make one whole.`,answer:`${n} pieces.`})};
+ /* which is more, same size pieces */
+ const moreQ=d=>{const n=any([5,6,8]),a=ri(1,n-2),b=a+ri(1,n-1-a);const [x,y]=shuf([a,b]);
+  return choice({q:`Which is more chocolate: <b>${F(x,n)}</b> or <b>${F(y,n)}</b>?`,big:1,opts:[{t:`${F(x,n)}${bar(even(n),{sel:pickParts(n,x),choc:1,h:60})}`,ok:x>y,m:'The pieces are the same size. Which one has more of them?'},{t:`${F(y,n)}${bar(even(n),{sel:pickParts(n,y),choc:1,h:60})}`,ok:y>x,m:'The pieces are the same size. Which one has more of them?'}],why:`Same size pieces, so ${Math.max(x,y)} pieces is more than ${Math.min(x,y)}.`,answer:`${F(Math.max(x,y),n)} is more.`})};
+ /* how much more to make a whole */
+ const missQ=()=>{const n=any([5,6,7,8]),k=ri(2,n-2),sel=pickParts(n,k);
+  return choice({pic:bar(even(n),{sel,choc:1}),q:`${F(k,n)} of the bar is red. How much <b>more</b> red makes the whole bar?`,opts:shuf([{t:F(n-k,n),ok:1},{t:F(k,n),m:'That is the red part. Count the parts that are not red yet.',see:bar(even(n),{sel,choc:1,num:1})},{t:F(1,n),m:`One more part is not enough. Count all the parts that are left.`,see:bar(even(n),{sel,choc:1,num:1})}]),why:`${n-k} more parts: ${F(k,n)} + ${F(n-k,n)} = ${F(n,n)}, the whole bar.`,answer:`${F(n-k,n)} more.`})};
+ const blotK=()=>{const n=5,k=3;return think({pic:bar(even(n),{sel:pickParts(n,k),choc:1}),q:'What fraction of the chocolate is red?',opts:[F(3,5),F(3,2)],ok:0,blot:1,because:'because 3 parts are red and 2 are not',hint:'The bottom counts <b>all</b> the parts in the whole bar.',reasons:['The whole bar has 5 equal parts, so the bottom is 5.','Red parts go on the bottom.','The bar is 3 parts long.'],why:'3 of 5 parts.'})};
+ /* fraction of a group of sweets */
+ const setNums=d=>{const b=any(d>1?[3,4,5,6]:[2,3,4]),u=ri(2,d>2?5:4);return[b,u,b*u]};
+ const unitSet=d=>{const[b,u,N]=setNums(d);const see=sweets(N,{g:b,hi:1,jarNum:1});
+  return choice({pic:sweets(N,{g:d<2?b:0}),q:`What is <b>${F(1,b)}</b> of ${N} sweets?`,big:1,opts:shuf([{t:String(u),ok:1},{t:String(b),m:`${b} is the number of equal groups. How many sweets are in <b>one</b> group?`,see},{t:String(N-u),m:`${F(1,b)} is just <b>one</b> of the ${b} groups.`,see}]),why:`${N} shared into ${b} equal groups is ${u} each. ${F(1,b)} is one group: ${u}.`,answer:`${u} sweets.`})};
+ const partSet=d=>{const[b,u,N]=setNums(d),a=ri(2,b-1>1?b-1:2);if(a>=b)return unitSet(d);const see=sweets(N,{g:b,hi:a,jarNum:1});
+  return choice({pic:sweets(N,{g:d<2?b:0}),q:`What is <b>${F(a,b)}</b> of ${N} sweets?`,big:1,opts:shuf([{t:String(a*u),ok:1},{t:String(u),m:`That's one group. ${F(a,b)} means <b>${a}</b> groups.`,see},{t:String(N%a===0&&N/a!==a*u?N/a:a*u+u),m:`Share into <b>${b}</b> groups (the bottom number), then take ${a} of them.`,see}]),why:`${N} into ${b} groups is ${u} each. ${a} groups: ${a} × ${u} = ${a*u}.`,answer:`${a*u} sweets.`})};
+ const blotSet=()=>think({pic:sweets(12,{g:3}),q:`What is <b>${F(2,3)}</b> of 12 sweets?`,opts:['4','8','6'],ok:1,blot:0,because:'because 12 ÷ 3 = 4',hint:'Find one group first, then take <b>2</b> groups.',reasons:['12 ÷ 3 = 4 is only one group. Two groups make 8.','You should add 2 and 3.','Two thirds of anything is 6.'],why:'One third is 4, so two thirds is 8.'});
+ const whoMore=()=>{const N=12,[p,q]=shuf([3,4]);return choice({pic:sweets(N,{}),q:`Ali eats ${F(1,p)} of 12 sweets. Zoe eats ${F(1,q)} of 12 sweets. Who eats <b>more</b>?`,big:1,opts:[{t:'Ali',ok:N/p>N/q,m:`Work it out: ${F(1,p)} of 12 is ${N/p}, and ${F(1,q)} of 12 is ${N/q}.`,see:`<div class="irow">${sweets(N,{g:p,hi:1})}${sweets(N,{g:q,hi:1})}</div>`},{t:'Zoe',ok:N/q>N/p,m:`Work it out: ${F(1,p)} of 12 is ${N/p}, and ${F(1,q)} of 12 is ${N/q}.`,see:`<div class="irow">${sweets(N,{g:p,hi:1})}${sweets(N,{g:q,hi:1})}</div>`}],why:`${F(1,3)} of 12 is 4, ${F(1,4)} of 12 is 3. Fewer groups means more in each.`,answer:`${N/p>N/q?'Ali':'Zoe'} eats more.`})};
+ const reverse=(a=1)=>{const b=any([3,4,5]),u=ri(2,5),N=b*u,have=a*u;const see=sweets(N,{g:b,hi:a,jarNum:1});
+  return choice({q:`<b>${F(a,b)}</b> of a jar is <b>${have}</b> sweets. How many sweets are in the <b>whole</b> jar?`,big:1,opts:shuf([{t:String(N),ok:1},{t:String(have+b),m:`${F(a,b)} means ${a} of ${b} equal groups. The whole is all ${b} groups.`,see},{t:String(have*a===N?have+1:have*a),m:`One group has ${u}. The whole jar has ${b} groups.`,see}]),why:`${a>1?`${a} groups are ${have}, so one group is ${u}. `:`One group is ${u}. `}${b} groups: ${b} × ${u} = ${N}.`,answer:`${N} sweets.`})};
+ const tapQ=d=>{const[b,u]=setNums(d),a=ri(1,b-1);return tapSet(a,b,u,{jars:d<2})};
+ return{
+  c1l:{items:()=>learn([
+   {pic:pizza(even(4),{sel:new Set([0,1,2])}),t:`Sam ate 3 slices of a pizza cut into 4 equal slices. He ate <b>three quarters</b>: ${F(3,4)}.`},
+   {pic:`<div class="ilab">${F(3,4)}<p><b>Top:</b> how many parts we take<br><b>Bottom:</b> how many equal parts make the whole</p></div>`,t:'The top number counts the parts we take. It can be more than 1!'},
+   {pic:`<div class="irow">${[1,2,3,4].map(k=>`<figure>${bar(even(4),{sel:pickParts(4,k),choc:1,h:50,cls:'sm2'})}<figcaption>${F(k,4)}</figcaption></figure>`).join('')}</div>`,t:`Take 1, 2, 3, then all 4 parts. ${F(4,4)} is the whole bar: one whole.`},
+   {pic:bar(even(5),{sel:pickParts(5,2),choc:1,num:1}),t:`Careful! The bottom counts <b>all</b> the parts: 5. Two are red, so it's ${F(2,5)}, not ${F(2,3)}.`,f:'oops'},
+   ()=>nameK(1),()=>colourK(1)])},
+  c1p:{count:6,items:d=>[nameK(d),colourK(d),wholeQ(d),nameK(d)]},
+  c1c:{items:()=>[moreQ(2),missQ(),blotK(),colourK(3)]},
+  c2l:{items:()=>learn([
+   {pic:sweets(12,{}),t:'The sweet shop has <b>12 sweets</b>. How can we find a third of them?',f:'think'},
+   {pic:sweets(12,{g:3,jarNum:1}),t:`Share them into <b>3 equal jars</b>: 4 sweets in each. The bottom number, 3, tells how many jars.`},
+   {pic:sweets(12,{g:3,hi:1,jarNum:1}),t:`One jar is <b>${F(1,3)}</b> of the sweets: ${F(1,3)} of 12 = 4.`},
+   {pic:sweets(12,{g:3,hi:2,jarNum:1}),t:`Two jars are <b>${F(2,3)}</b>: ${F(2,3)} of 12 = 4 + 4 = 8. The top number tells how many jars you take.`},
+   ()=>unitSet(1),()=>tapQ(1)])},
+  c2p:{count:6,items:d=>[unitSet(d),partSet(d),tapQ(d),partSet(d)]},
+  c2c:{items:()=>[partSet(3),blotSet(),tapQ(3),reverse(1)]},
+  pz:{items:()=>[whoMore(),reverse(2),tapSet(5,6,3,{})]},
+  boss:{items:()=>[partSet(3),missQ(),blotSet(),reverse(2)]}}}
+/* ---------- content: island 3, Frog Path ---------- */
+/* chapter 5: fractions on a number line, chapter 6: comparing unit fractions */
+/* number line from 0 to max wholes, cut into D equal jumps per whole.
+   o.frog: position (in jumps) of the frog; o.jumps: draw jump arcs up to the frog; o.tap: tappable marks; o.mark: highlighted mark; o.num: number the jumps */
+function nline(D,max=1,o={}){const W=640,L=40,R=600,Y=118,n=D*max,step=(R-L)/n;let s=`<path d="M${L-14} ${Y}H${R+14}" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+ if(o.jumps&&o.frog)for(let q=0;q<o.frog;q++){const x0=L+q*step,x1=x0+step;s+=`<path d="M${x0} ${Y-6}Q${(x0+x1)/2} ${Y-step*.55-10} ${x1} ${Y-6}" fill="none" stroke="#22b08a" stroke-width="4" stroke-dasharray="7 6"/>`;if(o.num)s+=`<text x="${(x0+x1)/2}" y="${Y-step*.32-14}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="20" fill="#128a5c">${q+1}</text>`}
+ for(let q=0;q<=n;q++){const x=L+q*step,whole=q%D===0,on=o.mark===q||(o.sel===q);
+  if(o.tap&&q>0)s+=`<g data-p="${q}" class="tp"><rect x="${x-step/2}" y="${Y-50}" width="${step}" height="100" fill="transparent"/><circle cx="${x}" cy="${Y}" r="${on?14:10}" fill="${on?RED:'#fff'}" stroke="${INK}" stroke-width="3.500"/></g>`;
+  else s+=`<path d="M${x} ${Y-(whole?18:12)}V${Y+(whole?18:12)}" stroke="${INK}" stroke-width="${whole?5:3.500}" stroke-linecap="round"/>${on?`<circle cx="${x}" cy="${Y}" r="12" fill="${RED}" stroke="${INK}" stroke-width="3"/>`:''}`;
+  if(whole)s+=`<text x="${x}" y="${Y+52}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="30" fill="${INK}">${q/D}</text>`;
+  else if(o.labels)s+=`<text x="${x}" y="${Y+48}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="700" font-size="17" fill="#6b6296">${q}/${D}</text>`}
+ if(o.frog!=null){const x=L+o.frog*step;s+=`<g transform="translate(${x} ${Y-30})">${FROG}</g>`}
+ return`<svg viewBox="0 0 ${W} 190" class="ipic nline" role="img" aria-label="A number line from 0 to ${max}, cut into ${D} equal jumps${max>1?' per whole':''}">${s}</svg>`}
+/* tap the mark where the frog should land */
+function landQ(p,D,max=1,o={}){return{why:`Each jump is ${F(1,D)}. ${p} jumps from 0 is ${F(p,D)}.`,answer:`${p} jumps from 0.`,mount(api){const w=api.work();let sel=-1,lk=0;
+ const draw=()=>{w.innerHTML=nline(D,max,{tap:!lk,sel,frog:lk?p:0,jumps:lk,num:lk})};draw();
+ api.say('happy',o.q||`Help the frog land on <b>${F(p,D)}</b>. Tap the spot.`,[]);
+ const chk=()=>{if(sel<0)return api.no('Tap a spot on the line first.');if(sel===p)return api.ok();
+  api.no(sel===p+1&&!o.noHint?'Count the <b>jumps</b> from 0, not the marks.':`Each jump is ${F(1,D)}. You picked ${F(sel,D)}: that is ${sel} jump${sel>1?'s':''}. ${F(p,D)} needs ${p} jumps.`)};
+ api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];this.lock=()=>{lk=1;draw()};this.reveal=()=>{sel=p;lk=1;draw()};
+ this.auto=()=>{sel=p;chk()};
+ w.onclick=e=>{const g=e.target.closest('[data-p]');if(!g||lk)return;SFX.tap();sel=+g.dataset.p;draw()}}}}
+/* tap items in order, smallest first */
+function order(list,o={}){return{why:o.why,answer:o.answer,mount(api){const w=api.work(),picked=[];let lk=0;
+ const draw=()=>{w.innerHTML=`${o.pic||''}<div class="iorder" aria-label="Your order">${list.map((_,q)=>`<span class="${picked[q]!=null?'on':''}">${picked[q]!=null?list[picked[q]].t:q+1}</span>`).join('<i>&lt;</i>')}</div><div class="ichoices">${list.map((x,q)=>`<button class="ich" data-c="${q}" ${picked.includes(q)||lk?'disabled':''}>${x.t}</button>`).join('')}</div>`};draw();
+ api.say('happy',o.q||'Tap them in order, <b>smallest first</b>.',[]);
+ const chk=()=>{const ok=picked.every((x,q)=>q===0||list[picked[q-1]].v<=list[x].v);if(ok)return api.ok();const at=picked.findIndex((x,q)=>q>0&&list[picked[q-1]].v>list[x].v);api.no(o.m?o.m(list[picked[at-1]],list[picked[at]]):'Not quite. Look at the order again.')};
+ const reset=()=>{picked.length=0;lk=0;draw();api.say('think','Try again: smallest first.',[])};
+ this.again=[['Start again',reset,'go']];this.lock=()=>{lk=1;draw()};this.reveal=()=>{picked.length=0;[...list.keys()].sort((a,b)=>list[a].v-list[b].v).forEach(q=>picked.push(q));lk=1;draw()};
+ this.auto=()=>{picked.length=0;[...list.keys()].sort((a,b)=>list[a].v-list[b].v).forEach(q=>picked.push(q));draw();chk()};
+ w.onclick=e=>{const b=e.target.closest('.ich');if(!b||b.disabled||lk)return;SFX.tap();picked.push(+b.dataset.c);draw();if(picked.length===list.length)chk()}}}}
+function ISLAND3(){
+ const unitBars=ns=>`<div class="ibars">${ns.map(n=>`<div><span>${F(1,n)}</span>${bar(even(n).map((x,q)=>x),{sel:new Set([0]),choc:1,h:44})}</div>`).join('')}</div>`;
+ /* where is the frog? */
+ const whereQ=d=>{const D=any(d>1?[5,6,8]:[3,4]),p=ri(1,D-1);const see=nline(D,1,{frog:p,jumps:1,num:1});
+  return choice({pic:nline(D,1,{frog:p}),q:'Where is the frog? Each whole is cut into equal jumps.',opts:shuf([{t:F(p,D),ok:1},{t:F(p+1,D),m:'Count the <b>jumps</b> from 0, not the marks.',see},{t:F(p,D+1),m:`Count the jumps from 0 to 1: there are ${D}, so the bottom is ${D}.`,see}]),why:`${D} equal jumps make 1. The frog made ${p}: ${F(p,D)}.`,answer:`${F(p,D)}.`})};
+ const landE=d=>{const D=any(d>1?[5,6,8]:[3,4]);return landQ(ri(1,D-1),D)};
+ const jumpsQ=()=>{const D=any([3,4,5,6]);return choice({pic:nline(D,1,{frog:1,jumps:1}),q:`The frog jumps <b>${F(1,D)}</b> each time. How many jumps to reach <b>1</b>?`,big:1,opts:shuf([{t:String(D),ok:1},{t:String(D+1),m:'Count the jumps, not the marks.',see:nline(D,1,{frog:D,jumps:1,num:1})},{t:'1',m:`One jump only gets to ${F(1,D)}.`,see:nline(D,1,{frog:D,jumps:1,num:1})}]),why:`${D} jumps of ${F(1,D)} make 1 whole.`,answer:`${D} jumps.`})};
+ const pastOne=()=>{const D=any([3,4]),p=D+ri(1,D-1);return landQ(p,D,2,{q:`Land the frog on <b>${F(p,D)}</b>. It's past 1!`})};
+ const evenQ=()=>{const good=nline(4,1,{}),bad=`<svg viewBox="0 0 640 190" class="ipic nline" role="img" aria-label="A number line with unequal jumps"><path d="M26 118H614" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${[40,120,330,430,600].map((x,q)=>`<path d="M${x} ${q%4?106:100}V${q%4?130:136}" stroke="${INK}" stroke-width="${q%4?3.500:5}" stroke-linecap="round"/>`).join('')}<text x="40" y="170" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="30" fill="${INK}">0</text><text x="600" y="170" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="30" fill="${INK}">1</text></svg>`;
+  return choice({wide:1,q:'Which number line shows <b>quarters</b>?',opts:shuf([{t:good,ok:1},{t:bad,m:'That line has 4 jumps, but they are not the same length. Quarters need equal jumps.'}]),why:'Quarters: 4 equal jumps from 0 to 1.',answer:'The one with equal jumps.'})};
+ const blotLine=()=>{const D=4,p=3;return think({pic:nline(D,1,{frog:p}),q:'Where is the frog?',opts:[F(3,4),F(4,5)],ok:0,blot:1,because:'because I counted 5 marks and the frog is on the 4th',hint:'Count the <b>jumps</b> from 0 to 1, not the marks.',reasons:['There are 4 equal jumps from 0 to 1, and the frog made 3.','Marks and jumps are the same thing.','The frog is on 4.'],why:'3 of 4 jumps.'})};
+ /* comparing unit fractions */
+ const cmpQ=d=>{const a=ri(2,5),b=a+ri(1,d>1?6:3),[x,y]=shuf([a,b]);const see=unitBars([x,y]);
+  return choice({pic:d<2?unitBars([x,y]):'',q:`Which is bigger: <b>${F(1,x)}</b> or <b>${F(1,y)}</b>?`,big:1,opts:[{t:F(1,x),ok:x<y,m:`Cut a bar into ${Math.max(x,y)} and each piece is smaller than cutting it into ${Math.min(x,y)}.`,see},{t:F(1,y),ok:y<x,m:`Cut a bar into ${Math.max(x,y)} and each piece is smaller than cutting it into ${Math.min(x,y)}.`,see}],why:`More pieces means smaller pieces, so ${F(1,Math.min(x,y))} is bigger.`,answer:`${F(1,Math.min(x,y))} is bigger.`})};
+ const signQ=()=>{const a=ri(2,6),b=a+ri(1,5),[x,y]=shuf([a,b]),big=x<y?'>':'<';return choice({q:`Choose the sign: <b>${F(1,x)}</b> ? <b>${F(1,y)}</b>`,big:1,opts:[{t:'&gt;',ok:big==='>',m:'The open side faces the bigger number. Which fraction is bigger?',see:unitBars([x,y])},{t:'&lt;',ok:big==='<',m:'The open side faces the bigger number. Which fraction is bigger?',see:unitBars([x,y])},{t:'=',m:`They are different sizes. Look at the bars.`,see:unitBars([x,y])}],why:`${F(1,Math.min(x,y))} is bigger, so ${F(1,x)} ${big==='>'?'&gt;':'&lt;'} ${F(1,y)}.`,answer:`${F(1,x)} ${big==='>'?'&gt;':'&lt;'} ${F(1,y)}`})};
+ const orderQ=(k=3)=>{const ns=shuf([2,3,4,5,6,8,10]).slice(0,k);return order(shuf(ns.map(n=>({t:F(1,n),v:1/n}))),{why:'More pieces means smaller pieces: the biggest bottom number is the smallest fraction.',answer:'Biggest bottom number first.',m:(a,b)=>`${b.t} is smaller than ${a.t}: it has more, smaller pieces. Start with the biggest bottom number.`})};
+ const raceQ=()=>{const a=any([2,3]),b=any([5,6,8]);return choice({pic:`<div class="ibars">${[a,b].map((n,q)=>`<div><span>Frog ${'AB'[q]}</span>${nline(n,1,{frog:1,jumps:1})}</div>`).join('')}</div>`,q:`Frog A jumps <b>${F(1,a)}</b>. Frog B jumps <b>${F(1,b)}</b>. Who goes further in one jump?`,big:1,opts:[{t:'Frog A',ok:1},{t:'Frog B',m:`Frog B's jumps are small: it needs ${b} of them to reach 1. Frog A needs only ${a}.`}],why:`${F(1,a)} is bigger than ${F(1,b)}: fewer jumps fill the same distance.`,answer:'Frog A.'})};
+ const blotCmp=()=>think({pic:unitBars([4,8]),q:`Which is bigger: ${F(1,8)} or ${F(1,4)}?`,opts:[F(1,8),F(1,4)],ok:1,blot:0,because:'because 8 is bigger than 4',hint:'Look at the size of one piece in each bar.',reasons:['Cutting into 8 makes smaller pieces than cutting into 4.','8 is a bigger number, so it wins.','They are the same.'],why:'More pieces, smaller pieces.'});
+ /* puzzles */
+ const closeQ=()=>{const a=any([7,8,9]),b=a+ri(2,4);return choice({pic:nline(1,1,{}),q:`Which is closer to <b>0</b>: ${F(1,a)} or ${F(1,b)}?`,big:1,opts:shuf([{t:F(1,b),ok:1,},{t:F(1,a),m:`${F(1,b)} is a smaller piece, so it sits nearer to 0.`,see:unitBars([a,b])}]),why:`The smaller fraction is nearer to 0: ${F(1,b)} is smaller.`,answer:`${F(1,b)}.`})};
+ const twoJumps=()=>choice({pic:nline(6,1,{labels:1}),q:'The frog makes <b>two jumps</b> and lands exactly on <b>1</b>. Which two jumps?',opts:shuf([{t:`${F(1,2)} and ${F(1,2)}`,ok:1},{t:`${F(1,3)} and ${F(1,2)}`,m:`${F(1,3)} + ${F(1,2)} is ${F(5,6)}: one sixth short of 1.`,see:nline(6,1,{frog:5,jumps:1,num:1,labels:1})},{t:`${F(1,4)} and ${F(1,4)}`,m:`Two quarters only reach ${F(1,2)}.`,see:nline(4,1,{frog:2,jumps:1,num:1})}]),why:`Two halves make a whole: ${F(1,2)} + ${F(1,2)} = 1.`,answer:'Two halves.'});
+ return{
+  c1l:{items:()=>learn([
+   {pic:nline(4,1,{frog:0}),t:'Meet Hop the frog. He wants to get from <b>0</b> to <b>1</b> in equal jumps.'},
+   {pic:nline(4,1,{frog:4,jumps:1,num:1}),t:`The path is cut into <b>4 equal jumps</b>. Each jump is ${F(1,4)}.`},
+   {pic:nline(4,1,{frog:3,jumps:1,num:1}),t:`After 3 jumps Hop is at <b>${F(3,4)}</b>. Count the <b>jumps</b>, not the marks.`},
+   {pic:nline(4,2,{frog:6,jumps:1,num:1}),t:`He can keep going past 1! 6 jumps of ${F(1,4)} is ${F(6,4)}.`},
+   ()=>whereQ(1),()=>landE(1)])},
+  c1p:{count:6,items:d=>[whereQ(d),landE(d),jumpsQ(),whereQ(d)]},
+  c1c:{items:()=>[evenQ(),blotLine(),pastOne(),landE(3)]},
+  c2l:{items:()=>learn([
+   {pic:unitBars([2,4,8]),t:'Three bars, all the same length. One is cut into 2, one into 4, one into 8.'},
+   {pic:unitBars([2,4,8]),t:`The more pieces you cut, the <b>smaller</b> each piece. So ${F(1,8)} is smaller than ${F(1,2)}.`,f:'think'},
+   {pic:`<div class="ilab"><span class="if-row">${F(1,3)} <b>&gt;</b> ${F(1,6)}</span><p>The open side of the sign faces the bigger one.</p></div>`,t:'We write it with a sign. Bigger number on the bottom means a smaller fraction!'},
+   ()=>cmpQ(1),()=>signQ()])},
+  c2p:{count:6,items:d=>[cmpQ(d),signQ(),raceQ(),orderQ(3)]},
+  c2c:{items:()=>[blotCmp(),orderQ(4),cmpQ(3),closeQ()]},
+  pz:{items:()=>[twoJumps(),raceQ(),orderQ(5)]},
+  boss:{items:()=>[pastOne(),blotCmp(),orderQ(4),blotLine()]}}}
+const CONTENT={1:{
  c1l:{items:()=>learn([
   {pic:bar([.68,.32],{choc:1}),t:'Ali and Zoe share a chocolate bar. Ali gets the big piece, Zoe the small one. <b>Is that fair?</b>',f:'think'},
   {pic:bar(even(2),{choc:1}),t:'Fair means <b>equal</b>: every piece is exactly the same size.'},
@@ -200,8 +390,11 @@ const SETS={
  c2p:{count:6,items:d=>[nameQ(d),colourQ(d),whichQ(d),nameQ(d)]},
  c2c:{items:()=>[colourQ(3),fits(any([3,4])),blotUnit(),whichQ(3)]},
  pz:{items:()=>[quartersQ(3),share(),fits(any([5,6]),{q:'Puzzle: the red piece is a part of the bar. <b>What fraction</b> is it? Lay copies to find out.'})]},
- boss:{items:()=>[cuts(any([3,6])),colourQ(3),thirdsBlot(),fits(any([5,6]))]}};
+ boss:{items:()=>[cuts(any([3,6])),colourQ(3),thirdsBlot(),fits(any([5,6]))]}},
+ 2:ISLAND2(),
+ 3:ISLAND3()};
+
 /* ---------- public ---------- */
 const islandsSide=()=>[IC.frac,'Fraction Islands',()=>mapScreen()];
-return{map:mapScreen,side:islandsSide,stars:total,done,leave,report:()=>{const s=stars(1),n=NODES.filter(n=>st(1,n.id)).length;return n?`Pizza Island: ${n} of ${NODES.length} steps, ${s} of 24 stars${done(1)?' · island complete':''}`:''},_:{SETS,NODES,st,run,islandScreen}};
+return{map:mapScreen,side:islandsSide,stars:total,done,leave,report:()=>ISLANDS.filter(x=>x.built).map(x=>{const n=NODES.filter(m=>st(x.id,m.id)).length;return n?`${x.name}: ${n} of ${NODES.length} steps, ${stars(x.id)} of 24 stars${done(x.id)?', complete':''}`:''}).filter(Boolean).join('<br>'),_:{CONTENT,NODES,st,run,islandScreen}};
 }

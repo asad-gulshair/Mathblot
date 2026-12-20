@@ -1,0 +1,289 @@
+/* Accounts: sign in, create an account, reset a password, and choose who is playing.
+   Only shown when Supabase is set up. Playing without an account always works. */
+import { supabase } from '../lib/supabase.js';
+import { loadState, saveState, clearState } from '../lib/storage.js';
+import { fetchProgress, uploadProgress, selectedLearner, setSelectedLearner, stopSync } from '../lib/sync.js';
+
+const MAX_LEARNERS = 4;
+const COLORS = ['#ff8a3c', '#36a9e1', '#22b08a', '#7a5cf0', '#ff6fa5', '#d99a00'];
+const WHO = [['kid', 'My child'], ['me', 'Me'], ['cls', 'My class']];
+const LEVEL = [['beg', 'Beginner'], ['int', 'Intermediate'], ['adv', 'Advanced'], ['ns', 'Not sure']];
+const ICON = {
+  close: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  mail: '<svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><rect x="6" y="14" width="52" height="38" rx="8" fill="#fff" stroke="#2a1f5c" stroke-width="4"/><path d="M8 18l24 18 24-18" fill="none" stroke="#2a1f5c" stroke-width="4" stroke-linejoin="round"/><circle cx="52" cy="16" r="9" fill="#ffcf33" stroke="#2a1f5c" stroke-width="3"/></svg>'
+};
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const initial = n => esc((n || '?').trim().charAt(0).toUpperCase() || '?');
+const colorOf = id => COLORS[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+
+/* friendly versions of Supabase's error messages */
+function friendly(err) {
+  const m = (err?.message || String(err || '')).toLowerCase();
+  if (m.includes('invalid login')) return "That email and password don't match. Check them, or reset your password.";
+  if (m.includes('email not confirmed')) return 'Please open the link in the email we sent you first, then sign in.';
+  if (m.includes('already registered') || m.includes('already been registered')) return 'There is already an account with this email. Try signing in instead.';
+  if (m.includes('password') && (m.includes('6') || m.includes('8') || m.includes('weak') || m.includes('short'))) return 'Please choose a longer password: at least 8 characters.';
+  if (m.includes('rate') || m.includes('too many')) return 'Too many tries. Please wait a minute and try again.';
+  if (m.includes('fetch') || m.includes('network')) return "Can't reach the server. Check your internet connection.";
+  return 'Something went wrong. Please try again.';
+}
+
+let root, session = null, learners = [], busy = false, onDone = () => {};
+
+function mount() {
+  if (root) return;
+  root = document.createElement('div');
+  root.id = 'acct';
+  root.hidden = true;
+  root.setAttribute('role', 'dialog');
+  root.setAttribute('aria-modal', 'true');
+  root.setAttribute('aria-labelledby', 'acct-h');
+  document.body.append(root);
+  root.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+}
+
+function view(html, wire) {
+  root.hidden = false;
+  root.innerHTML = `<div class="ac-card">${html}</div>`;
+  root.querySelector('[data-x=close]')?.addEventListener('click', close);
+  wire?.(root);
+  (root.querySelector('input,select') || root.querySelector('button.ac-go') || root.querySelector('button'))?.focus();
+}
+
+function close() { if (root) { root.hidden = true; root.innerHTML = ''; } onDone(); }
+
+const head = (title, backTo) => `<div class="ac-head">${backTo ? `<button class="ac-ic" data-x="back" aria-label="Back">${ICON.back}</button>` : '<span></span>'}<h2 id="acct-h">${title}</h2><button class="ac-ic" data-x="close" aria-label="Close">${ICON.close}</button></div>`;
+
+function setBusy(form, on, label) {
+  busy = on;
+  const b = form.querySelector('.ac-go');
+  if (b) { b.disabled = on; if (label) b.textContent = on ? label : b.dataset.label; }
+}
+const showErr = (form, msg) => { const e = form.querySelector('.ac-err'); e.textContent = msg; e.hidden = !msg; };
+
+/* ---------- sign in / create account ---------- */
+function authView(mode = 'signin', note = '') {
+  const up = mode === 'signup';
+  view(`${head(up ? 'Create your account' : 'Sign in')}
+  <p class="ac-sub">${up ? 'Save progress for up to 4 learners and see their report on any device.' : 'Welcome back. Your learners and their progress are waiting.'}</p>
+  <div class="ac-tabs" role="tablist"><button role="tab" aria-selected="${!up}" data-tab="signin">Sign in</button><button role="tab" aria-selected="${up}" data-tab="signup">Create account</button></div>
+  <form class="ac-form" novalidate>
+   ${up ? '<label>Your name<input name="name" autocomplete="name" maxlength="40" required placeholder="e.g. Sara"></label>' : ''}
+   <label>Email<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+   <label>Password<input name="password" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" minlength="8" required placeholder="${up ? 'At least 8 characters' : ''}"></label>
+   ${note ? `<p class="ac-ok">${note}</p>` : ''}
+   <p class="ac-err" role="alert" hidden></p>
+   <button class="ac-go" type="submit" data-label="${up ? 'Create account' : 'Sign in'}">${up ? 'Create account' : 'Sign in'}</button>
+   ${up ? '<p class="ac-fine">For a child under 13, a parent or teacher should create the account.</p>' : '<button type="button" class="ac-link" data-x="forgot">Forgot your password?</button>'}
+  </form>
+  <button class="ac-link ac-skip" data-x="close">Continue without an account</button>`, r => {
+    r.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => authView(b.dataset.tab)));
+    r.querySelector('[data-x=forgot]')?.addEventListener('click', () => forgotView(r.querySelector('[name=email]').value));
+    r.querySelectorAll('[data-x=close]').forEach(b => b.addEventListener('click', close));
+    const form = r.querySelector('form');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (busy) return;
+      const f = Object.fromEntries(new FormData(form));
+      const email = String(f.email || '').trim(), password = String(f.password || '');
+      if (up && !String(f.name || '').trim()) return showErr(form, 'Please add your name.');
+      if (!/^\S+@\S+\.\S+$/.test(email)) return showErr(form, 'Please enter a valid email address.');
+      if (password.length < 8) return showErr(form, 'Please use at least 8 characters for the password.');
+      showErr(form, '');
+      setBusy(form, true, up ? 'Creating…' : 'Signing in…');
+      try {
+        if (up) {
+          const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name: String(f.name).trim() }, emailRedirectTo: location.origin + location.pathname } });
+          if (error) throw error;
+          if (!data.session) return checkEmailView(email, 'confirm');
+          session = data.session;
+        } else {
+          const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          session = data.session;
+        }
+        await learnersView();
+      } catch (err) {
+        showErr(form, friendly(err));
+      } finally {
+        setBusy(form, false, true);
+      }
+    });
+  });
+}
+
+function forgotView(email = '') {
+  view(`${head('Reset your password', true)}
+  <p class="ac-sub">We'll email you a link to choose a new password.</p>
+  <form class="ac-form" novalidate><label>Email<input name="email" type="email" autocomplete="email" required value="${esc(email)}"></label>
+  <p class="ac-err" role="alert" hidden></p><button class="ac-go" type="submit" data-label="Send the link">Send the link</button></form>`, r => {
+    r.querySelector('[data-x=back]').addEventListener('click', () => authView('signin'));
+    const form = r.querySelector('form');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (busy) return;
+      const mail = String(new FormData(form).get('email') || '').trim();
+      if (!/^\S+@\S+\.\S+$/.test(mail)) return showErr(form, 'Please enter a valid email address.');
+      setBusy(form, true, 'Sending…');
+      try {
+        const { error } = await supabase.auth.resetPasswordForEmail(mail, { redirectTo: location.origin + location.pathname });
+        if (error) throw error;
+        checkEmailView(mail, 'reset');
+      } catch (err) { showErr(form, friendly(err)); } finally { setBusy(form, false, true); }
+    });
+  });
+}
+
+function checkEmailView(email, why) {
+  view(`${head('Check your email')}<div class="ac-center">${ICON.mail}
+  <p>We sent a link to <b>${esc(email)}</b>.</p>
+  <p class="ac-sub">${why === 'reset' ? 'Open it on this device to choose a new password.' : 'Open it to confirm your email, then come back here and sign in.'} It can take a minute. Check spam too.</p>
+  <button class="ac-go" data-x="signin">Back to sign in</button></div>`, r => r.querySelector('[data-x=signin]').addEventListener('click', () => authView('signin')));
+}
+
+function newPasswordView() {
+  view(`${head('Choose a new password')}
+  <form class="ac-form" novalidate><label>New password<input name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters"></label>
+  <p class="ac-err" role="alert" hidden></p><button class="ac-go" type="submit" data-label="Save password">Save password</button></form>`, r => {
+    const form = r.querySelector('form');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const password = String(new FormData(form).get('password') || '');
+      if (password.length < 8) return showErr(form, 'Please use at least 8 characters.');
+      setBusy(form, true, 'Saving…');
+      try {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        await learnersView();
+      } catch (err) { showErr(form, friendly(err)); } finally { setBusy(form, false, true); }
+    });
+  });
+}
+
+/* ---------- who's playing ---------- */
+async function loadLearners() {
+  const { data, error } = await supabase.from('learners').select('id,name,who,level,created_at').order('created_at');
+  if (error) throw error;
+  learners = data || [];
+  return learners;
+}
+
+async function learnersView(msg = '') {
+  view(`${head("Who's playing?")}<p class="ac-sub">Loading…</p>`);
+  try { await loadLearners(); } catch (err) { view(`${head("Who's playing?")}<p class="ac-err">${friendly(err)}</p><button class="ac-go" data-x="retry">Try again</button>`, r => r.querySelector('[data-x=retry]').addEventListener('click', () => learnersView())); return; }
+  if (!learners.length) return addLearnerView(true);
+  const cur = selectedLearner(), email = session?.user?.email || '';
+  view(`${head("Who's playing?")}
+  ${msg ? `<p class="ac-ok">${msg}</p>` : ''}
+  <div class="ac-grid">${learners.map(l => `<button class="ac-kid${l.id === cur ? ' on' : ''}" data-id="${l.id}"><span class="ac-av" style="--c:${colorOf(l.id)}">${initial(l.name)}</span><b>${esc(l.name)}</b><small>${l.id === cur ? 'Playing now' : esc(LEVEL.find(x => x[0] === l.level)?.[1] || '')}</small></button>`).join('')}
+  ${learners.length < MAX_LEARNERS ? `<button class="ac-kid ac-add" data-x="add"><span class="ac-av">${ICON.plus}</span><b>Add learner</b><small>${MAX_LEARNERS - learners.length} more</small></button>` : ''}</div>
+  <div class="ac-foot"><span>Signed in as <b>${esc(email)}</b></span><button class="ac-link" data-x="signout">Sign out</button></div>`, r => {
+    r.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => choose(learners.find(l => l.id === b.dataset.id))));
+    r.querySelector('[data-x=add]')?.addEventListener('click', () => addLearnerView(false));
+    r.querySelector('[data-x=signout]').addEventListener('click', signOut);
+  });
+}
+
+function addLearnerView(first) {
+  const local = loadState();
+  const stars = Object.values(local?.isl?.n || {}).reduce((a, b) => a + (b | 0), 0);
+  const hasLocal = !!(local && (stars || local.checks?.length || local.done));
+  const mine = learners.length === 0 && hasLocal;
+  view(`${head(first ? 'Add your first learner' : 'Add a learner', !first)}
+  <p class="ac-sub">Each learner gets their own islands, stars and report.</p>
+  <form class="ac-form" novalidate>
+   <label>Name<input name="name" maxlength="40" required placeholder="e.g. Ali"></label>
+   <fieldset><legend>Who is it?</legend><div class="ac-pills">${WHO.map(([v, t], i) => `<label><input type="radio" name="who" value="${v}" ${(local?.who || 'kid') === v || (!local?.who && i === 0) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
+   <fieldset><legend>Level</legend><div class="ac-pills">${LEVEL.map(([v, t]) => `<label><input type="radio" name="level" value="${v}" ${(local?.lvl || 'ns') === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
+   ${mine ? `<label class="ac-check"><input type="checkbox" name="keep" checked><span>Keep the progress on this device${stars ? ` (${stars} stars)` : ''} for this learner</span></label>` : ''}
+   <p class="ac-err" role="alert" hidden></p>
+   <button class="ac-go" type="submit" data-label="Add and play">Add and play</button>
+  </form>`, r => {
+    r.querySelector('[data-x=back]')?.addEventListener('click', () => learnersView());
+    const form = r.querySelector('form');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (busy) return;
+      const f = Object.fromEntries(new FormData(form));
+      const name = String(f.name || '').trim();
+      if (!name) return showErr(form, 'Please add a name.');
+      setBusy(form, true, 'Adding…');
+      try {
+        const { data, error } = await supabase.from('learners').insert({ owner_id: session.user.id, name, who: f.who || 'kid', level: f.level || 'ns' }).select('id,name,who,level').single();
+        if (error) throw error;
+        learners.push(data);
+        await choose(data, mine && !!f.keep);
+      } catch (err) { showErr(form, friendly(err)); setBusy(form, false, true); }
+    });
+  });
+}
+
+/* switch to a learner: their cloud progress becomes this device's progress */
+async function choose(l, keepLocal = false) {
+  if (!l) return;
+  view(`${head(`Hi ${esc(l.name)}!`)}<div class="ac-center"><span class="ac-av big" style="--c:${colorOf(l.id)}">${initial(l.name)}</span><p class="ac-sub">Getting your islands ready…</p></div>`);
+  stopSync();
+  let state;
+  if (keepLocal) {
+    state = { ...(loadState() || {}), who: l.who, lvl: l.level, name: l.name };
+    await uploadProgress(l.id, state);
+  } else {
+    state = (await fetchProgress(l.id)) || { who: l.who, lvl: l.level, name: l.name };
+    state = { ...state, who: state.who || l.who, lvl: state.lvl || l.level, name: l.name };
+  }
+  clearState();
+  saveState(state);
+  setSelectedLearner(l.id);
+  location.reload();
+}
+
+async function signOut() {
+  stopSync();
+  await supabase.auth.signOut();
+  setSelectedLearner(null);
+  clearState();
+  location.reload();
+}
+
+/* ---------- public ---------- */
+export const account = {
+  enabled: () => !!supabase,
+  /** Open sign-in, or the learner picker when already signed in. */
+  async open(done) {
+    if (!supabase) return;
+    onDone = done || (() => {});
+    mount();
+    if (!session) session = (await supabase.auth.getSession()).data.session;
+    session ? learnersView() : authView('signin');
+  },
+  /** Short label for buttons: the learner's name, or "Sign in". */
+  async label() {
+    if (!supabase) return '';
+    session = (await supabase.auth.getSession()).data.session;
+    if (!session) return 'Sign in';
+    const id = selectedLearner();
+    if (!id) return 'Choose learner';
+    const s = loadState();
+    return s?.name || 'My account';
+  }
+};
+
+export async function initAccount() {
+  if (!supabase) return;
+  mount();
+  window.__account = account;
+  supabase.auth.onAuthStateChange((event, s) => {
+    session = s;
+    if (event === 'PASSWORD_RECOVERY') newPasswordView();
+  });
+  const btns = [...document.querySelectorAll('[data-account]')];
+  const label = await account.label();
+  btns.forEach(b => {
+    b.hidden = false;
+    b.querySelector('span').textContent = label;
+    b.addEventListener('click', () => account.open());
+  });
+}

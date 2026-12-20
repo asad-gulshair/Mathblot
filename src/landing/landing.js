@@ -21,7 +21,7 @@ const ST=[['Learn','#36a9e1','Pictures explain the idea first.','<path d="M6 8q1
  ['Reward','#ffcf33','The boat key, a new pet and a new island.','<circle cx="16" cy="20" r="9" fill="#fff"/><path d="M25 20h20M40 20v7M34 20v5" stroke="#fff" stroke-width="5" stroke-linecap="round"/>']];
 $h('steps').innerHTML=ST.map(([t,c,d,ic])=>`<li><span class="ic" style="--c:${c}"><svg viewBox="0 0 52 40" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round" aria-hidden="true">${ic}</svg></span><b>${t}</b><span>${d}</span></li>`).join('');
 /* the 8 islands */
-$h('islrow').innerHTML=A.ISLANDS.map(([n,c,d],i)=>`<div class="${i?'soon':''}">${A.island(i,true)}<b>${n}</b><span>${d}</span><em>${i?'Coming soon':'Play now'}</em></div>`).join('');
+$h('islrow').innerHTML=A.ISLANDS.map(([n,c,d],i)=>`<div class="${i>2?'soon':i===2?'plus':''}">${A.island(i,true)}<b>${n}</b><span>${d}</span><em>${i<2?'Free':i<3?'Plus':'Coming soon'}</em></div>`).join('');
 /* tabs */
 const tabs=[...document.querySelectorAll('#home .lp-tabs button')];
 tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('#home .lp-panel').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab)});

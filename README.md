@@ -41,8 +41,8 @@ mathblot/
 ## Database (optional)
 The game works without a database; progress is saved in the browser.
 To add Supabase, follow [`supabase/README.md`](supabase/README.md), then copy
-`.env.example` to `.env` and fill in your project URL and anon key.
+`.env.example` to `.env` and fill in your project URL and publishable key.
 
 ## Status
-- Done: front page, 2-minute fraction check, Island 1 (Pizza Island), 3D town, parent report
-- Next: Islands 2–8, sign-in with Supabase, adult mode, teacher view, payments
+- Done: front page, 2-minute fraction check with explained answers, Island 1 (Pizza Island), Island 2 (Sweet Shop Isle), Island 3 (Frog Path), MathBlot Plus screen (early access, payments not live), 3D town, parent report
+- Next: Islands 4–8, payments (Paddle or Lemon Squeezy), sign-in with Supabase, adult mode, teacher view

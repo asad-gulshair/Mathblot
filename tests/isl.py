@@ -4,21 +4,29 @@ import http.server,threading,functools,sys,json
 from playwright.sync_api import sync_playwright
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
-PORT=8290+len(sys.argv)
+ISL=next((int(a) for a in sys.argv[1:] if a in('2','3')),1)
+PORT=8290+len(sys.argv)*3+ISL
 s=http.server.ThreadingHTTPServer(('127.0.0.1',PORT),functools.partial(Q,directory=ROOT));threading.Thread(target=s.serve_forever,daemon=True).start()
-W,H,P=(1280,800,'I') if len(sys.argv)<2 else (390,844,'P')
+W,H,P=(390,844,'P') if 'm' in sys.argv else (1280,800,'I')
+P=f'{P}{ISL}_'
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':W,'height':H});g.set_default_timeout(15000);er=[]
     g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:m.type=='error' and er.append(m.text))
     g.add_init_script('window.__TEST_NO_LOOP=1')
     g.route('**/fonts.g*/**',lambda r:r.abort())
     g.goto(f'http://127.0.0.1:{PORT}/');g.wait_for_timeout(800)
-    g.evaluate("()=>{__g.S.who='kid';__g.S.lvl='beg';__g.S.place=1;__g.ISL.map()}");g.wait_for_timeout(200)
+    g.evaluate("()=>{__g.S.who='kid';__g.S.lvl='beg';__g.S.place=%d;__g.ISL.map()"%({1:1,2:3,3:5}[ISL])+"}");g.wait_for_timeout(200)
     def shot(n):g.wait_for_timeout(120);g.screenshot(path=f'{OUT}/{P}{n}.png')
     def btn(t):return g.evaluate('t=>{const b=[...document.querySelectorAll("#isl button")].find(b=>b.offsetParent&&!b.disabled&&b.textContent.trim()===t);if(b){b.click();return 1}return 0}',t)
     shot('map')
-    g.evaluate("()=>document.querySelectorAll('#isl .iland')[1].click()");shot('lock');g.wait_for_timeout(2700)
-    g.evaluate("()=>document.querySelectorAll('#isl .iland')[0].click()");shot('isl')
+    g.evaluate(f"()=>document.querySelectorAll('#isl .iland')[{ISL}].click()");shot('lock');g.wait_for_timeout(2700)
+    g.evaluate(f"()=>document.querySelectorAll('#isl .iland')[{ISL-1}].click()")
+    if ISL>2:
+        shot('plus');print('plus screen:',g.evaluate("!!document.querySelector('.iplus')"))
+        g.evaluate("()=>document.querySelector('.iplan:not(.on)').click()");shot('plus2')
+        g.evaluate("()=>document.querySelector('.iplus-go').click()");shot('early')
+        btn('Sail on');g.wait_for_timeout(150)
+    shot('isl')
     nodes=json.loads(g.evaluate("JSON.stringify(__g.ISL._.NODES.map(n=>n.id))"))
     for k,nid in enumerate(nodes):
         g.evaluate(f"()=>document.querySelectorAll('#isl .inode')[{k}].click()");g.wait_for_timeout(100)
@@ -38,7 +46,7 @@ with sync_playwright() as p:
             n+=1
         shot(f'{nid}_done')
         btn('Continue') or btn('Back to the map')
-        if nid=='boss':shot('map2');g.evaluate("()=>document.querySelectorAll('#isl .iland')[0].click()")
+        if nid=='boss':shot('map2');g.evaluate(f"()=>document.querySelectorAll('#isl .iland')[{ISL-1}].click()")
         g.wait_for_timeout(100)
     shot('isl_full')
     print(g.evaluate("JSON.stringify(__g.S.isl)"),g.evaluate("__g.ISL.stars()"))

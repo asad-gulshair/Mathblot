@@ -131,3 +131,52 @@ svg.ipic[viewBox="0 0 260 260"]{max-width:320px}
  .ilab{flex-direction:column;gap:10px;padding:16px}.ilab>.if{font-size:64px}.ipic.sm{max-width:96px}.irow{gap:8px}.idone h2{font-size:32px}
 }
 @media(prefers-reduced-motion:reduce){#isl *{animation:none!important;transition:none!important}}
+/* wrong-answer picture */
+.isee{width:100%;max-width:620px;background:#fff;border:3px dashed #f2503f;border-radius:24px;padding:12px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:iup .25s ease-out}
+.isee>b{font:800 19px/1 "Baloo 2",sans-serif;color:#c23a2a;align-self:flex-start}
+.isee .ipic{max-width:440px}.isee svg.ipic[viewBox="0 0 260 260"]{max-width:200px}
+.isee .irow .ipic{max-width:260px;flex:1}
+.ipic.sweets{width:100%;height:auto}
+.ich .ipic{margin-top:8px}
+.ipic.sm2{max-width:150px}
+@media(max-width:760px){.isee{padding:10px 12px}.ipic.sm2{max-width:130px}.irow figure{flex:0 0 42%}}
+.ich.yes:disabled,.ich.yes{opacity:1!important;color:#2a1f5c!important}
+/* number lines, bars to compare, ordering */
+.ipic.nline{max-width:640px}
+.isee .ipic.nline{max-width:520px}
+.ibars{display:flex;flex-direction:column;gap:6px;width:100%;max-width:620px}
+.ibars>div{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:10px}
+.ibars>div>span{font:800 26px/1 "Baloo 2",sans-serif;text-align:right}
+.ibars .ipic{max-width:none}
+.if-row{display:flex;align-items:center;gap:16px;font-size:64px}.if-row b{font:800 64px/1 "Baloo 2",sans-serif}
+.iorder{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.iorder span{min-width:74px;min-height:74px;border:3px dashed #b9b2db;border-radius:18px;display:grid;place-items:center;font:800 24px/1 "Baloo 2",sans-serif;color:#b9b2db;background:#fff}
+.iorder span.on{border:3px solid #2a1f5c;color:#2a1f5c}
+.iorder i{font:800 26px/1 "Baloo 2",sans-serif;font-style:normal;color:#6b6296}
+/* MathBlot Plus */
+.iland .iplus-tag{background:#ffcf33;color:#2a1f5c;border:2px solid #2a1f5c}
+#isl.iv-plus{background:linear-gradient(#bfeefc,#fff8ec 340px)}
+.iplus{max-width:620px;margin:0 auto;padding:4px 20px 40px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.iplus-hero{display:flex;align-items:center;gap:18px;width:100%}
+.iplus-blot{width:110px;flex:none}.iplus-blot svg{width:100%;height:auto}
+.iplus h2{font-size:34px}
+.iplus-hero p{margin:8px 0 0;font-size:18px;color:#4b4378}
+.iplus-list{list-style:none;margin:0;padding:18px 20px;display:flex;flex-direction:column;gap:14px;background:#fff;border:3px solid #2a1f5c;border-radius:24px;width:100%}
+.iplus-list li{display:flex;gap:12px;align-items:flex-start;font-size:17px;line-height:1.4}
+.iplus-list svg{flex:none;margin-top:1px}
+.iplans{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.iplan{display:flex!important;align-items:center;gap:10px;text-align:left;background:#fff!important;border:3px solid #c9c2ee!important;border-radius:20px!important;padding:14px 16px!important}
+.iplan.on{border-color:#2a1f5c!important;box-shadow:0 5px 0 #2a1f5c;background:#fffbea!important}
+.iplan .idot{width:22px;height:22px;border-radius:50%;border:3px solid #2a1f5c;flex:none;background:#fff}
+.iplan.on .idot{background:#2a1f5c;box-shadow:inset 0 0 0 4px #fff}
+.iplan>span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.iplan b{font:800 20px/1.1 "Baloo 2",sans-serif}
+.iplan small{font-size:13px;color:#6b6296}
+.iprice{display:flex;flex-direction:column;align-items:flex-end}
+.iprice b{font-size:26px}
+.iplus-go{width:100%;min-height:66px;background:#ffcf33!important;border:4px solid #2a1f5c!important;border-radius:22px!important;box-shadow:0 6px 0 #2a1f5c;font:800 24px/1 "Baloo 2",sans-serif!important}
+.iplus-go:active{transform:translateY(4px);box-shadow:0 2px 0 #2a1f5c}
+.iplus-small{margin:-6px 0 0;font-size:14px;color:#6b6296;text-align:center}
+.idone .ilink{font-size:17px!important}
+@media(max-width:760px){.iplans{grid-template-columns:1fr}.iplus h2{font-size:27px}.iplus-blot{width:76px}.ibars>div{grid-template-columns:54px 1fr}.ibars>div>span{font-size:21px}.if-row,.if-row b{font-size:46px}.iorder span{min-width:60px;min-height:60px}}
+.ichoices.wide{grid-template-columns:1fr!important;max-width:560px}
