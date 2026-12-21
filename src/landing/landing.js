@@ -9,7 +9,7 @@ const back=!!(saved.who||saved.done||saved.ms);
 const spots=[[170,330,1.250],[500,250,1],[700,420,.9],[780,170,.85]];
 $h('heroart').innerHTML=`<svg viewBox="0 40 880 460"><path d="M170 330C300 250 400 230 500 250S640 430 700 420 760 220 780 170" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="4 16" stroke-linecap="round" opacity=".95"/>
 ${[[620,90],[380,120],[420,470],[860,320],[60,470]].map(([x,y])=>`<path d="M${x-26} ${y}q13-10 26 0t26 0" fill="none" stroke="#ffffff90" stroke-width="5" stroke-linecap="round"/>`).join('')}
-${spots.map(([x,y,s],i)=>`<g transform="translate(${x-75*s*1.6} ${y-56*s*1.6}) scale(${s*1.6})">${A.islandG(i,i===0)}</g>`).join('')}
+${spots.map(([x,y,s],i)=>`<g transform="translate(${x-75*s*1.6} ${y-56*s*1.6}) scale(${s*1.6})">${A.islandG(i,i<3)}</g>`).join('')}
 ${spots.slice(1).map(([x,y],i)=>`<text x="${x}" y="${y+80}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="${INK}" opacity=".75">${A.ISLANDS[i+1][0]}</text>`).join('')}
 <g transform="translate(330 400) rotate(-6) scale(.9)"><path d="M-44 0h88l-16 22h-56Z" fill="#b57a4c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M0 0v-64l40 54Z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-4 0v-56l-30 50Z" fill="#ffcf33" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g></svg>`;
 /* journey */

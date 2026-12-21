@@ -43,6 +43,16 @@ The game works without a database; progress is saved in the browser.
 To add Supabase, follow [`supabase/README.md`](supabase/README.md), then copy
 `.env.example` to `.env` and fill in your project URL and publishable key.
 
+## Deploy (Cloudflare Pages)
+1. On dash.cloudflare.com: **Workers & Pages → Create → Pages → Connect to Git**, pick the `Mathblot` repo.
+2. Build settings: framework **None**, build command `npm run build`, output directory `dist`.
+3. **Environment variables** (Production): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_CONTACT_EMAIL`, and `NODE_VERSION` = `20`.
+4. **Save and Deploy**. You get `https://<name>.pages.dev`. Every `git push` to `main` deploys again.
+5. In Supabase, **Authentication → URL Configuration**: set the site address as Site URL and add `https://<address>/**` to Redirect URLs.
+6. Later: **Custom domains → Set up a domain** to use your own domain (e.g. mathblot.com).
+
+`public/_headers` sets long caching for built files and security headers, including a Content Security Policy that only allows this site and Supabase. The tests serve the site with the same headers. Pages serves `404.html` for unknown addresses and drops `.html` from links.
+
 ## Status
-- Done: front page, 2-minute fraction check with explained answers, Island 1 (Pizza Island), Island 2 (Sweet Shop Isle), Island 3 (Frog Path), MathBlot Plus screen (early access, payments not live), 3D town, parent report
+- Done: privacy and terms pages, bundled fonts (no third-party requests), works without 3D graphics, front page, 2-minute fraction check with explained answers, Island 1 (Pizza Island), Island 2 (Sweet Shop Isle), Island 3 (Frog Path), MathBlot Plus screen (early access, payments not live), 3D town, parent report
 - Next: Islands 4–8, payments (Paddle or Lemon Squeezy), sign-in with Supabase, adult mode, teacher view

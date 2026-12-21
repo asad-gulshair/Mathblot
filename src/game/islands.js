@@ -2,13 +2,18 @@
    The game passes in what it shares (saved state, sounds, Blot's face, voice...). */
 import {ART} from '../landing/art.js';
 
-export function createIslands({S,save,SFX,blot,speak,mark,today,ri,rnd,shuf,map,mathPlay,fracCheck,IC}){
+export function createIslands({S,save,SFX,blot,speak,mark,today,ri,rnd,shuf,map,mathPlay,fracCheck,parentGate,IC}){
 const any=a=>a[ri(0,a.length-1)];
 const root=document.createElement('div');root.id='isl';root.hidden=true;document.body.append(root);
 /* ---------- saved progress ---------- */
 if(!S.isl||typeof S.isl!=='object')S.isl={};
 if(!S.isl.n||typeof S.isl.n!=='object')S.isl.n={};
 if(!Array.isArray(S.isl.got))S.isl.got=[];
+if(!S.isl.att||typeof S.isl.att!=='object')S.isl.att={};
+if(!Array.isArray(S.isl.log))S.isl.log=[];
+/* first answers by day and chapter: att["2026-12-20"]["2.1"]=[right,total]; kept for 60 days */
+function record(i,ch,right){const d=today(),A=S.isl.att;(A[d]=A[d]||{});const k=`${i}.${ch}`,v=A[d][k]||[0,0];v[0]+=right?1:0;v[1]++;A[d][k]=v;
+ const keys=Object.keys(A).sort();while(keys.length>60)delete A[keys.shift()]}
 const ISLANDS=[
  {id:1,name:'Pizza Island',ch:[1,2],col:'#ff8a3c',land:'#ffd29a',built:1},
  {id:2,name:'Sweet Shop Isle',ch:[3,4],col:'#ff6fa5',land:'#ffc6dc',built:1},
@@ -81,8 +86,8 @@ function mapScreen(){const tall=innerWidth<innerHeight,P=tall?POS.tall:POS.wide,
  show(`<div class="ihead"><button data-a="0" class="iic" aria-label="Back to town">${BACK}</button><h1>Fraction Islands</h1><span class="ipill">${star(1,22)} ${total()}</span>${window.__account?.enabled()?`<button data-a="12" class="iic iacct" aria-label="Account and learners">${S.name?`<b>${String(S.name).charAt(0).toUpperCase()}</b>`:'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>'}</button>`:''}<button data-a="11" class="iic" aria-label="MathBlot home page">${HOME}</button></div>
  <div class="imap${tall?' tall':''}"><svg class="iroute" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${path}" fill="none" stroke="#fff" stroke-width="${tall?.9:.6}" stroke-dasharray="1.400 1.400" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:6px"/></svg>
  ${ISLANDS.map((x,i)=>{const on=isOpen(i),[l,t]=P[i];return`<button class="iland${on?'':' off'}${i===cur?' cur':''}" style="left:${l}%;top:${t}%" data-a="${i+1}" ${on?'':'aria-disabled="true"'} aria-label="${x.name}${on?`, ${stars(x.id)} of 24 stars`:x.built?', locked':', coming soon'}">${islandShape(x,i,on)}<b>${x.name}</b><span>${on?`${star(1,16)} ${stars(x.id)}/24`:x.built?LOCK:'Coming soon'}</span>${x.built&&x.id>FREE_ISLANDS&&!S.plus?'<em class="iplus-tag">Plus</em>':''}${i===pl?'<em>Your level</em>':''}</button>`}).join('')}</div>
- <div class="ifootbar">${place?`<p>Your check said: start at chapter ${place}.${place>Math.max(...ISLANDS.filter(x=>x.built).map(x=>x.ch[1]))?' Your island is being built. Until then, the open islands are great practice.':''}</p>`:''}<button data-a="9" class="ilink">Quick practice</button><button data-a="10" class="ilink">Retake the check</button></div>`,
- [back,...ISLANDS.map((x,i)=>()=>{const on=isOpen(i);if(on&&needsPlus(x.id))plusScreen(x.id);else if(on)islandScreen(x.id);else bubble(x.built?'Finish the island before to sail here.':`${x.name} is being built. It opens in a coming update.`)}),()=>{leave();mathPlay([3])},()=>{leave();fracCheck()},()=>{leave();const h=document.getElementById('home');h.hidden=false;h.scrollTop=0},()=>window.__account?.open()],'iv-map');speak('Fraction Islands')}
+ <div class="ifootbar">${place?`<p>Your check said: start at chapter ${place}.${place>Math.max(...ISLANDS.filter(x=>x.built).map(x=>x.ch[1]))?' Your island is being built. Until then, the open islands are great practice.':''}</p>`:''}<button data-a="9" class="ilink">Quick practice</button><button data-a="10" class="ilink">Retake the check</button><button data-a="13" class="ilink">Parent report</button></div>`,
+ [back,...ISLANDS.map((x,i)=>()=>{const on=isOpen(i);if(on&&needsPlus(x.id))plusScreen(x.id);else if(on)islandScreen(x.id);else bubble(x.built?'Finish the island before to sail here.':`${x.name} is being built. It opens in a coming update.`)}),()=>{leave();mathPlay([3])},()=>{leave();fracCheck()},()=>{leave();const h=document.getElementById('home');h.hidden=false;h.scrollTop=0},()=>window.__account?.open(),()=>{leave();parentGate(()=>{const f=document.getElementById('full');if(f)f.hidden=true;mapScreen()})}],'iv-map');speak('Fraction Islands')}
 function bubble(t){const e=document.createElement('div');e.className='itoast';e.textContent=t;root.append(e);setTimeout(()=>e.remove(),2600)}
 /* one island: a trail of 8 steps */
 const FROG=`<ellipse cy="6" rx="22" ry="16" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="-10" cy="-10" r="8" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="10" cy="-10" r="8" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="-10" cy="-11" r="3.500" fill="${INK}"/><circle cx="10" cy="-11" r="3.500" fill="${INK}"/><path d="M-8 8q8 6 16 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
@@ -119,9 +124,9 @@ function run(i,k){const n=NODES[k],set=CONTENT[i][n.id];let idx=0,miss=0,d=n.k==
   no:(msg,face='think')=>{miss++;cur.tries=(cur.tries||0)+1;d=Math.max(1,d-1);if(cur.tries>=2&&cur.reveal){SFX.sad();cur.reveal();say_('think',(msg?msg+' ':'')+(cur.answer||'Here is the answer.'),[[idx+1<N?'Next':'Finish',next,'go']]);cur.lock&&cur.lock();return}say_(face,msg||'Not quite. Look again.',cur.again||[])},
   btns:b=>{root.querySelector('#ibs').innerHTML=b.map((x,q)=>`<button data-a="${q}" class="${x[2]||''}">${x[0]}</button>`).join('');bind(b.map(x=>x[1]))},
   work:()=>root.querySelector('#iw')};
- const next=()=>{if(!cur.tries&&n.k!=='learn')d=Math.min(3,d+1);idx++;if(idx>=N)return finish();if(set.count){items=set.items(d)}mount()};
+ const next=()=>{if(n.k!=='learn')record(i,n.ch,!cur.tries);if(!cur.tries&&n.k!=='learn')d=Math.min(3,d+1);idx++;if(idx>=N)return finish();if(set.count){items=set.items(d)}mount()};
  const mount=()=>{frame();root.querySelector('[data-x=close]').onclick=()=>{SFX.tap();islandScreen(i)};cur=(set.count?items[idx%items.length]:items[idx]);if(typeof cur==='function')cur=cur(d);cur.tries=0;cur.mount(api);window.__icur=cur};
- const finish=()=>{const s=n.k==='learn'?3:miss===0?3:miss<=2?2:1;const was=stars(i);setSt(i,n.id,s);mark();if(typeof S.ms==='number'){S.ms+=s;save()}
+ const finish=()=>{const s=n.k==='learn'?3:miss===0?3:miss<=2?2:1;const was=stars(i);setSt(i,n.id,s);S.isl.log=[...S.isl.log,{d:today(),i,n:n.id,s}].slice(-200);mark();if(typeof S.ms==='number'){S.ms+=s;save()}
   if(boss)return reward(i);
   const built=(BUILD[i]||[]).find(([,id])=>id===n.id);SFX.win();
   show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>${title(i,n)}</h2>${stars3(s,48)}<p>${s===3?'Perfect!':s===2?'Great work!':'Done! Try again later for 3 stars.'}</p>${built?`<div class="inew">New on ${ISLANDS[i-1].name}: <b>${built[0]}</b></div>`:''}<div class="irow"><button data-a="0" class="go">Continue</button>${s<3&&n.k!=='learn'?'<button data-a="1">Try again</button>':''}</div></div>`,[()=>islandScreen(i),()=>run(i,k)],'iv-done');speak(title(i,n)+' complete')};
@@ -394,7 +399,25 @@ const CONTENT={1:{
  2:ISLAND2(),
  3:ISLAND3()};
 
+/* ---------- the week, for the parent report ---------- */
+const AT_HOME={
+ '1.0':'Cut a sandwich or a roti into 4 pieces together. Ask: are they all the same size? Only then are they quarters.',
+ '1.1':'Cut fruit into 3 equal parts. Point to one: "This is one third." Then try 4 and 6 parts.',
+ '2.0':'Colour 3 of 5 squares on paper. Ask: what fraction is coloured? Check the bottom number counts all 5.',
+ '2.1':'Share 12 sweets or coins into 3 equal groups. Ask: how many is 2 thirds?',
+ '3.0':'Draw a line from 0 to 1 and mark quarters. Hop a toy along it and say each fraction out loud.',
+ '3.1':'Ask: would you rather have 1/3 or 1/8 of a pizza? Draw both to check.'};
+const chapName=k=>{const[i,c]=k.split('.').map(Number),x=ISLANDS[i-1];return c<2?`${CHAP[i]?.[c]?.replace(/^./,m=>m.toUpperCase())||''} (${x?.name})`:`Puzzles and boss (${x?.name})`};
+function weekly(){const days=[...Array(7)].map((_,k)=>{const t=new Date();t.setDate(t.getDate()-k);return t.toISOString().slice(0,10)});
+ const W=new Set(days),A=S.isl.att||{},by={};let r=0,t=0;
+ Object.entries(A).forEach(([d,m])=>{if(!W.has(d))return;Object.entries(m).forEach(([k,[a,b]])=>{(by[k]=by[k]||[0,0]);by[k][0]+=a;by[k][1]+=b;r+=a;t+=b})});
+ const steps=(S.isl.log||[]).filter(x=>W.has(x.d)),played=new Set([...(S.dates||[]).filter(d=>W.has(d)),...Object.keys(A).filter(d=>W.has(d))]).size;
+ const rows=Object.entries(by).map(([k,[a,b]])=>({k,name:chapName(k),r:a,t:b,p:b?a/b:0}));
+ const strong=rows.filter(x=>x.t>=4&&x.p>=.8).sort((a,b)=>b.t-a.t),weak=rows.filter(x=>x.t>=3&&x.p<.7).sort((a,b)=>a.p-b.p);
+ const home=weak[0]&&AT_HOME[weak[0].k]?AT_HOME[weak[0].k]:rows[0]&&AT_HOME[rows.sort((a,b)=>a.p-b.p)[0].k]||'';
+ let next='';for(const x of ISLANDS){if(!x.built)continue;const k=NODES.findIndex(m=>!st(x.id,m.id));if(k>=0){next=`${title(x.id,NODES[k])} on ${x.name}`;break}}
+ return{days:played,right:r,total:t,steps:steps.length,stepNames:steps.slice(-4).map(x=>`${title(x.i,NODES.find(m=>m.id===x.n)||{t:x.n,ch:2})} (${ISLANDS[x.i-1].name})`),strong,weak,home,next,stars:total()}}
 /* ---------- public ---------- */
 const islandsSide=()=>[IC.frac,'Fraction Islands',()=>mapScreen()];
-return{map:mapScreen,side:islandsSide,stars:total,done,leave,report:()=>ISLANDS.filter(x=>x.built).map(x=>{const n=NODES.filter(m=>st(x.id,m.id)).length;return n?`${x.name}: ${n} of ${NODES.length} steps, ${stars(x.id)} of 24 stars${done(x.id)?', complete':''}`:''}).filter(Boolean).join('<br>'),_:{CONTENT,NODES,st,run,islandScreen}};
+return{map:mapScreen,side:islandsSide,stars:total,done,leave,weekly,report:()=>ISLANDS.filter(x=>x.built).map(x=>{const n=NODES.filter(m=>st(x.id,m.id)).length;return n?`${x.name}: ${n} of ${NODES.length} steps, ${stars(x.id)} of 24 stars${done(x.id)?', complete':''}`:''}).filter(Boolean).join('<br>'),_:{CONTENT,NODES,st,run,islandScreen}};
 }

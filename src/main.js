@@ -1,4 +1,12 @@
 /* MathBlot entry point. Order matters: styles, then the front page, then the game. */
+// Fonts are bundled with the app, so no visitor data goes to a font service.
+import '@fontsource/baloo-2/latin-600.css';
+import '@fontsource/baloo-2/latin-700.css';
+import '@fontsource/baloo-2/latin-800.css';
+import '@fontsource/lexend/latin-400.css';
+import '@fontsource/lexend/latin-500.css';
+import '@fontsource/lexend/latin-600.css';
+import '@fontsource/patrick-hand/latin-400.css';
 import './styles/base.css';
 import './styles/landing.css';
 import './styles/game.css';

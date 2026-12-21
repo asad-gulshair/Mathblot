@@ -2,8 +2,20 @@ from pathlib import Path
 ROOT=str(Path(__file__).resolve().parent.parent/'dist');OUT=Path(__file__).resolve().parent/'shots';OUT.mkdir(exist_ok=True)
 import http.server,threading,functools,sys,json
 from playwright.sync_api import sync_playwright
+import json as _json
+def _site_headers():
+    # the same headers Cloudflare Pages sends for every page (public/_headers, block '/*')
+    out,on=[],False
+    for line in (Path(__file__).resolve().parent.parent/'public'/'_headers').read_text().splitlines():
+        if not line.startswith(' '):on=line.strip()=='/*';continue
+        if on and ':' in line:k,v=line.strip().split(':',1);out.append({'key':k,'value':v.strip()})
+    return out
+PROD_HEADERS=_site_headers()
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
+    def end_headers(s):
+        for h in PROD_HEADERS:s.send_header(h['key'],h['value'])
+        super().end_headers()
 ISL=next((int(a) for a in sys.argv[1:] if a in('2','3')),1)
 PORT=8290+len(sys.argv)*3+ISL
 s=http.server.ThreadingHTTPServer(('127.0.0.1',PORT),functools.partial(Q,directory=ROOT));threading.Thread(target=s.serve_forever,daemon=True).start()

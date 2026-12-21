@@ -77,7 +77,7 @@ function authView(mode = 'signin', note = '') {
    ${note ? `<p class="ac-ok">${note}</p>` : ''}
    <p class="ac-err" role="alert" hidden></p>
    <button class="ac-go" type="submit" data-label="${up ? 'Create account' : 'Sign in'}">${up ? 'Create account' : 'Sign in'}</button>
-   ${up ? '<p class="ac-fine">For a child under 13, a parent or teacher should create the account.</p>' : '<button type="button" class="ac-link" data-x="forgot">Forgot your password?</button>'}
+   ${up ? '<p class="ac-fine">By creating an account you agree to the <a href="terms.html" target="_blank" rel="noopener">terms</a> and <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>. For a child under 13, a parent or teacher should create the account.</p>' : '<button type="button" class="ac-link" data-x="forgot">Forgot your password?</button>'}
   </form>
   <button class="ac-link ac-skip" data-x="close">Continue without an account</button>`, r => {
     r.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => authView(b.dataset.tab)));
@@ -180,7 +180,9 @@ async function learnersView(msg = '') {
   ${msg ? `<p class="ac-ok">${msg}</p>` : ''}
   <div class="ac-grid">${learners.map(l => `<button class="ac-kid${l.id === cur ? ' on' : ''}" data-id="${l.id}"><span class="ac-av" style="--c:${colorOf(l.id)}">${initial(l.name)}</span><b>${esc(l.name)}</b><small>${l.id === cur ? 'Playing now' : esc(LEVEL.find(x => x[0] === l.level)?.[1] || '')}</small></button>`).join('')}
   ${learners.length < MAX_LEARNERS ? `<button class="ac-kid ac-add" data-x="add"><span class="ac-av">${ICON.plus}</span><b>Add learner</b><small>${MAX_LEARNERS - learners.length} more</small></button>` : ''}</div>
-  <div class="ac-foot"><span>Signed in as <b>${esc(email)}</b></span><button class="ac-link" data-x="signout">Sign out</button></div>`, r => {
+  <div class="ac-foot"><span>Signed in as <b>${esc(email)}</b></span><button class="ac-link" data-x="signout">Sign out</button></div>
+  <button class="ac-link ac-del" data-x="delete">Delete my data</button>`, r => {
+    r.querySelector('[data-x=delete]').addEventListener('click', deleteView);
     r.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => choose(learners.find(l => l.id === b.dataset.id))));
     r.querySelector('[data-x=add]')?.addEventListener('click', () => addLearnerView(false));
     r.querySelector('[data-x=signout]').addEventListener('click', signOut);
@@ -238,6 +240,27 @@ async function choose(l, keepLocal = false) {
   saveState(state);
   setSelectedLearner(l.id);
   location.reload();
+}
+
+function deleteView() {
+  view(`${head('Delete your data?', true)}
+  <p class="ac-sub">This deletes <b>all learners</b> on this account, with their stars, check results and reports. It can't be undone.</p>
+  <p class="ac-fine">To also remove your sign-in, email us after this; see the <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>
+  <form class="ac-form" novalidate><label>Type DELETE to confirm<input name="confirm" autocomplete="off" placeholder="DELETE"></label>
+  <p class="ac-err" role="alert" hidden></p><button class="ac-go ac-danger" type="submit" data-label="Delete everything">Delete everything</button></form>`, r => {
+    r.querySelector('[data-x=back]').addEventListener('click', () => learnersView());
+    const form = r.querySelector('form');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (String(new FormData(form).get('confirm') || '').trim().toUpperCase() !== 'DELETE') return showErr(form, 'Type DELETE to confirm.');
+      setBusy(form, true, 'Deleting…');
+      try {
+        const { error } = await supabase.from('learners').delete().eq('owner_id', session.user.id);
+        if (error) throw error;
+        await signOut();
+      } catch (err) { showErr(form, friendly(err)); setBusy(form, false, true); }
+    });
+  });
 }
 
 async function signOut() {

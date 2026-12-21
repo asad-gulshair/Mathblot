@@ -4,6 +4,8 @@
 | Folder | What it does |
 |---|---|
 | `index.html` | Page markup only: front page, setup dialog, game screens |
+| `privacy.html`, `terms.html`, `404.html` | Legal and not-found pages (`src/legal.js`, `src/styles/legal.css`) |
+| `public/_headers` | Hosting (Cloudflare Pages): caching and security headers |
 | `src/main.js` | Entry point: loads styles, front page, game, cloud sync |
 | `src/styles/` | `base` (shared), `landing` (front page), `game` (town screens), `islands` |
 | `src/landing/` | `art.js` island drawings shared with the game, `landing.js` front page, `setup.js` try-it demo and level picker |

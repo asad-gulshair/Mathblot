@@ -162,3 +162,6 @@
 #home .lp-isl>div.plus{border-color:#2a1f5c}
 #home .lp-isl .plus em{background:#ffcf33;color:#2a1f5c}
 @media(max-width:900px){#home .lp-plans{grid-template-columns:1fr}#home .lp-plans article{padding:20px}}
+
+#home .flag.t{background:#f3f1ff}
+#home .lp-legal{display:flex;gap:18px}#home .lp-legal a{color:#fff;text-decoration:underline;text-underline-offset:4px}

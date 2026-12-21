@@ -9,7 +9,7 @@ npm = 'npm.cmd' if sys.platform == 'win32' else 'npm'
 subprocess.run([npm, 'run', 'build'], cwd=ROOT, check=True)
 
 failed = []
-for name, args in [('isl.py', []), ('isl.py', ['m']), ('isl.py', ['2']), ('isl.py', ['2', 'm']), ('isl.py', ['3']), ('isl.py', ['3', 'm']), ('lp2.py', []), ('lp2.py', ['m']), ('flow.py', []), ('flow.py', ['m']), ('check.py', []), ('check.py', ['m']), ('account.py', []), ('account.py', ['m'])]:
+for name, args in [('isl.py', []), ('isl.py', ['m']), ('isl.py', ['2']), ('isl.py', ['2', 'm']), ('isl.py', ['3']), ('isl.py', ['3', 'm']), ('lp2.py', []), ('lp2.py', ['m']), ('flow.py', []), ('flow.py', ['m']), ('check.py', []), ('check.py', ['m']), ('account.py', []), ('account.py', ['m']), ('report.py', []), ('report.py', ['m']), ('no3d.py', []), ('no3d.py', ['m'])]:
     label = f"{name} {' '.join(a for a in args if a != 'm')} {'phone' if 'm' in args else 'laptop'}".replace('  ', ' ')
     r = subprocess.run([sys.executable, str(TESTS / name), *args], cwd=TESTS, capture_output=True, text=True, timeout=600)
     errors = [l for l in r.stdout.splitlines() if l.startswith(('ERR', 'err')) and 'net::ERR' not in l and l.strip() not in ('ERR []', 'err []')]
@@ -18,5 +18,5 @@ for name, args in [('isl.py', []), ('isl.py', ['m']), ('isl.py', ['2']), ('isl.p
     if not ok:
         failed.append(label)
         print(r.stdout[-1500:], r.stderr[-1500:])
-print(f"\n{14 - len(failed)} of 14 passed. Screenshots: tests/shots/")
+print(f"\n{18 - len(failed)} of 18 passed. Screenshots: tests/shots/")
 sys.exit(1 if failed else 0)

@@ -62,3 +62,6 @@
  #isl .ihead h1{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
  #isl .ihead{gap:8px}#isl .ihead .iic{width:46px;height:46px}#isl .ipill{padding:3px 10px 3px 6px;font-size:18px}
 }
+#acct .ac-del{display:block;margin:6px auto 0;color:#a8291b;font-size:14px}
+#acct .ac-go.ac-danger{background:#f2503f;color:#fff}
+.ac-fine a{color:#5b3fd6}
