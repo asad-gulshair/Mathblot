@@ -43,13 +43,13 @@ The game works without a database; progress is saved in the browser.
 To add Supabase, follow [`supabase/README.md`](supabase/README.md), then copy
 `.env.example` to `.env` and fill in your project URL and publishable key.
 
-## Deploy (Cloudflare Pages)
-1. On dash.cloudflare.com: **Workers & Pages → Create → Pages → Connect to Git**, pick the `Mathblot` repo.
-2. Build settings: framework **None**, build command `npm run build`, output directory `dist`.
-3. **Environment variables** (Production): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_CONTACT_EMAIL`, and `NODE_VERSION` = `20`.
-4. **Save and Deploy**. You get `https://<name>.pages.dev`. Every `git push` to `main` deploys again.
+## Deploy (Cloudflare)
+1. On dash.cloudflare.com: **Workers & Pages → Create → Import a repository**, pick the `Mathblot` repo.
+2. Build command `npm run build`, deploy command `npx wrangler deploy` (it reads `wrangler.jsonc`, which serves `dist`).
+3. **Settings → Build → Variables and secrets** (build-time, not runtime): `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_CONTACT_EMAIL`, and `NODE_VERSION` = `20`.
+4. Deploy. You get `https://mathblot.<account>.workers.dev`. Every `git push` to `main` deploys again.
 5. In Supabase, **Authentication → URL Configuration**: set the site address as Site URL and add `https://<address>/**` to Redirect URLs.
-6. Later: **Custom domains → Set up a domain** to use your own domain (e.g. mathblot.com).
+6. Later: **Settings → Domains & Routes** to use your own domain.
 
 `public/_headers` sets long caching for built files and security headers, including a Content Security Policy that only allows this site and Supabase. The tests serve the site with the same headers. Pages serves `404.html` for unknown addresses and drops `.html` from links.
 
