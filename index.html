@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>MathBlot: find the mistake, understand fractions</title>
+<title>MathBlot: maths that makes you think</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="MathBlot: a maths adventure where you catch a robot's mistakes. Picture puzzles on fraction islands, a weekly parent report, for ages 7 to adult.">
+<meta name="description" content="MathBlot: maths puzzles that make you think. Solve first, then catch the robot's mistake. A step-by-step path for ages 7 to adult, with a weekly parent report.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#8fdcf2">
 <meta property="og:type" content="website">
-<meta property="og:title" content="MathBlot: learn fractions by catching a robot's mistakes">
-<meta property="og:description" content="Picture puzzles, a 2-minute level check and fraction islands. Free to start, for ages 7 to adult.">
+<meta property="og:title" content="MathBlot: maths that makes you think">
+<meta property="og:description" content="Solve the puzzle, then catch the robot's mistake. Free to start, for ages 7 to adult.">
 <meta property="og:image" content="/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 
@@ -20,19 +20,38 @@
 <div class="lp-w lp-hgrid">
 <div class="lp-htext">
 <h1>Maths that makes you think.</h1>
-<p class="lp-lead">Blot the robot is always sure of himself, and often wrong. Catch his mistakes, solve real puzzles, and build maths you understand, one step at a time. Fractions are open now, with more topics on the way.</p>
-<div class="lp-acts" id="newacts"><button class="lp-btn big" data-start>Play free</button><a class="lp-btn big ghostw" href="#try">Try a puzzle</a></div>
+<p class="lp-lead">Blot the robot is always sure of himself, and often wrong. Solve the puzzle first, then catch his mistake. That's how MathBlot builds real understanding, topic by topic, in the order schools teach it.</p>
+<div class="lp-acts" id="newacts"><button class="lp-btn big" data-start>Play free</button><a class="lp-btn big ghostw" href="#path">See what you learn</a></div>
 <div class="lp-acts" id="backacts" hidden><button class="lp-btn big" id="cont2">Continue playing</button><span class="lp-prog" id="prog"></span></div>
 <ul class="lp-chips"><li>Ages 7 to adult</li><li>No sign-up to try</li><li>10 minutes a day</li></ul>
 </div>
-<div class="lp-hart" aria-hidden="true"><div id="heroart"></div><div class="lp-blot bl" data-face="oops"></div><svg class="lp-key" viewBox="0 0 120 60"><circle cx="20" cy="30" r="15" fill="#ffcf33" stroke="#2a1f5c" stroke-width="5"/><circle cx="20" cy="30" r="5" fill="#fff" stroke="#2a1f5c" stroke-width="3"/><path d="M35 30h60M82 30v13M70 30v9" stroke="#2a1f5c" stroke-width="11" stroke-linecap="round"/><path d="M35 30h60M82 30v13M70 30v9" stroke="#ffcf33" stroke-width="5" stroke-linecap="round"/></svg><p class="lp-tag">"Pizza Island? Easy. Each slice is a quarter!"<small>Blot, with 4 slices that are not equal</small></p></div>
+<div class="lp-hpz" id="hpz" aria-label="Today's puzzle">
+<div class="hpz-top"><b>Today's puzzle</b><div class="hpz-lv" role="tablist" aria-label="Puzzle level"><button role="tab" data-l="0" aria-selected="true">Age 7+</button><button role="tab" data-l="1" aria-selected="false">Age 10+</button><button role="tab" data-l="2" aria-selected="false">Teens &amp; adults</button></div></div>
+<div class="hpz-body" id="hpzb"></div>
+</div>
 </div>
 <svg class="lp-wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40q120-36 240 0t240 0 240 0 240 0 240 0 240 0V80H0Z" fill="#fff8ec"/></svg>
 </section>
 
+<section class="lp-sec" id="path"><div class="lp-w">
+<h2>Step by step, in the order schools teach it.</h2>
+<p class="lp-sub">Each topic builds on the one before, so nothing feels like a jump. We're opening them one at a time.</p>
+<ol class="lp-path">
+<li class="soon"><b>Numbers and place value</b><span>Counting, tens and hundreds, big numbers</span><em>Coming soon</em></li>
+<li class="soon"><b>Add and subtract</b><span>Mental maths, carrying, word problems</span><em>Coming soon</em></li>
+<li class="soon"><b>Multiply and divide</b><span>Times tables, sharing, remainders</span><em>Coming soon</em></li>
+<li class="open"><b>Fractions</b><span>Equal parts to dividing fractions, 8 islands</span><em>Open now: 3 islands</em></li>
+<li class="next"><b>Decimals and percentages</b><span>Tenths, money, discounts</span><em>Next</em></li>
+<li class="soon"><b>Ratio and proportion</b><span>Recipes, maps, scaling</span><em>Coming soon</em></li>
+<li class="soon"><b>Algebra basics</b><span>Patterns, unknowns, equations</span><em>Coming soon</em></li>
+<li class="soon"><b>Shapes and measures</b><span>Angles, area, volume</span><em>Coming soon</em></li>
+</ol>
+<div class="lp-next"><span class="bl" data-face="think"></span><p><b>Separate module, later:</b> the maths inside AI. How a computer "learns" from data, using the ratio, graphs and probability from the path above.</p></div>
+</div></section>
+
 <section class="lp-sec paper" id="try"><div class="lp-w">
-<h2>Try one right now.</h2>
-<p class="lp-sub">No sign-up. Pick a level and see how MathBlot makes you think.</p>
+<h2>More puzzles to try.</h2>
+<p class="lp-sub">No sign-up. These come from the first world, Fraction Islands.</p>
 <div class="lp-tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="0"><b>Easy</b> Cut the chocolate</button><button role="tab" aria-selected="false" data-tab="1"><b>Medium</b> Catch Blot's mistake</button><button role="tab" aria-selected="false" data-tab="2"><b>Hard</b> Make one whole</button></div>
 <div class="lp-panel" data-panel="0">
 <div class="lp-game" id="choc">
@@ -75,29 +94,15 @@
 </div></section>
 
 <section class="lp-sec sea" id="journey"><div class="lp-w">
-<h2>Every island is a small adventure.</h2>
-<p class="lp-sub">It starts gentle and gets harder, so you really have to think.</p>
+<h2>Inside every topic.</h2>
+<p class="lp-sub">Each topic is a world of islands. It starts gentle and gets harder, so you really have to think.</p>
 <ol class="lp-steps" id="steps"></ol>
 </div></section>
 
-<section class="lp-sec" id="path"><div class="lp-w">
-<h2>Step by step, in the order schools teach it.</h2>
-<p class="lp-sub">Each topic builds on the one before, so nothing feels like a jump. We're opening them one at a time.</p>
-<ol class="lp-path">
-<li class="soon"><b>Numbers and place value</b><span>Counting, tens and hundreds, big numbers</span><em>Coming soon</em></li>
-<li class="soon"><b>Add and subtract</b><span>Mental maths, carrying, word problems</span><em>Coming soon</em></li>
-<li class="soon"><b>Multiply and divide</b><span>Times tables, sharing, remainders</span><em>Coming soon</em></li>
-<li class="open"><b>Fractions</b><span>Equal parts to dividing fractions, 8 islands</span><em>Open now: 3 islands</em></li>
-<li class="next"><b>Decimals and percentages</b><span>Tenths, money, discounts</span><em>Next</em></li>
-<li class="soon"><b>Ratio and proportion</b><span>Recipes, maps, scaling</span><em>Coming soon</em></li>
-<li class="soon"><b>Algebra basics</b><span>Patterns, unknowns, equations</span><em>Coming soon</em></li>
-<li class="soon"><b>Shapes and measures</b><span>Angles, area, volume</span><em>Coming soon</em></li>
-</ol>
-<div class="lp-next"><span class="bl" data-face="think"></span><p><b>Separate module, later:</b> the maths inside AI. How a computer "learns" from data, using the ratio, graphs and probability from the path above.</p></div>
-</div></section>
+
 
 <section class="lp-sec paper" id="islands"><div class="lp-w">
-<h2>8 islands. All of fractions.</h2>
+<h2>The first world is open: Fraction Islands.</h2>
 <p class="lp-sub">From cutting a pizza fairly to dividing fractions. Each island has 2 chapters, a puzzle lab and a boss. 3 are open now, and a new one arrives every few weeks.</p>
 <div class="lp-isl" id="islrow"></div>
 

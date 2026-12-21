@@ -5,13 +5,52 @@ import {loadState} from '../lib/storage.js';
 (()=>{const $h=i=>document.getElementById(i),A=ART,INK=A.INK;
 let saved=loadState()||{};
 const back=!!(saved.who||saved.done||saved.ms);
-/* hero: four islands on a dotted route, with a boat */
-const spots=[[170,330,1.250],[500,250,1],[700,420,.9],[780,170,.85]];
-$h('heroart').innerHTML=`<svg viewBox="0 40 880 460"><path d="M170 330C300 250 400 230 500 250S640 430 700 420 760 220 780 170" fill="none" stroke="#fff" stroke-width="7" stroke-dasharray="4 16" stroke-linecap="round" opacity=".95"/>
-${[[620,90],[380,120],[420,470],[860,320],[60,470]].map(([x,y])=>`<path d="M${x-26} ${y}q13-10 26 0t26 0" fill="none" stroke="#ffffff90" stroke-width="5" stroke-linecap="round"/>`).join('')}
-${spots.map(([x,y,s],i)=>`<g transform="translate(${x-75*s*1.6} ${y-56*s*1.6}) scale(${s*1.6})">${A.islandG(i,i<3)}</g>`).join('')}
-${spots.slice(1).map(([x,y],i)=>`<text x="${x}" y="${y+80}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="22" fill="${INK}" opacity=".75">${A.ISLANDS[i+1][0]}</text>`).join('')}
-<g transform="translate(330 400) rotate(-6) scale(.9)"><path d="M-44 0h88l-16 22h-56Z" fill="#b57a4c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M0 0v-64l40 54Z" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-4 0v-56l-30 50Z" fill="#ffcf33" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g></svg>`;
+/* hero: today's puzzle at three levels. You answer first, then Blot answers, then the reason. */
+const HP=(()=>{const box=$h('hpzb');let lv=0,mine=null,pick=[];
+ const F=(a,b)=>`<span class="if"><u>${a}</u><u>${b}</u></span>`;
+ const coin=(v,on)=>`<svg viewBox="0 0 64 64" width="60" height="60" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="${v>=10?'#ffcf33':v>=5?'#e9eef5':'#e7a24f'}" stroke="#2a1f5c" stroke-width="4"/><circle cx="32" cy="32" r="20" fill="none" stroke="#2a1f5c" stroke-width="2" opacity=".35"/><text x="32" y="41" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="24" fill="#2a1f5c">${v}</text></svg>`;
+ const tri='<path d="M0-14L13 9H-13Z" fill="#ff8a3c" stroke="#2a1f5c" stroke-width="3" stroke-linejoin="round"/>',sq='<rect x="-12" y="-12" width="24" height="24" rx="3" fill="#36a9e1" stroke="#2a1f5c" stroke-width="3"/>',ci='<circle r="13" fill="#22b08a" stroke="#2a1f5c" stroke-width="3"/>';
+ const scale=(L,R,x)=>`<g transform="translate(${x} 0)"><path d="M0 118v-74" stroke="#2a1f5c" stroke-width="6" stroke-linecap="round"/><path d="M-30 122h60" stroke="#2a1f5c" stroke-width="7" stroke-linecap="round"/><path d="M-78 44h156" stroke="#2a1f5c" stroke-width="6" stroke-linecap="round"/><circle cy="44" r="7" fill="#ffcf33" stroke="#2a1f5c" stroke-width="3"/>
+  <path d="M-78 44l-22 34h44Z M78 44l-22 34h44Z" fill="none" stroke="#2a1f5c" stroke-width="2.500" opacity=".6"/><path d="M-104 78h52M52 78h52" stroke="#2a1f5c" stroke-width="6" stroke-linecap="round"/>
+  ${L.map((g,k)=>`<g transform="translate(${-78+(k-(L.length-1)/2)*28} 62)">${g}</g>`).join('')}${R.map((g,k)=>`<g transform="translate(${78+(k-(R.length-1)/2)*28} 62)">${g}</g>`).join('')}</g>`;
+ const P=[
+  {q:'Make <b>exactly 20</b> using <b>3 coins</b>. You can use a coin value more than once.',kind:'coins',coins:[1,2,5,10],
+   blot:`I'll use <b>10 + 10</b>. That's 3 coins!`,blotOk:false,
+   ok:a=>a.length===3&&a.reduce((x,y)=>x+y,0)===20,
+   why:'Blot used only 2 coins. With 3 coins, the only way to make 20 is <b>10 + 5 + 5</b>.',
+   wrong:a=>a.length!==3?`That's ${a.length} coin${a.length===1?'':'s'}. The puzzle needs exactly 3.`:`Those 3 coins make ${a.reduce((x,y)=>x+y,0)}, not 20.`},
+  {q:'Both scales balance. <b>How many triangles</b> balance one circle?',kind:'pick',opts:['3','4','6'],ans:1,
+   pic:`<svg viewBox="0 0 440 130" class="hpz-pic" role="img" aria-label="Scale 1: two triangles balance one square. Scale 2: two squares balance one circle.">${scale([tri,tri],[sq],110)}${scale([sq,sq],[ci],330)}</svg>`,
+   blot:'<b>3</b>, because 2 + 1 = 3.',
+   why:'One circle = 2 squares, and each square = 2 triangles. So one circle = <b>4 triangles</b>. Blot added numbers instead of swapping shapes.'},
+  {q:'A jacket costs <b>100</b>. The shop takes <b>20% off</b>, then <b>another 20% off</b> the new price. What do you pay?',kind:'pick',opts:['60','64','80'],ans:1,
+   blot:'<b>60</b>, because 20% + 20% = 40% off.',
+   why:'The first 20% off makes it <b>80</b>. The second 20% is taken from 80, which is 16, so you pay <b>64</b>. That is only 36% off in total, not 40%.'}];
+ const face=f=>window.__blot?window.__blot(f):'';
+ function draw(){const p=P[lv];mine=null;pick=[];
+  box.innerHTML=`<p class="hpz-q">${p.q}</p>${p.pic||''}<div class="hpz-ans" id="hpza"></div><div class="hpz-talk" id="hpzt" aria-live="polite"><span class="bl hpz-face" data-face="think">${face('think')}</span><p>Your turn first. I'm not looking!</p></div>`;
+  const A=$h('hpza');
+  if(p.kind==='coins'){A.innerHTML=`<div class="hpz-tray" id="hpztr" aria-label="Your coins">${[0,1,2].map(()=>'<span class="hpz-slot"></span>').join('')}</div><div class="hpz-coins">${p.coins.map(v=>`<button class="hpz-coin" data-v="${v}" aria-label="Add a ${v} coin">${coin(v)}</button>`).join('')}</div><div class="hpz-row"><button class="lp-btn sm" id="hpzgo">Check</button><button class="lp-btn sm ghostw" id="hpzclr">Clear</button></div>`;
+   const tray=()=>{const t=$h('hpztr');t.innerHTML=[0,1,2].map(k=>pick[k]!=null?`<button class="hpz-slot on" data-k="${k}" aria-label="Remove ${pick[k]}">${coin(pick[k])}</button>`:'<span class="hpz-slot"></span>').join('')+`<b class="hpz-sum">= ${pick.reduce((x,y)=>x+y,0)}</b>`};tray();
+   A.querySelectorAll('.hpz-coin').forEach(b=>b.onclick=()=>{if(mine||pick.length>=3)return;pick.push(+b.dataset.v);tray()});
+   $h('hpztr').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||mine)return;pick.splice(+b.dataset.k,1);tray()};
+   $h('hpzclr').onclick=()=>{if(mine)return;pick=[];tray()};
+   $h('hpzgo').onclick=()=>{if(mine)return;if(!pick.length)return say('think','Tap coins to put them in the tray.');mine=pick.slice();reveal(p.ok(mine),p.ok(mine)?'':p.wrong(mine))}}
+  else{A.innerHTML=`<div class="hpz-opts">${p.opts.map((o,k)=>`<button class="hpz-opt" data-k="${k}">${o}</button>`).join('')}</div>`;
+   A.querySelectorAll('.hpz-opt').forEach(b=>b.onclick=()=>{if(mine!=null)return;mine=+b.dataset.k;b.classList.add('me');A.querySelectorAll('.hpz-opt').forEach(x=>x.disabled=true);reveal(mine===p.ans,'')})}}
+ function say(f,t,btns=''){const T=$h('hpzt');T.innerHTML=`<span class="bl hpz-face" data-face="${f}">${face(f)}</span><div><p>${t}</p>${btns}</div>`}
+ function reveal(right,hint){const p=P[lv];
+  say('proud',`My answer: ${p.blot} Who is right?`,`<div class="hpz-row"><button class="lp-btn sm" data-w="me">Me</button><button class="lp-btn sm ghostw" data-w="blot">Blot</button></div>`);
+  $h('hpzt').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const saysMe=b.dataset.w==='me';
+   if(p.kind==='pick')$h('hpza').querySelectorAll('.hpz-opt').forEach((x,k)=>x.classList.toggle('right',k===p.ans));
+   const good=right&&saysMe;
+   say(good?'oops':'think',`${good?'<b class="hpz-ok">You got it, and you caught my mistake!</b>':right?'<b class="hpz-no">You were right, so trust your answer!</b>':`<b class="hpz-no">${hint||'Not quite, and I was wrong too.'}</b>`} ${p.why}`,
+    `<div class="hpz-row"><button class="lp-btn sm" data-start>Play MathBlot free</button><button class="lp-btn sm ghostw" data-x="again">${lv<2?'Try a harder one':'Try again'}</button></div>`);
+   $h('hpzt').querySelector('[data-start]').addEventListener('click',e=>open_(e));
+   $h('hpzt').querySelector('[data-x=again]').onclick=()=>{if(lv<2)setLv(lv+1);else draw()}})}
+ function setLv(n){lv=n;document.querySelectorAll('#hpz .hpz-lv button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.l===n));draw()}
+ document.querySelectorAll('#hpz .hpz-lv button').forEach(b=>b.onclick=()=>setLv(+b.dataset.l));
+ draw();return{setLv}})();
 /* journey */
 const ST=[['Learn','#36a9e1','Pictures explain the idea first.','<path d="M6 8q10-5 20 0v18q-10-5-20 0Z" fill="#fff"/><path d="M26 8q10-5 20 0v18q-10-5-20 0Z" fill="#fff"/>'],
  ['Practice','#22b08a','Gets harder when you are right, easier when you are stuck.','<circle cx="26" cy="18" r="13" fill="#fff"/><path d="M20 18l4 4 8-8" stroke="#22b08a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],

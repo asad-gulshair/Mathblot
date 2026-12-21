@@ -193,3 +193,32 @@
 #home .lp-path li.next em{background:#ffcf33;color:#2a1f5c}
 #home .lp-sec#path{background:#fff8ec}
 @media(max-width:900px){#home .lp-path{grid-template-columns:1fr 1fr;gap:10px}#home .lp-path li{padding:12px}#home .lp-path b{font-size:17px}#home .lp-tabs button{font-size:14px;padding:10px 6px}#home .lp-chip{min-width:58px;min-height:58px;font-size:22px}}
+/* hero: today's puzzle */
+#home .lp-hpz{background:#fff;border:4px solid #2a1f5c;border-radius:30px;box-shadow:0 10px 0 #2a1f5c;padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px;min-height:470px}
+#home .hpz-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+#home .hpz-top>b{font:800 22px/1 "Baloo 2",sans-serif}
+#home .hpz-lv{display:flex;background:#f3f1ff;border-radius:14px;padding:3px;gap:2px}
+#home .hpz-lv button{font:700 14px/1 "Baloo 2",sans-serif;padding:8px 10px;border-radius:11px;cursor:pointer;color:#2a1f5c}
+#home .hpz-lv button[aria-selected=true]{background:#2a1f5c;color:#fff}
+#home .hpz-body{display:flex;flex-direction:column;gap:12px;flex:1}
+#home .hpz-q{margin:0;font-size:19px;line-height:1.4}
+#home .hpz-pic{width:100%;height:auto;max-height:150px}
+#home .hpz-coins,#home .hpz-tray,#home .hpz-opts,#home .hpz-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#home .hpz-tray{background:#fff8ec;border:3px dashed #c9c2ee;border-radius:18px;padding:8px 12px;min-height:80px}
+#home .hpz-slot{width:60px;height:60px;border-radius:50%;border:3px dashed #e4e0f5;display:grid;place-items:center;cursor:pointer}
+#home .hpz-slot.on{border:0}
+#home .hpz-sum{font:800 26px/1 "Baloo 2",sans-serif;margin-left:6px}
+#home .hpz-coin{border-radius:50%;cursor:pointer;transition:transform .08s}
+#home .hpz-coin:active{transform:scale(.92)}
+#home .hpz-opt{min-width:88px;min-height:62px;background:#fff;border:3px solid #2a1f5c;border-radius:18px;box-shadow:0 5px 0 #2a1f5c;font:800 28px/1 "Baloo 2",sans-serif;cursor:pointer;color:#2a1f5c;display:grid;place-items:center}
+#home .hpz-opt.me{background:#2a1f5c;color:#fff}
+#home .hpz-opt.right{background:#d8f6e4;border-color:#22b08a;box-shadow:0 5px 0 #22b08a;color:#2a1f5c}
+#home .hpz-opt.me.right{outline:4px solid #22b08a;outline-offset:2px}
+#home .hpz-opt:disabled{cursor:default}
+#home .hpz-talk{display:flex;gap:12px;align-items:flex-start;margin-top:auto;background:#f3f1ff;border-radius:20px;padding:10px 14px}
+#home .hpz-face{width:64px;flex:none;display:block}
+#home .hpz-talk p{margin:4px 0 0;font-size:16px;line-height:1.45}
+#home .hpz-talk .hpz-row{margin-top:10px}
+#home .hpz-ok{color:#128a5c}#home .hpz-no{color:#c23a2a}
+#home .lp-hgrid{align-items:center}
+@media(max-width:900px){#home .lp-hpz{order:2;min-height:0;padding:14px;border-radius:24px}#home .hpz-lv button{font-size:13px;padding:7px 8px}#home .hpz-q{font-size:17px}#home .hpz-coins svg,#home .hpz-slot svg{width:50px;height:50px}#home .hpz-slot{width:50px;height:50px}}
