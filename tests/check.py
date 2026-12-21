@@ -26,7 +26,7 @@ with sync_playwright() as p:
     g.add_init_script('window.__TEST_NO_LOOP=1');g.route('**/fonts.g*/**',lambda r:r.abort())
     g.goto(f'http://127.0.0.1:{PORT}/');g.wait_for_timeout(800)
     def shot(n):g.evaluate('()=>{for(let i=0;i<20;i++)__g.step(.05);__g.R.render(__g.sc,__g.cam)}');g.wait_for_timeout(120);g.screenshot(path=f'{OUT}/{P}{n}.png')
-    g.click('.lp-hero [data-start]');g.click('[data-v=me]');g.click('[data-v=int]');g.click('#sgo');g.wait_for_timeout(400);shot('intro')
+    g.click('.lp-hero [data-start]');g.click('[data-v=me]');g.click('[data-v=ns]');g.click('#sgo');g.wait_for_timeout(400);shot('intro')
     g.evaluate('()=>[...document.querySelectorAll("#btns button")].find(b=>b.textContent.includes("Start the check")).click()');g.wait_for_timeout(200)
     for i in range(8):
         # mix of answers: first option (random right/wrong after shuffle), and one "don't know"

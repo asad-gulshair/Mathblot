@@ -14,13 +14,13 @@
 
 </head><body>
 <div id="home">
-<header class="lp-nav"><div class="lp-w"><a class="logo" href="#h-top" aria-label="MathBlot home"><span class="bl" data-face="happy"></span>Math<i>Blot</i></a><nav><a href="#try">Try a puzzle</a><a href="#ages">Who it's for</a><a href="#parents">Parents</a><a href="#plans">Plans</a><button class="lp-btn sm ghostw lp-acct" data-account hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg><span>Sign in</span></button><button class="lp-btn sm ghostw" id="cont" hidden>Continue</button><button class="lp-btn sm" data-start>Play free</button></nav></div></header>
+<header class="lp-nav"><div class="lp-w"><a class="logo" href="#h-top" aria-label="MathBlot home"><span class="bl" data-face="happy"></span>Math<i>Blot</i></a><nav><a href="#try">Try a puzzle</a><a href="#path">What you learn</a><a href="#ages">Who it's for</a><a href="#parents">Parents</a><a href="#plans">Plans</a><button class="lp-btn sm ghostw lp-acct" data-account hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg><span>Sign in</span></button><button class="lp-btn sm ghostw" id="cont" hidden>Continue</button><button class="lp-btn sm" data-start>Play free</button></nav></div></header>
 
 <section class="lp-hero" id="h-top">
 <div class="lp-w lp-hgrid">
 <div class="lp-htext">
-<h1>Learn fractions by catching a robot's mistakes.</h1>
-<p class="lp-lead">Blot the robot took the boat key, and he gets fractions wrong. Solve picture puzzles, spot his mistakes, and sail from island to island.</p>
+<h1>Maths that makes you think.</h1>
+<p class="lp-lead">Blot the robot is always sure of himself, and often wrong. Catch his mistakes, solve real puzzles, and build maths you understand, one step at a time. Fractions are open now, with more topics on the way.</p>
 <div class="lp-acts" id="newacts"><button class="lp-btn big" data-start>Play free</button><a class="lp-btn big ghostw" href="#try">Try a puzzle</a></div>
 <div class="lp-acts" id="backacts" hidden><button class="lp-btn big" id="cont2">Continue playing</button><span class="lp-prog" id="prog"></span></div>
 <ul class="lp-chips"><li>Ages 7 to adult</li><li>No sign-up to try</li><li>10 minutes a day</li></ul>
@@ -32,8 +32,8 @@
 
 <section class="lp-sec paper" id="try"><div class="lp-w">
 <h2>Try one right now.</h2>
-<p class="lp-sub">No sign-up. Pick a puzzle and see how MathBlot makes you think.</p>
-<div class="lp-tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="0">Cut the chocolate</button><button role="tab" aria-selected="false" data-tab="1">Catch Blot's mistake</button></div>
+<p class="lp-sub">No sign-up. Pick a level and see how MathBlot makes you think.</p>
+<div class="lp-tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="0"><b>Easy</b> Cut the chocolate</button><button role="tab" aria-selected="false" data-tab="1"><b>Medium</b> Catch Blot's mistake</button><button role="tab" aria-selected="false" data-tab="2"><b>Hard</b> Make one whole</button></div>
 <div class="lp-panel" data-panel="0">
 <div class="lp-game" id="choc">
 <p class="lp-q">Cut this chocolate into <b>3 equal pieces</b>. Tap the dotted lines to place your knife.</p>
@@ -50,6 +50,16 @@
 <p class="hint" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="#f2503f" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16Z"/><path d="M14 6l3 3"/></svg>Tap the line where Blot went wrong.</p>
 <div class="fix" id="fix"></div>
 <div class="more" id="more" hidden><button class="cta sm" data-start>Play free</button><button class="ghost" id="nextq">Try another</button></div>
+</div>
+</div>
+<div class="lp-panel" data-panel="2" hidden>
+<div class="lp-game" id="whole">
+<p class="lp-q">Fill the bar <b>exactly</b>: pick pieces that add up to <b>one whole</b>. You can use each piece only once.</p>
+<div class="lp-wbar" id="wbar" role="img" aria-label="An empty bar"></div>
+<div class="lp-chips2" id="wchips"></div>
+<p class="lp-count" id="wsum">0 so far</p>
+<div class="lp-gacts"><button class="lp-btn" id="wgo">Check</button><button class="lp-btn ghostw" id="wreset">Start again</button></div>
+<div class="lp-say" id="wsay" aria-live="polite"><span class="bl" data-face="think"></span><p>Hint: think about what each piece is in sixths, or twelfths.</p></div>
 </div>
 </div>
 </div></section>
@@ -70,11 +80,27 @@
 <ol class="lp-steps" id="steps"></ol>
 </div></section>
 
+<section class="lp-sec" id="path"><div class="lp-w">
+<h2>Step by step, in the order schools teach it.</h2>
+<p class="lp-sub">Each topic builds on the one before, so nothing feels like a jump. We're opening them one at a time.</p>
+<ol class="lp-path">
+<li class="soon"><b>Numbers and place value</b><span>Counting, tens and hundreds, big numbers</span><em>Coming soon</em></li>
+<li class="soon"><b>Add and subtract</b><span>Mental maths, carrying, word problems</span><em>Coming soon</em></li>
+<li class="soon"><b>Multiply and divide</b><span>Times tables, sharing, remainders</span><em>Coming soon</em></li>
+<li class="open"><b>Fractions</b><span>Equal parts to dividing fractions, 8 islands</span><em>Open now: 3 islands</em></li>
+<li class="next"><b>Decimals and percentages</b><span>Tenths, money, discounts</span><em>Next</em></li>
+<li class="soon"><b>Ratio and proportion</b><span>Recipes, maps, scaling</span><em>Coming soon</em></li>
+<li class="soon"><b>Algebra basics</b><span>Patterns, unknowns, equations</span><em>Coming soon</em></li>
+<li class="soon"><b>Shapes and measures</b><span>Angles, area, volume</span><em>Coming soon</em></li>
+</ol>
+<div class="lp-next"><span class="bl" data-face="think"></span><p><b>Separate module, later:</b> the maths inside AI. How a computer "learns" from data, using the ratio, graphs and probability from the path above.</p></div>
+</div></section>
+
 <section class="lp-sec paper" id="islands"><div class="lp-w">
 <h2>8 islands. All of fractions.</h2>
 <p class="lp-sub">From cutting a pizza fairly to dividing fractions. Each island has 2 chapters, a puzzle lab and a boss. 3 are open now, and a new one arrives every few weeks.</p>
 <div class="lp-isl" id="islrow"></div>
-<div class="lp-next"><span class="bl" data-face="think"></span><p><b>After fractions:</b> decimals and percentages, times tables, ratio, and how maths works inside AI.</p></div>
+
 </div></section>
 
 <section class="lp-sec" id="plans"><div class="lp-w">

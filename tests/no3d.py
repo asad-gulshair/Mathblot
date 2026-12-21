@@ -17,7 +17,7 @@ with sync_playwright() as p:
     g.goto(f'http://127.0.0.1:{PORT}/');g.wait_for_timeout(1000)
     ok(not g.evaluate("!!document.createElement('canvas').getContext('webgl')"),'this browser really has no 3D')
     ok(g.evaluate("document.body.classList.contains('no3d')"),'game notices and switches to the calm-sea look')
-    g.click('.lp-hero [data-start]');g.click('[data-v=kid]');g.click('[data-v=beg]');g.click('#sgo');g.wait_for_timeout(400)
+    g.click('.lp-hero [data-start]');g.click('[data-v=kid]');g.click('[data-v=ns]');g.click('#sgo');g.wait_for_timeout(400)
     ok(g.is_visible('#btns'),'the level check starts')
     g.evaluate("()=>[...document.querySelectorAll('#btns button')].find(b=>b.textContent.includes('Start the check')).click()");g.wait_for_timeout(150)
     for i in range(8):

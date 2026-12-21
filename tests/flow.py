@@ -30,7 +30,7 @@ with sync_playwright() as p:
     def tap(t):
         g.wait_for_function('t=>[...document.querySelectorAll("button")].some(b=>b.offsetParent&&!b.disabled&&b.textContent.includes(t))',arg=t)
         g.evaluate('t=>[...document.querySelectorAll("button")].find(b=>b.offsetParent&&!b.disabled&&b.textContent.includes(t)).click()',t);g.wait_for_timeout(80)
-    g.click('.lp-hero [data-start]');g.click('[data-v=kid]');g.click('[data-v=int]');g.click('#sgo');g.wait_for_timeout(400);tap('Start the check')
+    g.click('.lp-hero [data-start]');g.click('[data-v=kid]');g.click('[data-v=ns]');g.click('#sgo');g.wait_for_timeout(400);tap('Start the check')
     for i in range(8):
         g.wait_for_selector('#btns .opt:not([disabled])');g.evaluate('()=>document.querySelectorAll("#btns .opt")[0].click()');g.wait_for_timeout(700)
     tap('Skip to my starting island');g.wait_for_timeout(300);shot('res');tap('Open Fraction Islands');g.wait_for_timeout(200);shot('map')
