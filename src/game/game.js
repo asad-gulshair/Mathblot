@@ -1,5 +1,6 @@
 /* The 3D town, the maths games, the 2-minute check and the parent report. */
 import * as THREE from 'three';
+import { blot } from './blot.js';
 import {loadState,loadLegacy,saveState,clearState} from '../lib/storage.js';
 import {createIslands} from './islands.js';
 
@@ -14,8 +15,7 @@ const SFX={tap:()=>tone(520,0,.08,.1,'triangle',720),blot:()=>[0,.07,.14].forEac
 function sndUI(){$('snd').setAttribute('aria-pressed',!!S.snd);$('snd').setAttribute('aria-label',S.snd?'Turn sound off':'Turn sound on');$('wav').setAttribute('d',S.snd?'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11':'M17 9.5l5 5M22 9.5l-5 5')}
 $('snd').onclick=()=>{S.snd=S.snd?0:1;save();sndUI();SFX.tap();if(!S.snd)try{speechSynthesis.cancel()}catch(e){}};sndUI();
 /* ---------- Blot's face ---------- */
-const MO={happy:'M45 72q16 12 32-3',proud:'M44 68q17 21 35-2Z',oops:'M54 77a8 7 0 1 0 16 0a8 7 0 1 0-16 0',think:'M50 76q10-5 20 0',sad:'M47 80q14-11 28 0'},EY={happy:[0,0],proud:[0,-2],oops:[0,-5],think:[5,-5],sad:[0,5]};
-window.__blot=f=>blot(f);const blot=f=>`<svg viewBox="-12 -24 146 132"><path d="M60 10V-8" stroke="#2a1f5c" stroke-width="5"/><circle cx="60" cy="-12" r="8" fill="#ffcf33" stroke="#2a1f5c" stroke-width="3"/><path d="${f==='proud'||f==='oops'?'M18 70C0 66-8 50-5 34M102 66c18-4 26-18 22-34':'M18 74C4 80-2 92 2 102M102 70c14 8 18 18 14 30'}" stroke="#3d2bab" stroke-width="10" stroke-linecap="round" fill="none"/><path d="M14 76C2 64 10 46 22 44 18 24 36 10 54 16 66 2 94 10 95 29c17 2 23 22 12 33 8 14-4 30-18 26-8 14-30 14-37 4-12 8-34 2-38-16Z" fill="#6a53ea"/><path d="M14 76c12 8 24 2 34-2 14 10 42 6 59-12 8 14-4 30-18 26-8 14-30 14-37 4-12 8-34 2-38-16Z" fill="#5140c4"/><path d="M30 36c3-9 11-14 20-13" stroke="#b9aeff" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="24" y="31" width="76" height="33" rx="16" fill="#2a1f5c"/><circle cx="45" cy="47.500" r="12" fill="#fff"/><circle cx="79" cy="47.500" r="12" fill="#fff"/><g fill="#2a1f5c" transform="translate(${EY[f]})"><circle cx="46" cy="48" r="6"/><circle cx="80" cy="48" r="6"/></g><path d="${MO[f]}" stroke="#fff" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round" fill="${f==='proud'?'#fff':'none'}"/></svg>`;
+/* face lives in blot.js */;
 
 const T=THREE;let R;try{R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){
  /* no 3D on this device: the islands, check and report still work; the town shows a calm sea instead */
