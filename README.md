@@ -1,7 +1,13 @@
 # MathBlot
 
-A maths adventure where learners catch a robot's mistakes. Picture puzzles,
-a 2-minute level check, and 8 Fraction Islands. For ages 7 to adult.
+**Play it now: [mathblot.mathblotapp.workers.dev](https://mathblot.mathblotapp.workers.dev/)** (free, no sign-up)
+
+Maths that makes you think. Blot the robot is always sure of himself, and
+often wrong: you solve the puzzle first, then catch his mistake and explain
+why. Topic by topic, in the order schools teach it, for ages 7 to adult.
+
+What's open now: today's puzzle at 3 levels, a 2-minute level check, the first
+world (Fraction Islands), skill tracking with review, and a weekly parent report.
 
 ## Quick start
 Needs [Node.js 20+](https://nodejs.org).
