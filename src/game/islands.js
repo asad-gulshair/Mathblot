@@ -11,8 +11,18 @@ if(!S.isl.n||typeof S.isl.n!=='object')S.isl.n={};
 if(!Array.isArray(S.isl.got))S.isl.got=[];
 if(!S.isl.att||typeof S.isl.att!=='object')S.isl.att={};
 if(!Array.isArray(S.isl.log))S.isl.log=[];
+if(!S.isl.ev||typeof S.isl.ev!=='object')S.isl.ev={};
 /* first answers by day and chapter: att["2026-12-20"]["2.1"]=[right,total]; kept for 60 days */
-function record(i,ch,right){const d=today(),A=S.isl.att;(A[d]=A[d]||{});const k=`${i}.${ch}`,v=A[d][k]||[0,0];v[0]+=right?1:0;v[1]++;A[d][k]=v;
+/* evidence per skill: ev["1.0"]={r:[days right first time],f:[formats right],n:first-time rights,l:'r'|'w' last result,d:last day} */
+function evidence(k,right,fmt){const E=S.isl.ev,e=E[k]||(E[k]={r:[],f:[],n:0,l:'',d:''}),d=today();
+ if(right){if(!e.r.includes(d))e.r=[...e.r,d].slice(-20);if(fmt&&!e.f.includes(fmt))e.f=[...e.f,fmt];e.n++}e.l=right?'r':'w';e.d=d}
+/* new, practising, understood (right first time on 2 days, in 2 formats or 5 times), review (understood, then wrong) */
+const daysAgo=d=>d?Math.round((Date.parse(today())-Date.parse(d))/864e5):99;
+function skill(k){const e=S.isl.ev[k];if(!e)return'new';const ok=e.r.length>=2&&(e.f.length>=2||e.n>=5);return ok?(e.l==='w'?'review':'understood'):'practising'}
+function skills(){return ISLANDS.filter(x=>x.built&&isOpen(ISLANDS.indexOf(x))).flatMap(x=>[0,1].map(c=>{const k=`${x.id}.${c}`;return{k,i:x.id,c,name:chapName(k),s:skill(k),e:S.isl.ev[k]}}))}
+/* one skill to review: wrong after being understood, or understood and last seen 2+ days ago */
+function due(){const L=skills().filter(x=>x.s==='review'||(x.s==='understood'&&daysAgo(x.e.d)>=2));return L.sort((a,b)=>(a.s==='review'?0:1)-(b.s==='review'?0:1)||daysAgo(b.e.d)-daysAgo(a.e.d))[0]||null}
+function record(i,ch,right,fmt){if(ch<2)evidence(`${i}.${ch}`,right,fmt);const d=today(),A=S.isl.att;(A[d]=A[d]||{});const k=`${i}.${ch}`,v=A[d][k]||[0,0];v[0]+=right?1:0;v[1]++;A[d][k]=v;
  const keys=Object.keys(A).sort();while(keys.length>60)delete A[keys.shift()]}
 const ISLANDS=[
  {id:1,name:'Pizza Island',ch:[1,2],col:'#ff8a3c',land:'#ffd29a',built:1},
@@ -81,13 +91,14 @@ function leave(){root.hidden=true;root.innerHTML='';window.__pause3d=0;try{speec
 /* the map of all islands */
 const POS={wide:[[8,64],[21,30],[34,66],[47,30],[60,66],[73,30],[86,66],[94,26]],tall:[[28,6],[70,18],[28,30],[70,42],[28,54],[70,66],[28,78],[70,90]]};
 const blob=ART.blob,islandShape=(x,i,on)=>ART.island(i,on);
-function mapScreen(){const tall=innerWidth<innerHeight,P=tall?POS.tall:POS.wide,cur=(()=>{let c=-1;ISLANDS.forEach((x,k)=>{if(isOpen(k)&&!done(x.id)&&c<0)c=k});return c})();back=()=>{leave();map()};
+function mapScreen(){const rv=due(),tall=innerWidth<innerHeight,P=tall?POS.tall:POS.wide,cur=(()=>{let c=-1;ISLANDS.forEach((x,k)=>{if(isOpen(k)&&!done(x.id)&&c<0)c=k});return c})();back=()=>{leave();map()};
  const path=P.map(([x,y])=>`${x},${y}`).join(' ');const place=S.place||0,pl=place?ISLANDS.findIndex(x=>place>=x.ch[0]&&place<=x.ch[1]):-1;
  show(`<div class="ihead"><button data-a="0" class="iic" aria-label="Back to town">${BACK}</button><h1>Fraction Islands</h1><span class="ipill">${star(1,22)} ${total()}</span>${window.__account?.enabled()?`<button data-a="12" class="iic iacct" aria-label="Account and learners">${S.name?`<b>${String(S.name).charAt(0).toUpperCase()}</b>`:'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>'}</button>`:''}<button data-a="11" class="iic" aria-label="MathBlot home page">${HOME}</button></div>
+ ${rv?`<div class="irevbar"><span>${blot('think')}</span><p>Blot thinks you may have forgotten <b>${CHAP[rv.i][rv.c]}</b>. Prove him wrong?</p><button data-a="14" class="irev">Quick review: 3 questions</button></div>`:''}
  <div class="imap${tall?' tall':''}"><svg class="iroute" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${path}" fill="none" stroke="#fff" stroke-width="${tall?.9:.6}" stroke-dasharray="1.400 1.400" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:6px"/></svg>
  ${ISLANDS.map((x,i)=>{const on=isOpen(i),[l,t]=P[i];return`<button class="iland${on?'':' off'}${i===cur?' cur':''}" style="left:${l}%;top:${t}%" data-a="${i+1}" ${on?'':'aria-disabled="true"'} aria-label="${x.name}${on?`, ${stars(x.id)} of 24 stars`:x.built?', locked':', coming soon'}">${islandShape(x,i,on)}<b>${x.name}</b><span>${on?`${star(1,16)} ${stars(x.id)}/24`:x.built?LOCK:'Coming soon'}</span>${x.built&&x.id>FREE_ISLANDS&&!S.plus?'<em class="iplus-tag">Plus</em>':''}${i===pl?'<em>Your level</em>':''}</button>`}).join('')}</div>
  <div class="ifootbar">${place?`<p>Your check said: start at chapter ${place}.${place>Math.max(...ISLANDS.filter(x=>x.built).map(x=>x.ch[1]))?' Your island is being built. Until then, the open islands are great practice.':''}</p>`:''}<button data-a="9" class="ilink">Quick practice</button><button data-a="10" class="ilink">Retake the check</button><button data-a="13" class="ilink">Parent report</button></div>`,
- [back,...ISLANDS.map((x,i)=>()=>{const on=isOpen(i);if(on&&needsPlus(x.id))plusScreen(x.id);else if(on)islandScreen(x.id);else bubble(x.built?'Finish the island before to sail here.':`${x.name} is being built. It opens in a coming update.`)}),()=>{leave();mathPlay([3])},()=>{leave();fracCheck()},()=>{leave();const h=document.getElementById('home');h.hidden=false;h.scrollTop=0},()=>window.__account?.open(),()=>{leave();parentGate(()=>{const f=document.getElementById('full');if(f)f.hidden=true;mapScreen()})}],'iv-map');speak('Fraction Islands')}
+ [back,...ISLANDS.map((x,i)=>()=>{const on=isOpen(i);if(on&&needsPlus(x.id))plusScreen(x.id);else if(on)islandScreen(x.id);else bubble(x.built?'Finish the island before to sail here.':`${x.name} is being built. It opens in a coming update.`)}),()=>{leave();mathPlay([3])},()=>{leave();fracCheck()},()=>{leave();const h=document.getElementById('home');h.hidden=false;h.scrollTop=0},()=>window.__account?.open(),()=>{leave();parentGate(()=>{const f=document.getElementById('full');if(f)f.hidden=true;mapScreen()})},()=>rv&&run(rv.i,rv.c===0?1:4,1)],'iv-map');speak('Fraction Islands')}
 function bubble(t){const e=document.createElement('div');e.className='itoast';e.textContent=t;root.append(e);setTimeout(()=>e.remove(),2600)}
 /* one island: a trail of 8 steps */
 const FROG=`<ellipse cy="6" rx="22" ry="16" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="-10" cy="-10" r="8" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="10" cy="-10" r="8" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="-10" cy="-11" r="3.500" fill="${INK}"/><circle cx="10" cy="-11" r="3.500" fill="${INK}"/><path d="M-8 8q8 6 16 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
@@ -112,8 +123,8 @@ function scene(i){const B=BUILD[i]||[],b=B.map(([n,id])=>st(i,id)>0),x=ISLANDS[i
  ${B.map(([nm],k)=>lot(b[k],HOUSES[nm],[95,252,175][k],[128,118,92][k])).join('')}
  <g transform="translate(40 185)"><path d="M-20 0h40l-8 12h-24Z" fill="${CHOC2}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M0 0v-30l16 22Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g></svg>`}
 /* ---------- the activity runner ---------- */
-function run(i,k){const n=NODES[k],set=CONTENT[i][n.id];let idx=0,miss=0,d=n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=set.count||items.length;
- back=()=>islandScreen(i);
+function run(i,k,rev=0){const n=NODES[k],set=CONTENT[i][n.id];let idx=0,miss=0,d=rev?2:n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=rev?Math.min(3,set.count||items.length):set.count||items.length;
+ back=()=>rev?mapScreen():islandScreen(i);
  const frame=()=>show(`<div class="ihead act"><button data-x="close" class="iic" aria-label="Stop and go back">${CLOSE}</button><div class="iprog" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${idx}"><i style="width:${idx/N*100}%"></i></div><span class="ikind">${KIND[n.k][0]}</span></div>
  ${boss?`<div class="ihunt" aria-label="Footprints found: ${idx} of ${N}">${[...Array(N)].map((_,q)=>`<i class="${q<idx?'on':''}"></i>`).join('')}<span class="irun" style="left:${8+(idx+1)/(N+1)*84}%">${blot(idx>=N?'oops':'happy')}</span></div>`:''}
  <div class="iwork" id="iw"></div><div class="ifoot"><div class="iface">${blot('happy')}</div><div class="italk"><p class="ibub" id="ib" aria-live="polite"></p><div class="ibtns" id="ibs"></div></div></div>`,[],`iv-act k-${n.k}`);
@@ -124,9 +135,10 @@ function run(i,k){const n=NODES[k],set=CONTENT[i][n.id];let idx=0,miss=0,d=n.k==
   no:(msg,face='think')=>{miss++;cur.tries=(cur.tries||0)+1;d=Math.max(1,d-1);if(cur.tries>=2&&cur.reveal){SFX.sad();cur.reveal();say_('think',(msg?msg+' ':'')+(cur.answer||'Here is the answer.'),[[idx+1<N?'Next':'Finish',next,'go']]);cur.lock&&cur.lock();return}say_(face,msg||'Not quite. Look again.',cur.again||[])},
   btns:b=>{root.querySelector('#ibs').innerHTML=b.map((x,q)=>`<button data-a="${q}" class="${x[2]||''}">${x[0]}</button>`).join('');bind(b.map(x=>x[1]))},
   work:()=>root.querySelector('#iw')};
- const next=()=>{if(n.k!=='learn')record(i,n.ch,!cur.tries);if(!cur.tries&&n.k!=='learn')d=Math.min(3,d+1);idx++;if(idx>=N)return finish();if(set.count){items=set.items(d)}mount()};
- const mount=()=>{frame();root.querySelector('[data-x=close]').onclick=()=>{SFX.tap();islandScreen(i)};cur=(set.count?items[idx%items.length]:items[idx]);if(typeof cur==='function')cur=cur(d);cur.tries=0;cur.mount(api);window.__icur=cur};
- const finish=()=>{const s=n.k==='learn'?3:miss===0?3:miss<=2?2:1;const was=stars(i);setSt(i,n.id,s);S.isl.log=[...S.isl.log,{d:today(),i,n:n.id,s}].slice(-200);mark();if(typeof S.ms==='number'){S.ms+=s;save()}
+ const next=()=>{if(n.k!=='learn')record(i,n.ch,!cur.tries,cur.fmt);if(!cur.tries&&n.k!=='learn')d=Math.min(3,d+1);idx++;if(idx>=N)return finish();if(set.count){items=set.items(d)}mount()};
+ const mount=()=>{frame();root.querySelector('[data-x=close]').onclick=()=>{SFX.tap();back()};cur=(set.count?items[idx%items.length]:items[idx]);if(typeof cur==='function')cur=cur(d);cur.tries=0;cur.mount(api);window.__icur=cur};
+ const finish=()=>{if(rev){mark();SFX.win();const sk=skill(`${i}.${n.ch}`);show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>Review done</h2><p>${CHAP[i][n.ch].replace(/^./,m=>m.toUpperCase())}: ${N-miss>=N?'all right first time. Still solid!':sk==='review'?'a few slips. Blot will bring it back in a day or two.':'good refresh.'}</p><div class="irow"><button data-a="0" class="go">Back to the map</button></div></div>`,[mapScreen],'iv-done');return}
+  const s=n.k==='learn'?3:miss===0?3:miss<=2?2:1;const was=stars(i);setSt(i,n.id,s);S.isl.log=[...S.isl.log,{d:today(),i,n:n.id,s}].slice(-200);mark();if(typeof S.ms==='number'){S.ms+=s;save()}
   if(boss)return reward(i);
   const built=(BUILD[i]||[]).find(([,id])=>id===n.id);SFX.win();
   show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>${title(i,n)}</h2>${stars3(s,48)}<p>${s===3?'Perfect!':s===2?'Great work!':'Done! Try again later for 3 stars.'}</p>${built?`<div class="inew">New on ${ISLANDS[i-1].name}: <b>${built[0]}</b></div>`:''}<div class="irow"><button data-a="0" class="go">Continue</button>${s<3&&n.k!=='learn'?'<button data-a="1">Try again</button>':''}</div></div>`,[()=>islandScreen(i),()=>run(i,k)],'iv-done');speak(title(i,n)+' complete')};
@@ -170,18 +182,18 @@ function earlyAccess(nextId){S.plus={early:1,plan,since:today()};save();SFX.win(
 const isOpenId=id=>isOpen(ISLANDS.findIndex(x=>x.id===id));
 /* ---------- item types ---------- */
 /* choose one picture or answer */
-function choice(o){return{why:o.why,answer:o.answer,mount(api){const w=api.work();w.innerHTML=`${o.pic||''}<div class="ichoices${o.big?' big':''}${o.wide?' wide':''}">${o.opts.map((x,q)=>`<button class="ich" data-c="${q}">${x.t}</button>`).join('')}</div>`;api.say(o.face||'happy',o.q);
+function choice(o){return{fmt:'choice',why:o.why,answer:o.answer,mount(api){const w=api.work();w.innerHTML=`${o.pic||''}<div class="ichoices${o.big?' big':''}${o.wide?' wide':''}">${o.opts.map((x,q)=>`<button class="ich" data-c="${q}">${x.t}</button>`).join('')}</div>`;api.say(o.face||'happy',o.q);
  this.lock=()=>w.querySelectorAll('.ich').forEach(b=>b.disabled=true);this.reveal=()=>w.querySelectorAll('.ich').forEach((b,q)=>{b.disabled=true;if(o.opts[q].ok)b.classList.add('yes')});
  this.auto=()=>w.querySelectorAll('.ich')[o.opts.findIndex(x=>x.ok)].click();
  w.onclick=e=>{const b=e.target.closest('.ich');if(!b||b.disabled)return;SFX.tap();const x=o.opts[+b.dataset.c];if(x.ok){b.classList.add('yes');w.querySelector('.isee')?.remove();api.ok()}else{b.classList.add('no');b.disabled=true;if(x.see){let e=w.querySelector('.isee');if(!e){e=document.createElement('div');e.className='isee';w.querySelector('.ichoices').before(e)}e.innerHTML=`<b>Let's look closer</b>${x.see}`}api.no(x.m)}}}}}
 /* tap parts to colour them, then check */
-function colour(o){return{why:o.why,answer:o.answer,mount(api){const w=api.work(),sel=new Set;const draw=()=>{w.innerHTML=(o.kind==='pizza'?pizza(o.w,{tap:1,sel}):bar(o.w,{tap:1,sel,choc:1}))+`<p class="icount">${sel.size} of ${o.w.length} coloured</p>`};draw();api.say('happy',o.q,[]);
+function colour(o){return{fmt:'colour',why:o.why,answer:o.answer,mount(api){const w=api.work(),sel=new Set;const draw=()=>{w.innerHTML=(o.kind==='pizza'?pizza(o.w,{tap:1,sel}):bar(o.w,{tap:1,sel,choc:1}))+`<p class="icount">${sel.size} of ${o.w.length} coloured</p>`};draw();api.say('happy',o.q,[]);
  const chk=()=>{const r=o.test(sel);r===true?api.ok():api.no(r)};api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];
  let lk=0;this.lock=()=>{lk=1};this.reveal=()=>{sel.clear();o.show.forEach(q=>sel.add(q));lk=1;draw()};
  this.auto=()=>{sel.clear();o.show.forEach(q=>sel.add(q));draw();chk()};
  w.onclick=e=>{const p=e.target.closest('[data-p]');if(!p||lk)return;SFX.tap();const q=+p.dataset.p;sel.has(q)?sel.delete(q):sel.add(q);draw()}}}}
 /* place knife cuts on a 12-unit chocolate bar */
-function cuts(n){return{why:`Every piece is ${12/n} squares long, so all ${n} pieces are equal.`,answer:`Cut every ${12/n} squares.`,mount(api){const w=api.work(),cut=new Set;let lk=0;
+function cuts(n){return{fmt:'cuts',why:`Every piece is ${12/n} squares long, so all ${n} pieces are equal.`,answer:`Cut every ${12/n} squares.`,mount(api){const w=api.work(),cut=new Set;let lk=0;
  const draw=()=>{let s='';for(let q=0;q<12;q++)s+=`<rect x="${10+q*50}" y="20" width="50" height="80" fill="${CHOC2}" stroke="${CHOC}" stroke-width="2"/>`;s+=`<rect x="10" y="20" width="600" height="80" fill="none" stroke="${INK}" stroke-width="4"/>`;
   for(let q=1;q<12;q++){const x=10+q*50,on=cut.has(q);s+=`<g data-k="${q}" class="tp"><rect x="${x-18}" y="0" width="36" height="120" fill="transparent"/><path d="M${x} 8v104" stroke="${on?RED:'#fff'}" stroke-width="${on?7:3}" stroke-dasharray="${on?'none':'6 6'}" stroke-linecap="round"/></g>`}
   const pcs=cut.size+1;w.innerHTML=`<svg viewBox="0 0 620 120" class="ipic" role="img" aria-label="Chocolate bar with 12 squares and ${cut.size} cuts">${s}</svg><p class="icount">${pcs} piece${pcs>1?'s':''}</p>`};draw();
@@ -191,13 +203,13 @@ function cuts(n){return{why:`Every piece is ${12/n} squares long, so all ${n} pi
  this.auto=()=>{cut.clear();for(let q=12/n;q<12;q+=12/n)cut.add(q);draw();chk()};
  w.onclick=e=>{const g=e.target.closest('[data-k]');if(!g||lk)return;SFX.tap();const q=+g.dataset.k;cut.has(q)?cut.delete(q):cut.add(q);draw()}}}}
 /* select every picture that fits, then check */
-function pickAll(o){return{why:o.why,answer:o.answer,mount(api){const w=api.work(),sel=new Set;let lk=0;const draw=()=>{w.innerHTML=`<div class="ichoices pick">${o.opts.map((x,q)=>`<button class="ich${sel.has(q)?' on':''}" data-c="${q}" aria-pressed="${sel.has(q)}">${x.t}</button>`).join('')}</div>`};draw();api.say('happy',o.q,[]);
+function pickAll(o){return{fmt:'pickAll',why:o.why,answer:o.answer,mount(api){const w=api.work(),sel=new Set;let lk=0;const draw=()=>{w.innerHTML=`<div class="ichoices pick">${o.opts.map((x,q)=>`<button class="ich${sel.has(q)?' on':''}" data-c="${q}" aria-pressed="${sel.has(q)}">${x.t}</button>`).join('')}</div>`};draw();api.say('happy',o.q,[]);
  const chk=()=>{const bad=o.opts.findIndex((x,q)=>!!x.ok!==sel.has(q));if(bad<0)return api.ok();const x=o.opts[bad];api.no(sel.has(bad)?(x.m||'One of your choices is not right. Look again.'):'You missed one. Look carefully at every cake.')};
  api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];this.lock=()=>{lk=1};this.reveal=()=>{sel.clear();o.opts.forEach((x,q)=>x.ok&&sel.add(q));lk=1;draw()};
  this.auto=()=>{sel.clear();o.opts.forEach((x,q)=>x.ok&&sel.add(q));draw();chk()};
  w.onclick=e=>{const b=e.target.closest('.ich');if(!b||lk)return;SFX.tap();const q=+b.dataset.c;sel.has(q)?sel.delete(q):sel.add(q);draw()}}}}
 /* tap single sweets to pick a fraction of them */
-function tapSet(a,b,u,o={}){const N=b*u,want=a*u;return{why:`${N} sweets in ${b} equal groups is ${u} in each. ${F(a,b)} is ${a} group${a>1?'s':''}: ${want} sweets.`,answer:`Pick ${want} sweets.`,mount(api){const w=api.work(),sel=new Set;let lk=0;
+function tapSet(a,b,u,o={}){const N=b*u,want=a*u;return{fmt:'tapSet',why:`${N} sweets in ${b} equal groups is ${u} in each. ${F(a,b)} is ${a} group${a>1?'s':''}: ${want} sweets.`,answer:`Pick ${want} sweets.`,mount(api){const w=api.work(),sel=new Set;let lk=0;
  const draw=(g)=>{w.innerHTML=sweets(N,{g:g?b:(o.jars?b:0),tap:!lk,sel,hi:g?a:0})+`<p class="icount">${sel.size} picked</p>`};draw();
  api.say('happy',`Tap <b>${F(a,b)}</b> of the ${N} sweets.${o.jars?'':' Think about sharing them into groups first!'}`,[]);
  const chk=()=>{if(!sel.size)return api.no('Tap the sweets you want to pick.');if(sel.size===want)return api.ok();
@@ -206,7 +218,7 @@ function tapSet(a,b,u,o={}){const N=b*u,want=a*u;return{why:`${N} sweets in ${b}
  this.auto=()=>{sel.clear();for(let q=0;q<want;q++)sel.add(q);chk()};
  w.onclick=e=>{const p=e.target.closest('[data-p]');if(!p||lk)return;SFX.tap();const q=+p.dataset.p;sel.has(q)?sel.delete(q):sel.add(q);draw()}}}}
 /* lay copies of a piece along a bar to find what fraction it is */
-function fits(k,o={}){return{why:`${k} pieces fill the bar, so one piece is ${F(1,k)}.`,answer:`${k} pieces fill the bar: it is ${F(1,k)}.`,mount(api){const w=api.work();let c=1,lk=0;
+function fits(k,o={}){return{fmt:'fits',why:`${k} pieces fill the bar, so one piece is ${F(1,k)}.`,answer:`${k} pieces fill the bar: it is ${F(1,k)}.`,mount(api){const w=api.work();let c=1,lk=0;
  const draw=()=>{let s=`<rect x="10" y="20" width="600" height="70" fill="#fff" stroke="${INK}" stroke-width="4" stroke-dasharray="10 8"/>`;for(let q=0;q<c;q++){const x=10+q*600/k,wd=Math.min(600/k,610-x);s+=`<rect x="${x}" y="20" width="${wd}" height="70" fill="${q?'#ffb3c7':RED}" stroke="${INK}" stroke-width="4"/>`}
   w.innerHTML=`<svg viewBox="0 0 620 110" class="ipic" role="img" aria-label="${c} pieces laid on the bar">${s}</svg><div class="irow"><button class="ilay" ${lk||c>=k?'disabled':''}>Lay another piece</button><button class="ilay ghost" ${lk?'disabled':''}>Start again</button></div><p class="icount">${c} piece${c>1?'s':''} laid</p>`;
   w.querySelector('.ilay').onclick=()=>{if(c<k){c++;SFX.drop();draw();if(c===k)api.say('think','It fits exactly! So what fraction is one red piece?',opts)}};w.querySelector('.ghost').onclick=()=>{c=1;SFX.tap();draw()}};
@@ -214,7 +226,7 @@ function fits(k,o={}){return{why:`${k} pieces fill the bar, so one piece is ${F(
  this.auto=()=>{for(let q=c;q<k;q++)w.querySelector('.ilay').click();opts.find(x=>x[0]===F(1,k))[1]()};
  draw();api.say('happy',o.q||'The red piece is part of the bar. <b>Lay copies</b> to see how many fit, then choose.',opts);this.again=opts;this.lock=()=>{lk=1;draw()};this.reveal=()=>{c=k;lk=1;draw()}}}}
 /* think first: you answer, then Blot gives his answer and reason, then you decide who is right and why */
-function think(o){return{answer:o.answer,why:o.why,mount(api){const w=api.work();w.innerHTML=o.pic;let mine=-1,first=true;const me=this;
+function think(o){return{fmt:'think',answer:o.answer,why:o.why,mount(api){const w=api.work();w.innerHTML=o.pic;let mine=-1,first=true;const me=this;
  const opts=o.opts.map((x,q)=>[x,()=>{mine=q;reveal()},'iopt']);api.say('think',`${o.q}<br><small>Your turn first. I'm not looking!</small>`,opts);
  const reveal=()=>{const B=o.blot,meOk=mine===o.ok,bOk=B===o.ok;if(!meOk)first=false;
   const why=(tail)=>api.say('think',`Why? ${tail}`,shuf(o.reasons.map((r,q)=>[r,()=>{if(q===0){first?api.ok('You thought it through!'):api.ok('Now you can explain it.')}else{api.no('That is not the reason. Look at the picture again.')}}])));
@@ -226,7 +238,7 @@ function think(o){return{answer:o.answer,why:o.why,mount(api){const w=api.work()
  this.auto=()=>{const c=t=>{const b=[...root.querySelectorAll('#ibs button')].find(x=>x.innerHTML===t);b&&b.click()};c(o.opts[o.ok]);c('Tell me why');c('Me');c(o.reasons[0])};
  this.lock=()=>{};this.reveal=()=>{w.innerHTML=o.pic+(o.after||'')}}}}
 /* the shared-pizza puzzle: cut two pizzas so 4 friends get equal shares */
-function share(){return{why:'Each friend gets 1 half, or 2 quarters, which is the same amount.',answer:'Cut both pizzas into halves or quarters: each friend gets half a pizza.',mount(api){const w=api.work(),C=[1,2,3,4,6];let a=0,b=0,lk=0;
+function share(){return{fmt:'share',why:'Each friend gets 1 half, or 2 quarters, which is the same amount.',answer:'Cut both pizzas into halves or quarters: each friend gets half a pizza.',mount(api){const w=api.work(),C=[1,2,3,4,6];let a=0,b=0,lk=0;
  const draw=()=>{const na=C[a],nb=C[b];w.innerHTML=`<div class="ipair"><button class="ipz" data-z="0" aria-label="Pizza 1, ${na} slices">${pizza(even(na))}<small>${na} slice${na>1?'s':''}</small></button><button class="ipz" data-z="1" aria-label="Pizza 2, ${nb} slices">${pizza(even(nb))}<small>${nb} slice${nb>1?'s':''}</small></button></div><p class="icount">Tap a pizza to cut it. 4 friends are hungry!</p>`};
  draw();api.say('happy','Share <b>2 pizzas</b> fairly between <b>4 friends</b>. Tap the pizzas to cut them, then press Share.',[]);
  const go=()=>{const na=C[a],nb=C[b];if(na!==nb)return api.no('Some slices are bigger than others, so the shares will not be fair. Cut both pizzas the same way.');if((na+nb)%4)return api.no(`${na+nb} slices can't be shared equally by 4 friends. Try different cuts.`);lk=1;
@@ -321,7 +333,7 @@ function nline(D,max=1,o={}){const W=640,L=40,R=600,Y=118,n=D*max,step=(R-L)/n;l
  if(o.frog!=null){const x=L+o.frog*step;s+=`<g transform="translate(${x} ${Y-30})">${FROG}</g>`}
  return`<svg viewBox="0 0 ${W} 190" class="ipic nline" role="img" aria-label="A number line from 0 to ${max}, cut into ${D} equal jumps${max>1?' per whole':''}">${s}</svg>`}
 /* tap the mark where the frog should land */
-function landQ(p,D,max=1,o={}){return{why:`Each jump is ${F(1,D)}. ${p} jumps from 0 is ${F(p,D)}.`,answer:`${p} jumps from 0.`,mount(api){const w=api.work();let sel=-1,lk=0;
+function landQ(p,D,max=1,o={}){return{fmt:'landQ',why:`Each jump is ${F(1,D)}. ${p} jumps from 0 is ${F(p,D)}.`,answer:`${p} jumps from 0.`,mount(api){const w=api.work();let sel=-1,lk=0;
  const draw=()=>{w.innerHTML=nline(D,max,{tap:!lk,sel,frog:lk?p:0,jumps:lk,num:lk})};draw();
  api.say('happy',o.q||`Help the frog land on <b>${F(p,D)}</b>. Tap the spot.`,[]);
  const chk=()=>{if(sel<0)return api.no('Tap a spot on the line first.');if(sel===p)return api.ok();
@@ -330,7 +342,7 @@ function landQ(p,D,max=1,o={}){return{why:`Each jump is ${F(1,D)}. ${p} jumps fr
  this.auto=()=>{sel=p;chk()};
  w.onclick=e=>{const g=e.target.closest('[data-p]');if(!g||lk)return;SFX.tap();sel=+g.dataset.p;draw()}}}}
 /* tap items in order, smallest first */
-function order(list,o={}){return{why:o.why,answer:o.answer,mount(api){const w=api.work(),picked=[];let lk=0;
+function order(list,o={}){return{fmt:'order',why:o.why,answer:o.answer,mount(api){const w=api.work(),picked=[];let lk=0;
  const draw=()=>{w.innerHTML=`${o.pic||''}<div class="iorder" aria-label="Your order">${list.map((_,q)=>`<span class="${picked[q]!=null?'on':''}">${picked[q]!=null?list[picked[q]].t:q+1}</span>`).join('<i>&lt;</i>')}</div><div class="ichoices">${list.map((x,q)=>`<button class="ich" data-c="${q}" ${picked.includes(q)||lk?'disabled':''}>${x.t}</button>`).join('')}</div>`};draw();
  api.say('happy',o.q||'Tap them in order, <b>smallest first</b>.',[]);
  const chk=()=>{const ok=picked.every((x,q)=>q===0||list[picked[q-1]].v<=list[x].v);if(ok)return api.ok();const at=picked.findIndex((x,q)=>q>0&&list[picked[q-1]].v>list[x].v);api.no(o.m?o.m(list[picked[at-1]],list[picked[at]]):'Not quite. Look at the order again.')};
@@ -419,5 +431,5 @@ function weekly(){const days=[...Array(7)].map((_,k)=>{const t=new Date();t.setD
  return{days:played,right:r,total:t,steps:steps.length,stepNames:steps.slice(-4).map(x=>`${title(x.i,NODES.find(m=>m.id===x.n)||{t:x.n,ch:2})} (${ISLANDS[x.i-1].name})`),strong,weak,home,next,stars:total()}}
 /* ---------- public ---------- */
 const islandsSide=()=>[IC.frac,'Fraction Islands',()=>mapScreen()];
-return{map:mapScreen,side:islandsSide,stars:total,done,leave,weekly,report:()=>ISLANDS.filter(x=>x.built).map(x=>{const n=NODES.filter(m=>st(x.id,m.id)).length;return n?`${x.name}: ${n} of ${NODES.length} steps, ${stars(x.id)} of 24 stars${done(x.id)?', complete':''}`:''}).filter(Boolean).join('<br>'),_:{CONTENT,NODES,st,run,islandScreen}};
+return{map:mapScreen,side:islandsSide,stars:total,done,leave,weekly,skills,report:()=>ISLANDS.filter(x=>x.built).map(x=>{const n=NODES.filter(m=>st(x.id,m.id)).length;return n?`${x.name}: ${n} of ${NODES.length} steps, ${stars(x.id)} of 24 stars${done(x.id)?', complete':''}`:''}).filter(Boolean).join('<br>'),_:{CONTENT,NODES,st,run,islandScreen}};
 }

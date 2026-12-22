@@ -89,3 +89,4 @@
 /* devices without 3D */
 body.no3d{background:linear-gradient(#bfeefc,#5fc6e6)}
 body.no3d>canvas{opacity:0}
+.wk-list li.pr{background:#eef0ff;border-color:#7a5cf0}
