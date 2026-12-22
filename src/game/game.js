@@ -104,7 +104,7 @@ const proj=(x,y,z)=>{pv.set(x,y,z).project(cam);return[(pv.x+1)/2*W,(1-pv.y)/2*H
 function place(){const put=[];for(const t of tags){const[x,y]=proj(t.x,t.y,t.z),w=t.el.offsetWidth,h=t.el.offsetHeight,X=clamp(x-w/2,6,Math.max(6,W-w-6));let Y=clamp(y-h,66,Hh-h);if(t.el.className!=='sold'&&!t.el.classList.contains('sold')){for(let i=0;i<put.length;i++){const q=put[i];if(X<q[0]+q[2]+4&&X+w+4>q[0]&&Y<q[1]+q[3]+6&&Y+h+6>q[1]){Y=q[1]+q[3]+7;i=-1}}put.push([X,Y,w,h])}t.el.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`}}
 /* ---------- loop ---------- */
 let last=0,time=0,run=null;
-function frame(now){if(window.__TEST_NO_LOOP)return;requestAnimationFrame(frame);if(window.__pause3d){last=now;return}step(Math.min(.05,(now-last)/1000||.016));last=now;R.render(sc,cam)}
+function frame(now){if(window.__TEST_NO_LOOP)return;requestAnimationFrame(frame);const H=document.getElementById('home');if(window.__pause3d||document.hidden||(H&&!H.hidden)){last=now;return}step(Math.min(.05,(now-last)/1000||.016));last=now;R.render(sc,cam)}
 function step(dt){time+=dt;const t=time;sky(dt);camera(dt);people(dt,t);if(run)run(dt);
  for(let i=0;i<sp.count;i++)sp.array[i*3+1]=Math.sin(s0[i*3]*.35+t*1.1)*.13+Math.cos(s0[i*3+2]*.42+t*.9)*.12;sp.needsUpdate=true;
  foam.forEach((f,i)=>{const k=(t*.16+i*.5)%1;f.scale.setScalar(1+k*.11);f.material.opacity=.55*(1-k)});
