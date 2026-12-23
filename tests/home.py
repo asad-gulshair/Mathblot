@@ -35,6 +35,6 @@ with sync_playwright() as p:
     t=g.inner_text('#home')
     ok('3D town' not in t and 'Fractions you really understand' not in t,'no out-of-date claims')
     ok(g.evaluate("document.querySelector('.lp-hpz').getBoundingClientRect().top")<(844 if 'm' in sys.argv else 800),'live puzzle starts on the first screen')
-    print('ERR',er,bad);ok(not er and not bad,'no page errors or missing files')
+    print('ERR',er+bad);ok(not er and not bad,'no page errors or missing files')
     b.close()
 sys.exit(1 if fails else 0)

@@ -182,7 +182,10 @@ function earlyAccess(nextId){S.plus={early:1,plan,since:today()};save();SFX.win(
 const isOpenId=id=>isOpen(ISLANDS.findIndex(x=>x.id===id));
 /* ---------- item types ---------- */
 /* choose one picture or answer */
-function choice(o){return{fmt:'choice',why:o.why,answer:o.answer,mount(api){const w=api.work();w.innerHTML=`${o.pic||''}<div class="ichoices${o.big?' big':''}${o.wide?' wide':''}">${o.opts.map((x,q)=>`<button class="ich" data-c="${q}">${x.t}</button>`).join('')}</div>`;api.say(o.face||'happy',o.q);
+/* never show the same answer twice: drop a wrong option that reads exactly like the right one or an earlier one */
+function uniq(opts){const seen=new Set(opts.filter(x=>x.ok).map(x=>x.t)),out=[];for(const x of opts){if(x.ok){out.push(x);continue}if(seen.has(x.t))continue;seen.add(x.t);out.push(x)}return out}
+function pick(right,cands,n=2){const out=[right],seen=new Set([right.t]);for(const c of cands){if(!c||seen.has(c.t))continue;seen.add(c.t);out.push(c);if(out.length>n)break}return shuf(out)}
+function choice(o){o.opts=uniq(o.opts);return{fmt:'choice',opts:o.opts,why:o.why,answer:o.answer,mount(api){const w=api.work();w.innerHTML=`${o.pic||''}<div class="ichoices${o.big?' big':''}${o.wide?' wide':''}">${o.opts.map((x,q)=>`<button class="ich" data-c="${q}">${x.t}</button>`).join('')}</div>`;api.say(o.face||'happy',o.q);
  this.lock=()=>w.querySelectorAll('.ich').forEach(b=>b.disabled=true);this.reveal=()=>w.querySelectorAll('.ich').forEach((b,q)=>{b.disabled=true;if(o.opts[q].ok)b.classList.add('yes')});
  this.auto=()=>w.querySelectorAll('.ich')[o.opts.findIndex(x=>x.ok)].click();
  w.onclick=e=>{const b=e.target.closest('.ich');if(!b||b.disabled)return;SFX.tap();const x=o.opts[+b.dataset.c];if(x.ok){b.classList.add('yes');w.querySelector('.isee')?.remove();api.ok()}else{b.classList.add('no');b.disabled=true;if(x.see){let e=w.querySelector('.isee');if(!e){e=document.createElement('div');e.className='isee';w.querySelector('.ichoices').before(e)}e.innerHTML=`<b>Let's look closer</b>${x.see}`}api.no(x.m)}}}}}
@@ -247,7 +250,14 @@ function share(){return{fmt:'share',why:'Each friend gets 1 half, or 2 quarters,
  this.auto=()=>{a=b=1;draw();go();[...root.querySelectorAll('#ibs button')].find(x=>x.textContent==='Half a pizza').click()};
  w.onclick=e=>{const z=e.target.closest('[data-z]');if(!z||lk)return;SFX.tap();z.dataset.z==='0'?a=(a+1)%C.length:b=(b+1)%C.length;draw()}}}}
 /* learn cards: see it, picture it, words and numbers, then your turn */
-function learn(cards){return cards.map(c=>typeof c==='function'?c:{mount(api){api.work().innerHTML=c.pic;api.say(c.f||'happy',c.t,[['Next',()=>{SFX.tap();api.next()},'go']]);this.lock=()=>{}}})}
+/* a learn card: Blot asks first (predict), then the idea is explained. Cards without `ask` just explain. */
+function learn(cards){return cards.map(c=>typeof c==='function'?c:{fmt:c.ask?'predict':'',mount(api){const w=api.work();w.innerHTML=c.pic;this.lock=()=>{};
+ if(!c.ask){api.say(c.f||'happy',c.t,[['Next',()=>{SFX.tap();api.next()},'go']]);return}
+ const A=c.ask,done=j=>{const ok=j===A.ok;ok?SFX.win():SFX.tap();if(c.pic2)w.innerHTML=c.pic2;
+  api.say(ok?'proud':'think',`${ok?'<b>Yes!</b>':(/^(yes|no)\b/i.test(A.o[A.ok])?'<b>Not quite.</b>':`<b>Not quite: it's ${A.o[A.ok]}.</b>`)} ${c.r||c.t}`,[['Next',()=>{SFX.tap();api.next()},'go']])};
+ this.auto=()=>done(A.ok);
+ const ord=/^(yes|no)\b/i.test(A.o[0])?A.o.map((_,j)=>j):shuf(A.o.map((_,j)=>j));
+ api.say(c.f||'think',A.q,ord.map(j=>[A.o[j],()=>done(j)]))}})}
 /* ---------- content: island 1 ---------- */
 const N3=()=>any([2,3,4,6]);
 const fairQ=d=>{const n=d===1?any([2,3,4]):any([3,4,6]),eq=Math.random()<.5,piz=Math.random()<.5,w=eq?even(n):uneven(n,d);const sh=piz?pizza(w,{pep:false}):bar(w,{choc:1});
@@ -271,9 +281,11 @@ function ISLAND2(){
  const draw=(n,sel,piz,num)=>piz?pizza(even(n),{sel,num,pep:!num}):bar(even(n),{sel,choc:1,num});
  /* what fraction is coloured, with numbered parts when wrong */
  const nameK=d=>{const n=any(d>1?[5,6,8]:[4,5,6]),k=ri(2,n-1),piz=Math.random()<.5,sel=pickParts(n,k,d>1),see=draw(n,sel,piz,1);
-  return choice({pic:draw(n,sel,piz),q:'What fraction is <b>red</b>?',opts:shuf([{t:F(k,n),ok:1},
-   ...(n-k!==k?[{t:F(k,n-k),m:`The bottom counts <b>all</b> the parts: red and not red. Count them all: ${n}.`,see}]:[{t:F(k,n+1),m:`Count all the parts again: there are ${n}.`,see}]),
-   {t:F(n-k,n),m:`The top counts the <b>red</b> parts. You counted the others. Red parts: ${k}.`,see}]),
+  return choice({pic:draw(n,sel,piz),q:'What fraction is <b>red</b>?',opts:pick({t:F(k,n),ok:1},[
+   n-k!==k&&{t:F(k,n-k),m:`The bottom counts <b>all</b> the parts: red and not red. Count them all: ${n}.`,see},
+   n-k!==k&&{t:F(n-k,n),m:`The top counts the <b>red</b> parts. You counted the others. Red parts: ${k}.`,see},
+   {t:F(k,n+1),m:`Count all the parts again: there are ${n}.`,see},
+   {t:F(n,k),m:`Upside down! The top counts the red parts, the bottom counts all ${n} parts.`,see}]),
    why:`${k} red out of ${n} equal parts: ${F(k,n)}.`,answer:`It is ${F(k,n)}.`})};
  /* colour k of n */
  const colourK=d=>{const n=any(d>1?[6,8,10]:[4,5,6]),k=ri(2,n-1),piz=d<2&&Math.random()<.5;
@@ -287,33 +299,33 @@ function ISLAND2(){
   return choice({q:`Which is more chocolate: <b>${F(x,n)}</b> or <b>${F(y,n)}</b>?`,big:1,opts:[{t:`${F(x,n)}${bar(even(n),{sel:pickParts(n,x),choc:1,h:60})}`,ok:x>y,m:'The pieces are the same size. Which one has more of them?'},{t:`${F(y,n)}${bar(even(n),{sel:pickParts(n,y),choc:1,h:60})}`,ok:y>x,m:'The pieces are the same size. Which one has more of them?'}],why:`Same size pieces, so ${Math.max(x,y)} pieces is more than ${Math.min(x,y)}.`,answer:`${F(Math.max(x,y),n)} is more.`})};
  /* how much more to make a whole */
  const missQ=()=>{const n=any([5,6,7,8]),k=ri(2,n-2),sel=pickParts(n,k);
-  return choice({pic:bar(even(n),{sel,choc:1}),q:`${F(k,n)} of the bar is red. How much <b>more</b> red makes the whole bar?`,opts:shuf([{t:F(n-k,n),ok:1},{t:F(k,n),m:'That is the red part. Count the parts that are not red yet.',see:bar(even(n),{sel,choc:1,num:1})},{t:F(1,n),m:`One more part is not enough. Count all the parts that are left.`,see:bar(even(n),{sel,choc:1,num:1})}]),why:`${n-k} more parts: ${F(k,n)} + ${F(n-k,n)} = ${F(n,n)}, the whole bar.`,answer:`${F(n-k,n)} more.`})};
+  return choice({pic:bar(even(n),{sel,choc:1}),q:`${F(k,n)} of the bar is red. How much <b>more</b> red makes the whole bar?`,opts:pick({t:F(n-k,n),ok:1},[{t:F(k,n),m:'That is the red part. Count the parts that are not red yet.',see:bar(even(n),{sel,choc:1,num:1})},{t:F(1,n),m:`One more part is not enough. Count all the parts that are left.`,see:bar(even(n),{sel,choc:1,num:1})},{t:F(n,n),m:`That's the whole bar, but ${k} parts are already red. How many are left?`,see:bar(even(n),{sel,choc:1,num:1})}]),why:`${n-k} more parts: ${F(k,n)} + ${F(n-k,n)} = ${F(n,n)}, the whole bar.`,answer:`${F(n-k,n)} more.`})};
  const blotK=()=>{const n=5,k=3;return think({pic:bar(even(n),{sel:pickParts(n,k),choc:1}),q:'What fraction of the chocolate is red?',opts:[F(3,5),F(3,2)],ok:0,blot:1,because:'because 3 parts are red and 2 are not',hint:'The bottom counts <b>all</b> the parts in the whole bar.',reasons:['The whole bar has 5 equal parts, so the bottom is 5.','Red parts go on the bottom.','The bar is 3 parts long.'],why:'3 of 5 parts.'})};
  /* fraction of a group of sweets */
  const setNums=d=>{const b=any(d>1?[3,4,5,6]:[2,3,4]),u=ri(2,d>2?5:4);return[b,u,b*u]};
  const unitSet=d=>{const[b,u,N]=setNums(d);const see=sweets(N,{g:b,hi:1,jarNum:1});
-  return choice({pic:sweets(N,{g:d<2?b:0}),q:`What is <b>${F(1,b)}</b> of ${N} sweets?`,big:1,opts:shuf([{t:String(u),ok:1},{t:String(b),m:`${b} is the number of equal groups. How many sweets are in <b>one</b> group?`,see},{t:String(N-u),m:`${F(1,b)} is just <b>one</b> of the ${b} groups.`,see}]),why:`${N} shared into ${b} equal groups is ${u} each. ${F(1,b)} is one group: ${u}.`,answer:`${u} sweets.`})};
+  return choice({pic:sweets(N,{g:d<2?b:0}),q:`What is <b>${F(1,b)}</b> of ${N} sweets?`,big:1,opts:pick({t:String(u),ok:1},[{t:String(b),m:`${b} is the number of equal groups. How many sweets are in <b>one</b> group?`,see},{t:String(N-u),m:`${F(1,b)} is just <b>one</b> of the ${b} groups.`,see},{t:String(N),m:`That's all the sweets. ${F(1,b)} is one of ${b} equal groups.`,see},{t:String(u+1),m:`Share ${N} into ${b} equal groups and count one group again.`,see}]),why:`${N} shared into ${b} equal groups is ${u} each. ${F(1,b)} is one group: ${u}.`,answer:`${u} sweets.`})};
  const partSet=d=>{const[b,u,N]=setNums(d),a=ri(2,b-1>1?b-1:2);if(a>=b)return unitSet(d);const see=sweets(N,{g:b,hi:a,jarNum:1});
-  return choice({pic:sweets(N,{g:d<2?b:0}),q:`What is <b>${F(a,b)}</b> of ${N} sweets?`,big:1,opts:shuf([{t:String(a*u),ok:1},{t:String(u),m:`That's one group. ${F(a,b)} means <b>${a}</b> groups.`,see},{t:String(N%a===0&&N/a!==a*u?N/a:a*u+u),m:`Share into <b>${b}</b> groups (the bottom number), then take ${a} of them.`,see}]),why:`${N} into ${b} groups is ${u} each. ${a} groups: ${a} × ${u} = ${a*u}.`,answer:`${a*u} sweets.`})};
+  return choice({pic:sweets(N,{g:d<2?b:0}),q:`What is <b>${F(a,b)}</b> of ${N} sweets?`,big:1,opts:pick({t:String(a*u),ok:1},[{t:String(u),m:`That's one group. ${F(a,b)} means <b>${a}</b> groups.`,see},N%a===0&&{t:String(N/a),m:`Share into <b>${b}</b> groups (the bottom number), then take ${a} of them.`,see},{t:String(N-a*u),m:`That's the sweets left over. ${F(a,b)} means take <b>${a}</b> of the ${b} groups.`,see},{t:String(a*u+u),m:`One group too many. Take exactly <b>${a}</b> groups.`,see}]),why:`${N} into ${b} groups is ${u} each. ${a} groups: ${a} × ${u} = ${a*u}.`,answer:`${a*u} sweets.`})};
  const blotSet=()=>think({pic:sweets(12,{g:3}),q:`What is <b>${F(2,3)}</b> of 12 sweets?`,opts:['4','8','6'],ok:1,blot:0,because:'because 12 ÷ 3 = 4',hint:'Find one group first, then take <b>2</b> groups.',reasons:['12 ÷ 3 = 4 is only one group. Two groups make 8.','You should add 2 and 3.','Two thirds of anything is 6.'],why:'One third is 4, so two thirds is 8.'});
  const whoMore=()=>{const N=12,[p,q]=shuf([3,4]);return choice({pic:sweets(N,{}),q:`Ali eats ${F(1,p)} of 12 sweets. Zoe eats ${F(1,q)} of 12 sweets. Who eats <b>more</b>?`,big:1,opts:[{t:'Ali',ok:N/p>N/q,m:`Work it out: ${F(1,p)} of 12 is ${N/p}, and ${F(1,q)} of 12 is ${N/q}.`,see:`<div class="irow">${sweets(N,{g:p,hi:1})}${sweets(N,{g:q,hi:1})}</div>`},{t:'Zoe',ok:N/q>N/p,m:`Work it out: ${F(1,p)} of 12 is ${N/p}, and ${F(1,q)} of 12 is ${N/q}.`,see:`<div class="irow">${sweets(N,{g:p,hi:1})}${sweets(N,{g:q,hi:1})}</div>`}],why:`${F(1,3)} of 12 is 4, ${F(1,4)} of 12 is 3. Fewer groups means more in each.`,answer:`${N/p>N/q?'Ali':'Zoe'} eats more.`})};
  const reverse=(a=1)=>{const b=any([3,4,5]),u=ri(2,5),N=b*u,have=a*u;const see=sweets(N,{g:b,hi:a,jarNum:1});
-  return choice({q:`<b>${F(a,b)}</b> of a jar is <b>${have}</b> sweets. How many sweets are in the <b>whole</b> jar?`,big:1,opts:shuf([{t:String(N),ok:1},{t:String(have+b),m:`${F(a,b)} means ${a} of ${b} equal groups. The whole is all ${b} groups.`,see},{t:String(have*a===N?have+1:have*a),m:`One group has ${u}. The whole jar has ${b} groups.`,see}]),why:`${a>1?`${a} groups are ${have}, so one group is ${u}. `:`One group is ${u}. `}${b} groups: ${b} × ${u} = ${N}.`,answer:`${N} sweets.`})};
+  return choice({q:`<b>${F(a,b)}</b> of a jar is <b>${have}</b> sweets. How many sweets are in the <b>whole</b> jar?`,big:1,opts:pick({t:String(N),ok:1},[{t:String(have+b),m:`${F(a,b)} means ${a} of ${b} equal groups. The whole is all ${b} groups.`,see},a>1&&{t:String(have*b),m:`${have} sweets are ${a} groups, not one. Find one group first: ${have} ÷ ${a} = ${u}.`,see},{t:String(have),m:`That's only the part you were told about. The whole jar has ${b} groups.`,see},{t:String(N+u),m:`One group too many. The whole is exactly ${b} groups.`,see}]),why:`${a>1?`${a} groups are ${have}, so one group is ${u}. `:`One group is ${u}. `}${b} groups: ${b} × ${u} = ${N}.`,answer:`${N} sweets.`})};
  const tapQ=d=>{const[b,u]=setNums(d),a=ri(1,b-1);return tapSet(a,b,u,{jars:d<2})};
  return{
   c1l:{items:()=>learn([
-   {pic:pizza(even(4),{sel:new Set([0,1,2])}),t:`Sam ate 3 slices of a pizza cut into 4 equal slices. He ate <b>three quarters</b>: ${F(3,4)}.`},
-   {pic:`<div class="ilab">${F(3,4)}<p><b>Top:</b> how many parts we take<br><b>Bottom:</b> how many equal parts make the whole</p></div>`,t:'The top number counts the parts we take. It can be more than 1!'},
-   {pic:`<div class="irow">${[1,2,3,4].map(k=>`<figure>${bar(even(4),{sel:pickParts(4,k),choc:1,h:50,cls:'sm2'})}<figcaption>${F(k,4)}</figcaption></figure>`).join('')}</div>`,t:`Take 1, 2, 3, then all 4 parts. ${F(4,4)} is the whole bar: one whole.`},
-   {pic:bar(even(5),{sel:pickParts(5,2),choc:1,num:1}),t:`Careful! The bottom counts <b>all</b> the parts: 5. Two are red, so it's ${F(2,5)}, not ${F(2,3)}.`,f:'oops'},
+   {pic:pizza(even(4),{sel:new Set([0,1,2])}),t:`Sam ate 3 slices of a pizza cut into 4 equal slices. He ate <b>three quarters</b>: ${F(3,4)}.`,ask:{q:'Sam ate the <b>red</b> slices. What fraction of the pizza did he eat?',o:[F(3,4),F(1,4),F(3,1)],ok:0}},
+   {pic:`<div class="ilab">${F(3,4)}<p><b>Top:</b> how many parts we take<br><b>Bottom:</b> how many equal parts make the whole</p></div>`,t:'The top number counts the parts we take. It can be more than 1!',ask:{q:`In ${F(3,4)}, what does the <b>top</b> number count?`,o:['The parts we take','The parts in the whole','How big the pizza is'],ok:0}},
+   {pic:`<div class="irow">${[1,2,3,4].map(k=>`<figure>${bar(even(4),{sel:pickParts(4,k),choc:1,h:50,cls:'sm2'})}<figcaption>${F(k,4)}</figcaption></figure>`).join('')}</div>`,t:`Take 1, 2, 3, then all 4 parts. ${F(4,4)} is the whole bar: one whole.`,ask:{q:'Which bar is <b>one whole</b>?',o:[F(4,4),F(1,4),F(3,4)],ok:0}},
+   {pic:bar(even(5),{sel:pickParts(5,2),choc:1,num:1}),t:`Careful! The bottom counts <b>all</b> the parts: 5. Two are red, so it's ${F(2,5)}, not ${F(2,3)}.`,f:'oops',ask:{q:'What fraction of this bar is <b>red</b>?',o:[F(2,5),F(2,3),F(3,5)],ok:0}},
    ()=>nameK(1),()=>colourK(1)])},
   c1p:{count:6,items:d=>[nameK(d),colourK(d),wholeQ(d),nameK(d)]},
   c1c:{items:()=>[moreQ(2),missQ(),blotK(),colourK(3)]},
   c2l:{items:()=>learn([
-   {pic:sweets(12,{}),t:'The sweet shop has <b>12 sweets</b>. How can we find a third of them?',f:'think'},
-   {pic:sweets(12,{g:3,jarNum:1}),t:`Share them into <b>3 equal jars</b>: 4 sweets in each. The bottom number, 3, tells how many jars.`},
-   {pic:sweets(12,{g:3,hi:1,jarNum:1}),t:`One jar is <b>${F(1,3)}</b> of the sweets: ${F(1,3)} of 12 = 4.`},
-   {pic:sweets(12,{g:3,hi:2,jarNum:1}),t:`Two jars are <b>${F(2,3)}</b>: ${F(2,3)} of 12 = 4 + 4 = 8. The top number tells how many jars you take.`},
+   {pic:sweets(12,{}),t:'The sweet shop has <b>12 sweets</b>. How can we find a third of them?',f:'think',ask:{q:`Blot wants <b>${F(1,3)}</b> of these 12 sweets. Into how many equal jars should we share them?`,o:['3','12','4'],ok:0},r:`<b>3</b> equal jars: the bottom number of ${F(1,3)} says how many equal groups.`},
+   {pic:sweets(12,{g:3,jarNum:1}),t:`Share them into <b>3 equal jars</b>: 4 sweets in each. The bottom number, 3, tells how many jars.`,ask:{q:'12 sweets shared into 3 equal jars. How many in <b>each</b> jar?',o:['4','3','9'],ok:0}},
+   {pic:sweets(12,{g:3,hi:1,jarNum:1}),t:`One jar is <b>${F(1,3)}</b> of the sweets: ${F(1,3)} of 12 = 4.`,ask:{q:`So what is <b>${F(1,3)}</b> of 12?`,o:['4','3','8'],ok:0}},
+   {pic:sweets(12,{g:3,hi:2,jarNum:1}),t:`Two jars are <b>${F(2,3)}</b>: ${F(2,3)} of 12 = 4 + 4 = 8. The top number tells how many jars you take.`,ask:{q:`And <b>${F(2,3)}</b> of 12?`,o:['8','4','6'],ok:0}},
    ()=>unitSet(1),()=>tapQ(1)])},
   c2p:{count:6,items:d=>[unitSet(d),partSet(d),tapQ(d),partSet(d)]},
   c2c:{items:()=>[partSet(3),blotSet(),tapQ(3),reverse(1)]},
@@ -373,17 +385,17 @@ function ISLAND3(){
  const twoJumps=()=>choice({pic:nline(6,1,{labels:1}),q:'The frog makes <b>two jumps</b> and lands exactly on <b>1</b>. Which two jumps?',opts:shuf([{t:`${F(1,2)} and ${F(1,2)}`,ok:1},{t:`${F(1,3)} and ${F(1,2)}`,m:`${F(1,3)} + ${F(1,2)} is ${F(5,6)}: one sixth short of 1.`,see:nline(6,1,{frog:5,jumps:1,num:1,labels:1})},{t:`${F(1,4)} and ${F(1,4)}`,m:`Two quarters only reach ${F(1,2)}.`,see:nline(4,1,{frog:2,jumps:1,num:1})}]),why:`Two halves make a whole: ${F(1,2)} + ${F(1,2)} = 1.`,answer:'Two halves.'});
  return{
   c1l:{items:()=>learn([
-   {pic:nline(4,1,{frog:0}),t:'Meet Hop the frog. He wants to get from <b>0</b> to <b>1</b> in equal jumps.'},
-   {pic:nline(4,1,{frog:4,jumps:1,num:1}),t:`The path is cut into <b>4 equal jumps</b>. Each jump is ${F(1,4)}.`},
-   {pic:nline(4,1,{frog:3,jumps:1,num:1}),t:`After 3 jumps Hop is at <b>${F(3,4)}</b>. Count the <b>jumps</b>, not the marks.`},
-   {pic:nline(4,2,{frog:6,jumps:1,num:1}),t:`He can keep going past 1! 6 jumps of ${F(1,4)} is ${F(6,4)}.`},
+   {pic:nline(4,1,{frog:0}),t:'Meet Hop the frog. He wants to get from <b>0</b> to <b>1</b> in equal jumps.',ask:{q:'Hop wants to get from 0 to 1 in equal jumps. How many <b>jumps</b> does the path have?',o:['4','5','3'],ok:0},r:'<b>4</b> equal jumps. Careful: there are 5 marks, but only 4 jumps between them.'},
+   {pic:nline(4,1,{frog:4,jumps:1,num:1}),t:`The path is cut into <b>4 equal jumps</b>. Each jump is ${F(1,4)}.`,ask:{q:'4 equal jumps make 1. How big is <b>one</b> jump?',o:[F(1,4),F(1,5),F(4,1)],ok:0}},
+   {pic:nline(4,1,{frog:3,jumps:1,num:1}),t:`After 3 jumps Hop is at <b>${F(3,4)}</b>. Count the <b>jumps</b>, not the marks.`,ask:{q:'Where is Hop <b>now</b>?',o:[F(3,4),F(4,4),F(3,5)],ok:0}},
+   {pic:nline(4,2,{frog:6,jumps:1,num:1}),t:`He can keep going past 1! 6 jumps of ${F(1,4)} is ${F(6,4)}.`,ask:{q:`Hop keeps going past 1. Where is he after <b>6</b> jumps of ${F(1,4)}?`,o:[F(6,4),F(6,8),F(1,4)],ok:0}},
    ()=>whereQ(1),()=>landE(1)])},
   c1p:{count:6,items:d=>[whereQ(d),landE(d),jumpsQ(),whereQ(d)]},
   c1c:{items:()=>[evenQ(),blotLine(),pastOne(),landE(3)]},
   c2l:{items:()=>learn([
-   {pic:unitBars([2,4,8]),t:'Three bars, all the same length. One is cut into 2, one into 4, one into 8.'},
-   {pic:unitBars([2,4,8]),t:`The more pieces you cut, the <b>smaller</b> each piece. So ${F(1,8)} is smaller than ${F(1,2)}.`,f:'think'},
-   {pic:`<div class="ilab"><span class="if-row">${F(1,3)} <b>&gt;</b> ${F(1,6)}</span><p>The open side of the sign faces the bigger one.</p></div>`,t:'We write it with a sign. Bigger number on the bottom means a smaller fraction!'},
+   {pic:unitBars([2,4,8]),t:'Three bars, all the same length. One is cut into 2, one into 4, one into 8.',ask:{q:'Three bars, the same length, cut into 2, 4 and 8. Which has the <b>smallest</b> pieces?',o:['Cut into 8','Cut into 2','Cut into 4'],ok:0},r:'The bar cut into <b>8</b>. The more pieces you cut, the smaller each piece.'},
+   {pic:unitBars([2,4,8]),t:`The more pieces you cut, the <b>smaller</b> each piece. So ${F(1,8)} is smaller than ${F(1,2)}.`,f:'think',ask:{q:`Which is <b>smaller</b>: ${F(1,8)} or ${F(1,2)}?`,o:[F(1,8),F(1,2)],ok:0}},
+   {pic:`<div class="ilab"><span class="if-row">${F(1,3)} <b>?</b> ${F(1,6)}</span><p>Which way does the sign point?</p></div>`,t:'We write it with a sign. Bigger number on the bottom means a smaller fraction!',ask:{q:`Which sign goes between ${F(1,3)} and ${F(1,6)}?`,o:['&gt;','&lt;','='],ok:0},pic2:`<div class="ilab"><span class="if-row">${F(1,3)} <b>&gt;</b> ${F(1,6)}</span><p>The open side of the sign faces the bigger one.</p></div>`},
    ()=>cmpQ(1),()=>signQ()])},
   c2p:{count:6,items:d=>[cmpQ(d),signQ(),raceQ(),orderQ(3)]},
   c2c:{items:()=>[blotCmp(),orderQ(4),cmpQ(3),closeQ()]},
@@ -391,18 +403,18 @@ function ISLAND3(){
   boss:{items:()=>[pastOne(),blotCmp(),orderQ(4),blotLine()]}}}
 const CONTENT={1:{
  c1l:{items:()=>learn([
-  {pic:bar([.68,.32],{choc:1}),t:'Ali and Zoe share a chocolate bar. Ali gets the big piece, Zoe the small one. <b>Is that fair?</b>',f:'think'},
-  {pic:bar(even(2),{choc:1}),t:'Fair means <b>equal</b>: every piece is exactly the same size.'},
-  {pic:`<div class="irow">${pizza(even(3),{cls:'sm'})}${pizza(even(4),{cls:'sm'})}${bar(even(6),{choc:1,cls:'sm'})}</div>`,t:'We can cut into 2, 3, 4, 6 or more <b>equal parts</b>. The shape can change, the sizes must match.'},
-  {pic:pizza(uneven(4,1),{pep:false}),t:'Careful! This pizza has 4 slices, but they are <b>not equal</b>. So they are not quarters.',f:'oops'},
+  {pic:bar([.68,.32],{choc:1}),t:'Ali and Zoe share a chocolate bar. Ali gets the big piece, Zoe the small one. <b>Is that fair?</b>',f:'think',ask:{q:'Ali gets the big piece, Zoe the small one. <b>Is that fair?</b>',o:['Yes, fair','No, not fair'],ok:1},r:'Ali\'s piece is much bigger, so it is <b>not fair</b>. Fair means equal.'},
+  {pic:bar(even(2),{choc:1}),t:'Fair means <b>equal</b>: every piece is exactly the same size.',ask:{q:'Blot cuts a new bar. Is <b>this</b> one fair?',o:['Yes, fair','No, not fair'],ok:0}},
+  {pic:`<div class="irow">${pizza(even(3),{cls:'sm'})}${pizza(even(4),{cls:'sm'})}${bar(even(6),{choc:1,cls:'sm'})}</div>`,t:'We can cut into 2, 3, 4, 6 or more <b>equal parts</b>. The shape can change, the sizes must match.',ask:{q:'How many equal parts is the <b>chocolate bar</b> cut into?',o:['6','4','3'],ok:0}},
+  {pic:pizza(uneven(4,1),{pep:false}),t:'Careful! This pizza has 4 slices, but they are <b>not equal</b>. So they are not quarters.',f:'oops',ask:{q:'This pizza has 4 slices. Is each slice <b>a quarter</b>?',o:['Yes','No'],ok:1}},
   ()=>fairQ(1),()=>pickQ(1)])},
- c1p:{count:6,items:d=>[fairQ(d),pickQ(d),fairQ(d),pickQ(d)]},
+ c1p:{count:6,items:d=>[fairQ(d),pickQ(d),cuts(d>1?any([3,4,6]):any([2,3,4])),pickQ(d),fairQ(d),cuts(d>1?6:4)]},
  c1c:{items:()=>[cuts(any([3,4])),quartersQ(2),blotFair(),cuts(6)]},
  c2l:{items:()=>learn([
-  {pic:pizza(even(3),{sel:new Set([0])}),t:`Cut a pizza into <b>3 equal slices</b>. One slice is <b>one third</b>: ${F(1,3)}.`},
-  {pic:`<div class="ilab">${F(1,4)}<p><b>Top:</b> how many parts we take<br><b>Bottom:</b> how many equal parts make the whole</p></div>`,t:'The <b>bottom number</b> counts the equal parts. The <b>top number</b> counts the parts we take.'},
-  {pic:`<div class="irow">${[2,3,4,8].map(n=>`<figure>${pizza(even(n),{sel:new Set([0]),cls:'sm'})}<figcaption>${F(1,n)}</figcaption></figure>`).join('')}</div>`,t:'One part each time: one half, one third, one quarter, one eighth.'},
-  {pic:pizza(uneven(3,1),{sel:new Set([0]),pep:false}),t:`Remember: the parts must be <b>equal</b>. This red slice is not ${F(1,3)}.`,f:'oops'},
+  {pic:pizza(even(3),{sel:new Set([0])}),t:`Cut a pizza into <b>3 equal slices</b>. One slice is <b>one third</b>: ${F(1,3)}.`,ask:{q:`3 equal slices. What fraction is the <b>red</b> slice?`,o:[F(1,3),F(1,2),F(3,1)],ok:0}},
+  {pic:`<div class="ilab">${F(1,4)}<p><b>Top:</b> how many parts we take<br><b>Bottom:</b> how many equal parts make the whole</p></div>`,t:'The <b>bottom number</b> counts the equal parts. The <b>top number</b> counts the parts we take.',ask:{q:`In ${F(1,4)}, what does the <b>bottom</b> number count?`,o:['The equal parts in the whole','The parts we take','How big the pizza is'],ok:0}},
+  {pic:`<div class="irow">${[2,3,4,8].map(n=>`<figure>${pizza(even(n),{sel:new Set([0]),cls:'sm'})}<figcaption>${F(1,n)}</figcaption></figure>`).join('')}</div>`,t:'One part each time: one half, one third, one quarter, one eighth.',ask:{q:'Which red slice is the <b>biggest</b>?',o:[F(1,2),F(1,8),F(1,4)],ok:0},r:`${F(1,2)} is biggest: the fewer the equal parts, the bigger each part. One half, one third, one quarter, one eighth.`},
+  {pic:pizza(uneven(3,1),{sel:new Set([0]),pep:false}),t:`Remember: the parts must be <b>equal</b>. This red slice is not ${F(1,3)}.`,f:'oops',ask:{q:`Blot says the red slice is ${F(1,3)}. Is he right?`,o:['Yes','No'],ok:1}},
   ()=>nameQ(1),()=>colourQ(1)])},
  c2p:{count:6,items:d=>[nameQ(d),colourQ(d),whichQ(d),nameQ(d)]},
  c2c:{items:()=>[colourQ(3),fits(any([3,4])),blotUnit(),whichQ(3)]},
