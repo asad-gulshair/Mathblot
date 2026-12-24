@@ -22,7 +22,7 @@ with sync_playwright() as p:
             g.evaluate("()=>window.__icur&&window.__icur.auto&&window.__icur.auto()");g.wait_for_timeout(50)
             if not(btn('Next') or btn('Finish')):return
     g.evaluate("()=>{document.getElementById('home').hidden=true}")
-    g.evaluate("()=>{__g.S.who='kid';__g.S.lvl='beg';__g.S.place=1;__g.ISL.map()}");g.wait_for_timeout(200)
+    g.evaluate("()=>{__g.S.who='kid';__g.S.lvl='beg';__g.S.place=1;__g.ISL.world('frac')}");g.wait_for_timeout(200)
     g.evaluate("()=>document.querySelectorAll('#isl .iland')[0].click()");g.wait_for_timeout(150)
     for k in (0,1):
         g.evaluate(f"()=>document.querySelectorAll('#isl .inode')[{k}].click()");g.wait_for_timeout(100);play();btn('Continue');g.wait_for_timeout(100)
@@ -39,7 +39,7 @@ with sync_playwright() as p:
     g.click('.idone [data-a="0"]');g.wait_for_timeout(200)
     ok(not g.is_visible('#isl .irev'),'review button gone once reviewed today')
     # report shows the skill as understood
-    g.evaluate("()=>document.querySelector('#isl [data-a=\"13\"]').click()");g.wait_for_timeout(200)
+    g.evaluate("()=>[...document.querySelectorAll('#isl button')].find(b=>b.textContent==='Parent report').click()");g.wait_for_timeout(200)
     g.evaluate("()=>[...document.querySelectorAll('.gate button')].find(b=>b.textContent==='56').click()");g.wait_for_timeout(250)
     t=g.inner_text('.rep')
     ok('Skills so far' in t and 'Understood' in t,'parent report lists the skill as understood')

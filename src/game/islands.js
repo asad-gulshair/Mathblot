@@ -1,6 +1,8 @@
 /* Fraction Islands: the island map, Island 1 content and the activity runner.
    The game passes in what it shares (saved state, sounds, Blot's face, voice...). */
 import {ART} from '../landing/art.js';
+import {createTimes} from './times.js';
+import {createDecimals} from './decimals.js';
 
 export function createIslands({S,save,SFX,blot,speak,mark,today,ri,rnd,shuf,map,mathPlay,fracCheck,parentGate,IC}){
 const any=a=>a[ri(0,a.length-1)];
@@ -27,21 +29,33 @@ function record(i,ch,right,fmt){if(ch<2)evidence(`${i}.${ch}`,right,fmt);const d
 const ISLANDS=[
  {id:1,name:'Pizza Island',ch:[1,2],col:'#ff8a3c',land:'#ffd29a',built:1},
  {id:2,name:'Sweet Shop Isle',ch:[3,4],col:'#ff6fa5',land:'#ffc6dc',built:1},
- {id:3,name:'Frog Path',ch:[5,6],col:'#22b08a',land:'#bdeed6',built:1},
+ {id:3,name:'Frog Path',ch:[5,6],col:'#22b08a',land:'#bdeed6',built:1,plus:1},
  {id:4,name:'Balance Bay',ch:[7,8],col:'#36a9e1',land:'#c4e7fa'},
  {id:5,name:'Lighthouse Rock',ch:[9,10],col:'#f2503f',land:'#ffd0c8'},
  {id:6,name:'Bridge Harbour',ch:[11,12],col:'#7a5cf0',land:'#ddd3ff'},
  {id:7,name:'Market Cove',ch:[13,14],col:'#d99a00',land:'#ffe9a6'},
- {id:8,name:'Sky Workshop',ch:[15,16],col:'#2a1f5c',land:'#cfd3ec'}];
-const CHAP={1:['equal parts','unit fractions'],2:['counting parts','fraction of a group'],3:['number lines','comparing']};
+ {id:8,name:'Sky Workshop',ch:[15,16],col:'#2a1f5c',land:'#cfd3ec'},
+ {id:11,w:'mul',name:'Orchard Isle',ch:[0,0],col:'#f2604f',built:1},
+ {id:12,w:'mul',name:'Tile Harbour',ch:[0,0],col:'#36a9e1',built:1,plus:1},
+ {id:13,w:'mul',name:'Ferry Point',ch:[0,0],col:'#b57a4c',built:1,plus:1},
+ {id:21,w:'dec',name:'Coin Cove',ch:[0,0],col:'#ffcf33',built:1},
+ {id:22,w:'dec',name:'Market Quay',ch:[0,0],col:'#22b08a',built:1,plus:1},
+ {id:23,w:'dec',name:'Percent Peak',ch:[0,0],col:'#f2503f',built:1,plus:1}];
+/* a world is a topic: a set of islands, sailed in order */
+const WORLDS={frac:{name:'Fraction Islands',topic:'Fractions',sub:'From fair shares to number lines'},mul:{name:'Times Islands',topic:'Multiply and divide',sub:'Why it works, not just the tables'},dec:{name:'Decimal Islands',topic:'Decimals and percentages',sub:'Prices, discounts and the point'}};
+const wOf=x=>x.w||'frac',byId=i=>ISLANDS.find(x=>x.id===i),inW=w=>ISLANDS.filter(x=>wOf(x)===w),artOf=x=>ISLANDS.indexOf(x);
+const CHAP={1:['equal parts','unit fractions'],2:['counting parts','fraction of a group'],3:['number lines','comparing'],11:['rows and columns','breaking it apart'],12:['big numbers','number patterns'],13:['sharing and leftovers','bigger or smaller'],21:['tenths and hundredths','comparing decimals'],22:['adding decimals','sliding the digits'],23:['percent of a number','discounts and changes']};
 const NODES=[
  {id:'c1l',k:'learn',ch:0,t:'Learn'},{id:'c1p',k:'practice',ch:0,t:'Practice'},{id:'c1c',k:'challenge',ch:0,t:'Challenge'},
  {id:'c2l',k:'learn',ch:1,t:'Learn'},{id:'c2p',k:'practice',ch:1,t:'Practice'},{id:'c2c',k:'challenge',ch:1,t:'Challenge'},
  {id:'pz',k:'puzzle',ch:2,t:'Puzzle Lab'},{id:'boss',k:'boss',ch:2,t:'Boss Hunt'}];
 const title=(i,n)=>n.ch<2?`${n.t}: ${CHAP[i][n.ch]}`:n.t;
-const isOpen=k=>{const x=ISLANDS[k];return!!x.built&&(k===0||done(ISLANDS[k-1].id)||(S.place|0)>=x.ch[0])};
+const isOpen=k=>{const x=ISLANDS[k],L=inW(wOf(x)),j=L.indexOf(x);return!!x.built&&(j===0||done(L[j-1].id)||(wOf(x)==='frac'&&(S.place|0)>=x.ch[0]))};
 const st=(i,n)=>S.isl.n[`i${i}.${n}`]|0,setSt=(i,n,v)=>{const k=`i${i}.${n}`;S.isl.n[k]=Math.max(S.isl.n[k]|0,v);save()};
-const open=(i,k)=>k===0||st(i,NODES[k-1].id)>0;
+const open=(i,k)=>k===0||st(i,NODES[k-1].id)>0||jump(i,k);
+/* already know it? the Challenge is open early, and finishing it opens the next chapter */
+const jump=(i,k)=>k===2||(k===5&&st(i,'c1c')>0);
+const nextStep=i=>{let last=-1;NODES.forEach((n,k)=>{if(st(i,n.id))last=k});return last+1<NODES.length?last+1:NODES.findIndex(n=>!st(i,n.id))};
 const stars=i=>NODES.reduce((a,n)=>a+st(i,n.id),0),done=i=>st(i,'boss')>0;
 const total=()=>ISLANDS.reduce((a,x)=>a+stars(x.id),0);
 /* ---------- small helpers ---------- */
@@ -90,20 +104,57 @@ function show(html,a,cls=''){root.hidden=false;root.className=cls;root.innerHTML
 function leave(){root.hidden=true;root.innerHTML='';window.__pause3d=0;try{speechSynthesis.cancel()}catch(e){}}
 /* the map of all islands */
 const POS={wide:[[8,64],[21,30],[34,66],[47,30],[60,66],[73,30],[86,66],[94,26]],tall:[[28,6],[70,18],[28,30],[70,42],[28,54],[70,66],[28,78],[70,90]]};
-const blob=ART.blob,islandShape=(x,i,on)=>ART.island(i,on);
-function mapScreen(){const rv=due(),tall=innerWidth<innerHeight,P=tall?POS.tall:POS.wide,cur=(()=>{let c=-1;ISLANDS.forEach((x,k)=>{if(isOpen(k)&&!done(x.id)&&c<0)c=k});return c})();back=()=>{leave();map()};
- const path=P.map(([x,y])=>`${x},${y}`).join(' ');const place=S.place||0,pl=place?ISLANDS.findIndex(x=>place>=x.ch[0]&&place<=x.ch[1]):-1;
- show(`<div class="ihead"><button data-a="0" class="iic" aria-label="Back to town">${BACK}</button><h1>Fraction Islands</h1><span class="ipill">${star(1,22)} ${total()}</span>${window.__account?.enabled()?`<button data-a="12" class="iic iacct" aria-label="Account and learners">${S.name?`<b>${String(S.name).charAt(0).toUpperCase()}</b>`:'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>'}</button>`:''}<button data-a="11" class="iic" aria-label="MathBlot home page">${HOME}</button></div>
- ${rv?`<div class="irevbar"><span>${blot('think')}</span><p>Blot thinks you may have forgotten <b>${CHAP[rv.i][rv.c]}</b>. Prove him wrong?</p><button data-a="14" class="irev">Quick review: 3 questions</button></div>`:''}
- <div class="imap${tall?' tall':''}"><svg class="iroute" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${path}" fill="none" stroke="#fff" stroke-width="${tall?.9:.6}" stroke-dasharray="1.400 1.400" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:6px"/></svg>
- ${ISLANDS.map((x,i)=>{const on=isOpen(i),[l,t]=P[i];return`<button class="iland${on?'':' off'}${i===cur?' cur':''}" style="left:${l}%;top:${t}%" data-a="${i+1}" ${on?'':'aria-disabled="true"'} aria-label="${x.name}${on?`, ${stars(x.id)} of 24 stars`:x.built?', locked':', coming soon'}">${islandShape(x,i,on)}<b>${x.name}</b><span>${on?`${star(1,16)} ${stars(x.id)}/24`:x.built?LOCK:'Coming soon'}</span>${x.built&&x.id>FREE_ISLANDS&&!S.plus?'<em class="iplus-tag">Plus</em>':''}${i===pl?'<em>Your level</em>':''}</button>`}).join('')}</div>
- <div class="ifootbar">${place?`<p>Your check said: start at chapter ${place}.${place>Math.max(...ISLANDS.filter(x=>x.built).map(x=>x.ch[1]))?' Your island is being built. Until then, the open islands are great practice.':''}</p>`:''}<button data-a="9" class="ilink">Quick practice</button><button data-a="10" class="ilink">Retake the check</button><button data-a="13" class="ilink">Parent report</button></div>`,
- [back,...ISLANDS.map((x,i)=>()=>{const on=isOpen(i);if(on&&needsPlus(x.id))plusScreen(x.id);else if(on)islandScreen(x.id);else bubble(x.built?'Finish the island before to sail here.':`${x.name} is being built. It opens in a coming update.`)}),()=>{leave();mathPlay([3])},()=>{leave();fracCheck()},()=>{leave();const h=document.getElementById('home');h.hidden=false;h.scrollTop=0},()=>window.__account?.open(),()=>{leave();parentGate(()=>{const f=document.getElementById('full');if(f)f.hidden=true;mapScreen()})},()=>rv&&run(rv.i,rv.c===0?1:4,1)],'iv-map');speak('Fraction Islands')}
+const blob=ART.blob;
+let curW=WORLDS[S.isl.world]?S.isl.world:'frac';
+const setW=w=>{curW=w;S.isl.world=w;save()};
+const acct=n=>window.__account?.enabled()?`<button data-a="${n}" class="iic iacct" aria-label="Account and learners">${S.name?`<b>${String(S.name).charAt(0).toUpperCase()}</b>`:'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>'}</button>`:'';
+const goHome=()=>{leave();const h=document.getElementById('home');h.hidden=false;h.scrollTop=0};
+const toReport=b=>()=>{leave();parentGate(()=>{const f=document.getElementById('full');if(f)f.hidden=true;b()})};
+/* what to do next: the first unfinished island in the world you were in, then the other world */
+function nextUp(){for(const w of [curW,...Object.keys(WORLDS).filter(k=>k!==curW)])for(const x of inW(w)){if(!isOpen(artOf(x))||needsPlus(x.id)||(w==='frac'&&(S.place|0)>x.ch[1]&&!stars(x.id)))continue;const k=nextStep(x.id);if(k>=0)return{x,k}}return null}
+/* the learning home: next step, review, then every topic by level */
+function hub(){const rv=due(),nx=nextUp(),fresh=!total(),m=S.isl.mix;back=goHome;
+ const card=(w,n)=>{const L=inW(w).filter(x=>x.built),got=L.reduce((a,x)=>a+stars(x.id),0),mx=L.length*24;return`<button class="hcard" data-a="${n}"><span class="hart">${L.map(x=>ART.island(artOf(x),true)).join('')}</span><span class="htx"><b>${WORLDS[w].topic}</b><small>${WORLDS[w].sub}</small><span class="hbar"><i style="width:${got/mx*100}%"></i></span><small>${got?`${got} of ${mx} stars`:`${L.length} islands, ${L.length*8} steps`}</small></span></button>`};
+ show(`<div class="ihead"><button data-a="0" class="iic" aria-label="MathBlot home page">${HOME}</button><h1>${S.name?`Hi ${String(S.name).replace(/[<>&"]/g,'')}`:'What to learn'}</h1><span class="ipill">${star(1,22)} ${total()}</span>${acct(1)}</div>
+ <div class="hub">
+ ${nx?`<section class="hnext"><span class="hblot">${blot('happy')}</span><div><small>${fresh?'Start here':'Next for you'}</small><h2>${title(nx.x.id,NODES[nx.k])}</h2><p>${nx.x.name}, step ${nx.k+1} of 8</p></div><button class="hgo" data-a="2">${fresh?'Start':'Continue'}</button></section>`:''}
+ ${rv?`<div class="irevbar"><span>${blot('think')}</span><p>Blot thinks you may have forgotten <b>${CHAP[rv.i][rv.c]}</b>. Prove him wrong?</p><button data-a="3" class="irev">Quick review: 3 questions</button></div>`:''}
+ <h3>Foundations</h3><div class="hgrid">${card('frac',4)}${card('mul',5)}${card('dec',10)}</div>
+ <h3>Reasoning</h3><div class="hgrid"><button class="hcard" data-a="6"><span class="hart one">${blot('oops')}</span><span class="htx"><b>Catch Blot</b><small>5 mixed puzzles. Blot shows his thinking: find the flaw. Careful, sometimes he is right!</small><small>${m?`Best: ${m.best} of 5 first time`:'New every time'}</small></span></button></div>
+ <p class="hsoon">Being built next: <b>patterns and sequences</b>, then algebra, graphs and probability.</p>
+ <div class="ifootbar"><button data-a="7" class="ilink">Parent report</button><button data-a="8" class="ilink">2-minute fraction check</button><button data-a="9" class="ilink">My town</button></div></div>`,
+ [goHome,()=>window.__account?.open(),()=>{setW(wOf(nx.x));run(nx.x.id,nx.k)},()=>rv&&run(rv.i,rv.c===0?1:4,1),()=>{setW('frac');mapScreen()},()=>{setW('mul');mapScreen()},()=>run(0,0,0,1),toReport(hub),()=>{leave();fracCheck()},()=>{leave();map()},()=>{setW('dec');mapScreen()}],'iv-hub');speak(fresh?'Start here':'What to learn')}
+function mapScreen(){const W=WORLDS[curW],L=inW(curW),few=L.length<5,tall=innerWidth<innerHeight,P=few?(tall?[[30,16],[68,48],[32,80]]:[[20,60],[50,34],[80,60]]):tall?POS.tall:POS.wide,cur=L.findIndex(x=>isOpen(artOf(x))&&!done(x.id));back=hub;
+ const path=P.map(([x,y])=>`${x},${y}`).join(' ');const place=curW==='frac'&&(S.checks||[]).length?S.place||0:0,pl=place?L.findIndex(x=>place>=x.ch[0]&&place<=x.ch[1]):-1;
+ show(`<div class="ihead"><button data-a="0" class="iic" aria-label="Back to all topics">${BACK}</button><h1>${W.name}</h1><span class="ipill">${star(1,22)} ${L.reduce((a,x)=>a+stars(x.id),0)}</span></div>
+ <div class="imap${tall?' tall':''}${few?' few':''}"><svg class="iroute" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${path}" fill="none" stroke="#fff" stroke-width="${tall?.9:.6}" stroke-dasharray="1.400 1.400" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:6px"/></svg>
+ ${L.map((x,i)=>{const on=isOpen(artOf(x)),[l,t]=P[i];return`<button class="iland${on?'':' off'}${i===cur?' cur':''}" style="left:${l}%;top:${t}%" data-a="${i+1}" ${on?'':'aria-disabled="true"'} aria-label="${x.name}${on?`, ${stars(x.id)} of 24 stars`:x.built?', locked':', coming soon'}">${ART.island(artOf(x),on)}<b>${x.name}</b><span>${on?`${star(1,16)} ${stars(x.id)}/24`:x.built?LOCK:'Coming soon'}</span>${x.built&&needsPlus(x.id)?'<em class="iplus-tag">Plus</em>':''}${i===pl?'<em>Your level</em>':''}</button>`}).join('')}</div>
+ <div class="ifootbar">${place?`<p>Your check said: start at chapter ${place}.${place>Math.max(...L.filter(x=>x.built).map(x=>x.ch[1]))?' That island is being built. Until then, try the Challenges on the open ones.':''}</p>`:''}${curW==='frac'?`<button data-a="20" class="ilink">${place?'Retake the check':'Find my level (2 minutes)'}</button>`:''}<button data-a="13" class="ilink">Parent report</button></div>`,
+ Object.assign([hub,...L.map((x,i)=>()=>{const on=isOpen(artOf(x));if(on&&needsPlus(x.id))plusScreen(x.id);else if(on)islandScreen(x.id);else bubble(x.built?`Finish ${L[i-1].name} to sail here.`:`${x.name} is being built. It opens in a coming update.`)})],{13:toReport(mapScreen),20:()=>{leave();fracCheck()}}),'iv-map');speak(W.name)}
 function bubble(t){const e=document.createElement('div');e.className='itoast';e.textContent=t;root.append(e);setTimeout(()=>e.remove(),2600)}
 /* one island: a trail of 8 steps */
 const FROG=`<ellipse cy="6" rx="22" ry="16" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="-10" cy="-10" r="8" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="10" cy="-10" r="8" fill="#22b08a" stroke="${INK}" stroke-width="3.500"/><circle cx="-10" cy="-11" r="3.500" fill="${INK}"/><circle cx="10" cy="-11" r="3.500" fill="${INK}"/><path d="M-8 8q8 6 16 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-const BUILD={1:[['Fair Share Bakery','c1c'],['Slice Pizzeria','c2c'],['Lighthouse','boss']],2:[['Candy Stall','c1c'],['Jar Tower','c2c'],['Sweet Factory','boss']],3:[['Lily Pad Bridge','c1c'],['Frog Pond','c2c'],['Lookout Tower','boss']]};
+const BUILD={1:[['Fair Share Bakery','c1c'],['Slice Pizzeria','c2c'],['Lighthouse','boss']],2:[['Candy Stall','c1c'],['Jar Tower','c2c'],['Sweet Factory','boss']],3:[['Lily Pad Bridge','c1c'],['Frog Pond','c2c'],['Lookout Tower','boss']],11:[['Apple Barn','c1c'],['Fruit Market','c2c'],['Windmill','boss']],12:[['Tile Workshop','c1c'],['Mosaic Hall','c2c'],['Harbour Tower','boss']],13:[['Ticket Hut','c1c'],['Boat House','c2c'],['Grand Pier','boss']],21:[['Coin Mint','c1c'],['Lookout Hut','c2c'],['Bell Tower','boss']],22:[['Fish Stall','c1c'],['Weigh House','c2c'],['Clock Tower','boss']],23:[['Tag Shop','c1c'],['Sale Hall','c2c'],['Summit Flag','boss']]};
+const hut=(roof,wall,badge)=>`<rect x="-28" y="-26" width="56" height="36" rx="4" fill="${wall}" stroke="${INK}" stroke-width="3"/><path d="M-35-24l35-22 35 22Z" fill="${roof}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${badge}`,tower=(c,t)=>`<path d="M-14 10l4-58h20l4 58Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-18-48l18-18 18 18Z" fill="${c}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>${t}`;
 const HOUSES={
+ 'Coin Mint':hut('#d99a00','#fff',`<circle cy="-7" r="9" fill="#ffcf33" stroke="${INK}" stroke-width="2.500"/>`),
+ 'Lookout Hut':hut('#36a9e1','#fff4e0',`<circle cy="-8" r="8" fill="#7fd3ef" stroke="${INK}" stroke-width="2.500"/>`),
+ 'Bell Tower':tower('#d99a00',`<path d="M-7-24q0-13 7-13t7 13l3 5h-20Z" fill="#ffcf33" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/>`),
+ 'Fish Stall':hut('#22b08a','#e3f4fd',`<path d="M-14-7q12-11 22 0-10 11-22 0ZM8-7l9-6v12Z" fill="#ff8a3c" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/>`),
+ 'Weigh House':hut('#7a5cf0','#fff',`<path d="M0-18v16M-14-14h28" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M-20-6h12l-3 6h-6ZM8-6h12l-3 6h-6Z" fill="#ffcf33" stroke="${INK}" stroke-width="2"/>`),
+ 'Clock Tower':tower('#22b08a',`<circle cy="-32" r="9" fill="#fff" stroke="${INK}" stroke-width="2.500"/><path d="M0-32v-6M0-32h4" stroke="${INK}" stroke-width="2.500" stroke-linecap="round"/>`),
+ 'Tag Shop':hut('#f2503f','#fff',`<path d="M-15-8l8-8h20v16h-20Z" fill="#ffcf33" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/>`),
+ 'Sale Hall':hut('#ff8a3c','#fff4e0',`<rect x="-20" y="-17" width="40" height="17" rx="4" fill="#f2503f" stroke="${INK}" stroke-width="2.500"/><text y="-4" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="13" fill="#fff">SALE</text>`),
+ 'Summit Flag':`<path d="M-36 10L-6-34 8-16 16-26 38 10Z" fill="#b9b2db" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-6-34v-30" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M-5-63l26 8-26 9Z" fill="#f2503f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
+ 'Apple Barn':hut('#f2503f','#ffd9d2',`<circle cy="-8" r="9" fill="#f2604f" stroke="${INK}" stroke-width="2.500"/>`),
+ 'Fruit Market':hut('#22b08a','#fff',`<circle cx="-13" cy="-5" r="6" fill="#f2604f" stroke="${INK}" stroke-width="2.500"/><circle cy="-5" r="6" fill="#ffcf33" stroke="${INK}" stroke-width="2.500"/><circle cx="13" cy="-5" r="6" fill="#8ed65f" stroke="${INK}" stroke-width="2.500"/>`),
+ 'Windmill':tower('#f2503f',`<path d="M0-44L-24-62M0-44L24-62M0-44L-24-26M0-44L24-26" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><circle cy="-44" r="5" fill="#ffcf33" stroke="${INK}" stroke-width="2.500"/>`),
+ 'Tile Workshop':hut('#36a9e1','#e3f4fd',`<path d="M-10-18h20v20h-20ZM0-18v20M-10-8h20" fill="#ffcf33" stroke="${INK}" stroke-width="2.500"/>`),
+ 'Mosaic Hall':hut('#7a5cf0','#fff',`<path d="M-18-16h12v12h-12Z" fill="#ff6fa5" stroke="${INK}" stroke-width="2.500"/><path d="M-6-16h12v12h-12Z" fill="#ffcf33" stroke="${INK}" stroke-width="2.500"/><path d="M6-16h12v12h-12Z" fill="#36a9e1" stroke="${INK}" stroke-width="2.500"/>`),
+ 'Harbour Tower':tower('#36a9e1',`<path d="M-11-24h22M-13-4h26" stroke="#36a9e1" stroke-width="7"/>`),
+ 'Ticket Hut':hut('#ffcf33','#fff',`<rect x="-12" y="-14" width="24" height="12" rx="3" fill="#ff8a3c" stroke="${INK}" stroke-width="2.500"/>`),
+ 'Boat House':hut('#b57a4c','#e3f4fd',`<path d="M-16-8h32l-6 10h-20Z" fill="#ff8a3c" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/>`),
+ 'Grand Pier':`<path d="M-38 0h76M-30 0v14M-10 0v14M10 0v14M30 0v14" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M-20-2v-26h40v26Z" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M-26-26l26-20 26 20Z" fill="#f2503f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
  'Fair Share Bakery':`<rect x="-26" y="-26" width="52" height="34" rx="4" fill="#fff4e0" stroke="${INK}" stroke-width="3"/><path d="M-32-24l32-20 32 20Z" fill="${CHOC2}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="-7" y="-10" width="14" height="18" fill="${CHOC}"/>`,
  'Slice Pizzeria':`<rect x="-30" y="-28" width="60" height="38" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M-36-24h72l-6-16h-60Z" fill="${RED}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cy="-6" r="11" fill="${CHE}" stroke="${INK}" stroke-width="3"/>`,
  'Lighthouse':`<path d="M-10 10l6-62h8l6 62Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-8-20h16M-9-2h18" stroke="${RED}" stroke-width="7"/><rect x="-8" y="-64" width="16" height="12" fill="#ffcf33" stroke="${INK}" stroke-width="3"/>`,
@@ -113,37 +164,49 @@ const HOUSES={
  'Candy Stall':`<rect x="-28" y="-20" width="56" height="30" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M-34-20h68l-4-16h-60Z" fill="#ff6fa5" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-20-36v16M0-36v16M20-36v16" stroke="#fff" stroke-width="7"/><circle cx="-12" cy="-4" r="6" fill="#ffcf33" stroke="${INK}" stroke-width="2.500"/><circle cx="4" cy="-4" r="6" fill="#36a9e1" stroke="${INK}" stroke-width="2.500"/>`,
  'Jar Tower':`<rect x="-20" y="-60" width="40" height="70" rx="14" fill="#ffffffd0" stroke="${INK}" stroke-width="3"/><rect x="-14" y="-70" width="28" height="12" rx="4" fill="#ff6fa5" stroke="${INK}" stroke-width="3"/>${[[-8,-40],[6,-36],[-6,-20],[8,-14],[-8,-2],[6,2]].map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="6" fill="${SWC[k]}" stroke="${INK}" stroke-width="2"/>`).join('')}`,
  'Sweet Factory':`<rect x="-32" y="-30" width="64" height="40" rx="4" fill="#ffe3ee" stroke="${INK}" stroke-width="3"/><path d="M-32-30l16-14v14l16-14v14l16-14v14" fill="#ff6fa5" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="18" y="-62" width="10" height="24" fill="#b9b2db" stroke="${INK}" stroke-width="3"/><path d="M0-56v-24" stroke="${INK}" stroke-width="3"/><circle cy="-84" r="10" fill="#ffcf33" stroke="${INK}" stroke-width="3"/><rect x="-8" y="-8" width="16" height="18" fill="${CHOC}"/>`};
-function islandScreen(i){const x=ISLANDS[i-1];back=mapScreen;const nx=NODES.findIndex(n=>!st(i,n.id));
+function islandScreen(i){const x=byId(i);setW(wOf(x));back=mapScreen;const nx=nextStep(i);
  show(`<div class="ihead"><button data-a="0" class="iic" aria-label="Back to the map">${BACK}</button><h1>${x.name}</h1><span class="ipill">${star(1,22)} ${stars(i)}/24</span></div>
- <div class="iisl"><div class="iscene" aria-hidden="true">${scene(i)}</div><ol class="itrail">${NODES.map((n,k)=>{const o=open(i,k),s=st(i,n.id),now=k===nx;return`<li class="${['l','r','m'][k%3]}"><button data-a="${k+1}" class="inode k-${n.k}${o?'':' lock'}${now?' now':''}" ${o?'':'aria-disabled="true"'} aria-label="${title(i,n)}${s?`, ${s} stars`:o?'':', locked'}">${o?kindIcon(n.k):LOCK}</button><span><b>${title(i,n)}</b>${s?stars3(s,18):o?'<small>Ready</small>':'<small>Locked</small>'}</span></li>`}).join('')}</ol></div>`,
- [back,...NODES.map((n,k)=>()=>open(i,k)?run(i,k):bubble('Finish the step before this one first.'))],'iv-isl')}
-function scene(i){const B=BUILD[i]||[],b=B.map(([n,id])=>st(i,id)>0),x=ISLANDS[i-1];const lot=(on,body,lx,ly)=>on?`<g transform="translate(${lx} ${ly})">${body}</g>`:`<g transform="translate(${lx} ${ly})"><ellipse rx="34" ry="12" fill="none" stroke="#6fae45" stroke-width="3" stroke-dasharray="7 6"/><text y="5" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="14" fill="#4c8a2a">?</text></g>`;
- return`<svg viewBox="0 0 340 230"><path d="${blob(170,122,160,98,i)}" fill="#ffffff" opacity=".5"/><path d="${blob(170,118,148,88,i)}" fill="#ffe0a3" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="${blob(170,110,118,64,i+1)}" fill="#8ed65f"/><g transform="translate(255 175) scale(.6)" opacity=".9">${ART.EMB[i-1](x.col)}</g>
+ <div class="iisl"><div class="iscene" aria-hidden="true">${scene(i)}</div><ol class="itrail">${NODES.map((n,k)=>{const o=open(i,k),s=st(i,n.id),now=k===nx;return`<li class="${['l','r','m'][k%3]}"><button data-a="${k+1}" class="inode k-${n.k}${o?'':' lock'}${now?' now':''}" ${o?'':'aria-disabled="true"'} aria-label="${title(i,n)}${s?`, ${s} stars`:o?'':', locked'}">${o?kindIcon(n.k):LOCK}</button><span><b>${title(i,n)}</b>${s?stars3(s,18):o?k!==nx&&jump(i,k)?'<small class="ijump">Know this already? Jump in</small>':`<small>${k===nx?'Do this next':'Ready'}</small>`:'<small>Locked</small>'}</span></li>`}).join('')}</ol></div>`,
+ [back,...NODES.map((n,k)=>()=>open(i,k)?run(i,k):bubble(`First finish "${title(i,NODES[k-1])}".`))],'iv-isl')}
+function scene(i){const B=BUILD[i]||[],b=B.map(([n,id])=>st(i,id)>0),x=byId(i),ai=artOf(x);const lot=(on,body,lx,ly)=>on?`<g transform="translate(${lx} ${ly})">${body}</g>`:`<g transform="translate(${lx} ${ly})"><ellipse rx="34" ry="12" fill="none" stroke="#6fae45" stroke-width="3" stroke-dasharray="7 6"/><text y="5" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="14" fill="#4c8a2a">?</text></g>`;
+ return`<svg viewBox="0 0 340 230"><path d="${blob(170,122,160,98,i)}" fill="#ffffff" opacity=".5"/><path d="${blob(170,118,148,88,i)}" fill="#ffe0a3" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="${blob(170,110,118,64,i+1)}" fill="#8ed65f"/><g transform="translate(255 175) scale(.6)" opacity=".9">${ART.EMB[ai](x.col)}</g>
  <path d="M70 150q60-50 100-20t110-30" fill="none" stroke="#f6e7c6" stroke-width="12" stroke-linecap="round"/>
  ${B.map(([nm],k)=>lot(b[k],HOUSES[nm],[95,252,175][k],[128,118,92][k])).join('')}
  <g transform="translate(40 185)"><path d="M-20 0h40l-8 12h-24Z" fill="${CHOC2}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M0 0v-30l16 22Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g></svg>`}
 /* ---------- the activity runner ---------- */
-function run(i,k,rev=0){const n=NODES[k],set=CONTENT[i][n.id];let idx=0,miss=0,d=rev?2:n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=rev?Math.min(3,set.count||items.length):set.count||items.length;
- back=()=>rev?mapScreen():islandScreen(i);
- const frame=()=>show(`<div class="ihead act"><button data-x="close" class="iic" aria-label="Stop and go back">${CLOSE}</button><div class="iprog" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${idx}"><i style="width:${idx/N*100}%"></i></div><span class="ikind">${KIND[n.k][0]}</span></div>
+function run(i,k,rev=0,mix=0){const n=mix?{id:'mix',k:'puzzle',ch:2,t:'Catch Blot'}:NODES[k],set=mix?{items:mixSet}:CONTENT[i][n.id];let idx=0,miss=0,clean=0,d=rev?2:n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=rev?Math.min(3,set.count||items.length):set.count||items.length;
+ back=()=>rev||mix?hub():islandScreen(i);
+ const frame=()=>show(`<div class="ihead act"><button data-x="close" class="iic" aria-label="Stop and go back">${CLOSE}</button><div class="iprog" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${idx}"><i style="width:${idx/N*100}%"></i></div><span class="ikind">${rev?'Review':mix?'Catch Blot':KIND[n.k][0]}</span></div>
  ${boss?`<div class="ihunt" aria-label="Footprints found: ${idx} of ${N}">${[...Array(N)].map((_,q)=>`<i class="${q<idx?'on':''}"></i>`).join('')}<span class="irun" style="left:${8+(idx+1)/(N+1)*84}%">${blot(idx>=N?'oops':'happy')}</span></div>`:''}
  <div class="iwork" id="iw"></div><div class="ifoot"><div class="iface">${blot('happy')}</div><div class="italk"><p class="ibub" id="ib" aria-live="polite"></p><div class="ibtns" id="ibs"></div></div></div>`,[],`iv-act k-${n.k}`);
  root.onclick=null;
  const say_=(f,t,btns=[])=>{root.querySelector('.iface').innerHTML=blot(f);const b=root.querySelector('#ib');b.innerHTML=t;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');root.querySelector('#ibs').innerHTML=btns.map((x,q)=>`<button data-a="${q}" class="${x[2]||''}">${x[0]}</button>`).join('');bind(btns.map(x=>x[1]));speak(t)};
- const api={say:say_,next:()=>next(),
+ /* the last thing asked stays on screen under a hint, so nobody has to remember the question */
+ let asked='';const api={say:(f,t,b)=>{asked=t.replace(/<br><small>.*?<\/small>/,'');say_(f,t,b)},next:()=>next(),
   ok:(praise)=>{SFX.win();const p=praise||any(['Yes! Well thought.','Exactly right.','You got it.','Great thinking!']);say_('proud',p+(cur&&cur.why?' '+cur.why:''),[[idx+1<N?'Next':'Finish',next,'go']]);cur&&cur.lock&&cur.lock()},
-  no:(msg,face='think')=>{miss++;cur.tries=(cur.tries||0)+1;d=Math.max(1,d-1);if(cur.tries>=2&&cur.reveal){SFX.sad();cur.reveal();say_('think',(msg?msg+' ':'')+(cur.answer||'Here is the answer.'),[[idx+1<N?'Next':'Finish',next,'go']]);cur.lock&&cur.lock();return}say_(face,msg||'Not quite. Look again.',cur.again||[])},
+  no:(msg,face='think')=>{miss++;cur.tries=(cur.tries||0)+1;d=Math.max(1,d-1);if(cur.tries>=2&&cur.reveal){SFX.sad();cur.reveal();say_('think',(msg?msg+' ':'')+(cur.answer||'Here is the answer.'),[[idx+1<N?'Next':'Finish',next,'go']]);cur.lock&&cur.lock();return}say_(face,(msg||'Not quite. Look again.')+(asked?`<small class="iasked">${asked}</small>`:''),cur.again||[])},
   btns:b=>{root.querySelector('#ibs').innerHTML=b.map((x,q)=>`<button data-a="${q}" class="${x[2]||''}">${x[0]}</button>`).join('');bind(b.map(x=>x[1]))},
   work:()=>root.querySelector('#iw')};
- const next=()=>{if(n.k!=='learn')record(i,n.ch,!cur.tries,cur.fmt);if(!cur.tries&&n.k!=='learn')d=Math.min(3,d+1);idx++;if(idx>=N)return finish();if(set.count){items=set.items(d)}mount()};
+ const next=()=>{if(n.k!=='learn'&&!mix)record(i,n.ch,!cur.tries,cur.fmt);if(mix&&!cur.tries)clean++;if(!cur.tries&&n.k!=='learn')d=Math.min(3,d+1);idx++;if(idx>=N)return finish();if(set.count){items=set.items(d)}mount()};
  const mount=()=>{frame();root.querySelector('[data-x=close]').onclick=()=>{SFX.tap();back()};cur=(set.count?items[idx%items.length]:items[idx]);if(typeof cur==='function')cur=cur(d);cur.tries=0;cur.mount(api);window.__icur=cur};
- const finish=()=>{if(rev){mark();SFX.win();const sk=skill(`${i}.${n.ch}`);show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>Review done</h2><p>${CHAP[i][n.ch].replace(/^./,m=>m.toUpperCase())}: ${N-miss>=N?'all right first time. Still solid!':sk==='review'?'a few slips. Blot will bring it back in a day or two.':'good refresh.'}</p><div class="irow"><button data-a="0" class="go">Back to the map</button></div></div>`,[mapScreen],'iv-done');return}
+ const finish=()=>{if(mix){mark();SFX.win();const o=S.isl.mix||{n:0,best:0};S.isl.mix={n:o.n+1,best:Math.max(o.best,clean)};save();show(`<div class="idone"><div class="ibig">${blot(clean>=4?'oops':'happy')}</div><h2>${clean} of 5 first time</h2><p>${clean===5?'Perfect. Blot could not trick you once!':clean>=3?'Sharp eyes. He only got away with a few.':'Blot was tricky today. Reading every line slowly is the secret.'}</p><div class="irow"><button data-a="0" class="go">Another 5</button><button data-a="1">All topics</button></div></div>`,[()=>run(0,0,0,1),hub],'iv-done');return}
+  if(rev){mark();SFX.win();const sk=skill(`${i}.${n.ch}`);show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>Review done</h2><p>${CHAP[i][n.ch].replace(/^./,m=>m.toUpperCase())}: ${N-miss>=N?'all right first time. Still solid!':sk==='review'?'a few slips. Blot will bring it back in a day or two.':'good refresh.'}</p><div class="irow"><button data-a="0" class="go">Continue</button></div></div>`,[hub],'iv-done');return}
   const s=n.k==='learn'?3:miss===0?3:miss<=2?2:1;const was=stars(i);setSt(i,n.id,s);S.isl.log=[...S.isl.log,{d:today(),i,n:n.id,s}].slice(-200);mark();if(typeof S.ms==='number'){S.ms+=s;save()}
   if(boss)return reward(i);
   const built=(BUILD[i]||[]).find(([,id])=>id===n.id);SFX.win();
-  show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>${title(i,n)}</h2>${stars3(s,48)}<p>${s===3?'Perfect!':s===2?'Great work!':'Done! Try again later for 3 stars.'}</p>${built?`<div class="inew">New on ${ISLANDS[i-1].name}: <b>${built[0]}</b></div>`:''}<div class="irow"><button data-a="0" class="go">Continue</button>${s<3&&n.k!=='learn'?'<button data-a="1">Try again</button>':''}</div></div>`,[()=>islandScreen(i),()=>run(i,k)],'iv-done');speak(title(i,n)+' complete')};
+  show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>${title(i,n)}</h2>${stars3(s,48)}<p>${s===3?'Perfect!':s===2?'Great work!':'Done! Try again later for 3 stars.'}</p>${built?`<div class="inew">New on ${byId(i).name}: <b>${built[0]}</b></div>`:''}<div class="irow"><button data-a="0" class="go">Continue</button>${s<3&&n.k!=='learn'?'<button data-a="1">Try again</button>':''}</div></div>`,[()=>islandScreen(i),()=>run(i,k)],'iv-done');speak(title(i,n)+' complete')};
  mount()}
+/* Catch Blot: only the puzzles where he shows his thinking, from islands that are open */
+function mixSet(){const got=[],seen=new Set;const from=x=>{for(const id of ['c1c','c2c','boss','pz'])for(const it of CONTENT[x.id][id].items(2))if(it&&(it.fmt==='think'||it.fmt==='wrong')){const k=it.fmt+(it.lines?it.lines.join('|'):it.why);if(!seen.has(k)){seen.add(k);got.push(it)}}};
+ const L=ISLANDS.filter(x=>x.built);L.filter(x=>isOpen(artOf(x))).forEach(from);if(got.length<7)L.filter(x=>!isOpen(artOf(x))).forEach(from);
+ const w=shuf(got.filter(x=>x.fmt==='wrong')),t=shuf(got.filter(x=>x.fmt==='think'));return shuf([...w.slice(0,3),...t.slice(0,2),...w.slice(3),...t.slice(2)].slice(0,5))}
 const PET={
+ seal:{name:'Penny the seal',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Penny the seal"><path d="M34 104q-8-60 26-78 34 18 26 78Z" fill="#8fa3b8" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M36 84L14 96M84 84l22 12" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><circle cx="48" cy="52" r="5" fill="${INK}"/><circle cx="72" cy="52" r="5" fill="${INK}"/><ellipse cx="60" cy="66" rx="15" ry="10" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="60" cy="61" r="4" fill="${INK}"/></svg>`},
+ owl:{name:'Tag the owl',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Tag the owl"><path d="M26 30l14 10h40l14-10v48q0 28-34 28t-34-28Z" fill="#b57a4c" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="45" cy="56" r="14" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="75" cy="56" r="14" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="45" cy="56" r="5" fill="${INK}"/><circle cx="75" cy="56" r="5" fill="${INK}"/><path d="M54 68h12l-6 10Z" fill="#ffcf33" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"/></svg>`},
+ goat:{name:'Peak the goat',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Peak the goat"><path d="M42 34Q30 10 16 22M78 34q12-24 26-12" stroke="${INK}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M38 36q22-12 44 0l-6 46q-16 16-32 0Z" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M38 46L20 54M82 46l18 8" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><circle cx="50" cy="54" r="5" fill="${INK}"/><circle cx="70" cy="54" r="5" fill="${INK}"/><path d="M54 76h12" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M54 90l6 16 6-16Z" fill="#e4e0f5" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`},
+ bee:{name:'Zip the bee',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Zip the bee"><ellipse cx="44" cy="36" rx="16" ry="22" fill="#e3f4fd" stroke="${INK}" stroke-width="4" transform="rotate(-24 44 36)"/><ellipse cx="74" cy="36" rx="16" ry="22" fill="#e3f4fd" stroke="${INK}" stroke-width="4" transform="rotate(24 74 36)"/><ellipse cx="60" cy="72" rx="38" ry="28" fill="#ffcf33" stroke="${INK}" stroke-width="5"/><path d="M58 45v54M76 49v46" stroke="${INK}" stroke-width="9"/><circle cx="36" cy="68" r="5" fill="${INK}"/><path d="M30 80q6 6 12 1" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`},
+ crab:{name:'Nip the crab',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Nip the crab"><path d="M30 60q-22-4-16-28M90 60q22-4 16-28M34 84l-16 14M86 84l16 14M44 90l-8 16M76 90l8 16" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="14" cy="28" r="11" fill="#f2503f" stroke="${INK}" stroke-width="4"/><circle cx="106" cy="28" r="11" fill="#f2503f" stroke="${INK}" stroke-width="4"/><ellipse cx="60" cy="72" rx="36" ry="25" fill="#f2503f" stroke="${INK}" stroke-width="5"/><circle cx="48" cy="46" r="8" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="72" cy="46" r="8" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="48" cy="46" r="3" fill="${INK}"/><circle cx="72" cy="46" r="3" fill="${INK}"/><path d="M50 78q10 8 20 0" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`},
+ gull:{name:'Skip the gull',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Skip the gull"><ellipse cx="60" cy="74" rx="34" ry="26" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="76" cy="42" r="20" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M94 40l18 6-18 6Z" fill="#ff8a3c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="82" cy="38" r="4" fill="${INK}"/><path d="M28 68q22-10 40 6-20 18-46 6Z" fill="#b9b2db" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M52 98v12M68 98v12" stroke="#ff8a3c" stroke-width="5" stroke-linecap="round"/></svg>`},
  parrot:{name:'Pip the parrot',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Pip the parrot"><path d="M60 104q-30-6-30-44q0-34 30-40q30 6 30 40q0 38-30 44Z" fill="#22b08a" stroke="${INK}" stroke-width="5"/><path d="M60 104q-14-24 0-50q14 26 0 50Z" fill="#ffcf33" stroke="${INK}" stroke-width="4"/><circle cx="50" cy="44" r="7" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="51" cy="45" r="3" fill="${INK}"/><path d="M68 40q18 2 16 18l-14-8Z" fill="${RED}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`},
  frog:{name:'Hop the frog',svg:`<svg viewBox="-60 -60 120 120" width="120" height="120" aria-label="Hop the frog"><g transform="scale(1.900)">${FROG}</g></svg>`},
  cat:{name:'Coco the cat',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Coco the cat"><path d="M30 46l4-28 18 16h16l18-16 4 28" fill="#ff8a3c" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><ellipse cx="60" cy="68" rx="34" ry="32" fill="#ff8a3c" stroke="${INK}" stroke-width="5"/><circle cx="47" cy="62" r="6" fill="${INK}"/><circle cx="73" cy="62" r="6" fill="${INK}"/><circle cx="49" cy="60" r="2" fill="#fff"/><circle cx="75" cy="60" r="2" fill="#fff"/><path d="M56 74h8l-4 5Z" fill="#ff6fa5" stroke="${INK}" stroke-width="2.500" stroke-linejoin="round"/><path d="M60 79q-6 8-12 4M60 79q6 8 12 4M30 72h14M30 80l14-3M90 72h-14M90 80l-14-3" stroke="${INK}" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>`}};
@@ -151,34 +214,31 @@ const PRIZE={
  key:{name:'boat key',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="A golden key"><circle cx="40" cy="60" r="24" fill="#ffcf33" stroke="${INK}" stroke-width="5"/><circle cx="40" cy="60" r="9" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M62 60h48M96 60v16M84 60v12" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M62 60h48M96 60v16M84 60v12" stroke="#ffcf33" stroke-width="5" stroke-linecap="round"/></svg>`},
  glass:{name:'spyglass',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="A spyglass"><path d="M18 80l60-44" stroke="${INK}" stroke-width="26" stroke-linecap="round"/><path d="M18 80l60-44" stroke="#ffcf33" stroke-width="18" stroke-linecap="round"/><path d="M46 60l16-12" stroke="#b57a4c" stroke-width="20"/><circle cx="86" cy="30" r="16" fill="#7fd3ef" stroke="${INK}" stroke-width="5"/></svg>`},
  sail:{name:'striped sail',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="A striped sail"><path d="M60 10v96" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M64 14q40 30 34 80H64Z" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M66 38h26M66 62h32" stroke="#ff6fa5" stroke-width="10"/><path d="M56 30q-30 30-26 64h26Z" fill="#ffe3ee" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/></svg>`}};
-const REWARD={1:{pet:'parrot',prize:'key',line:'He gives back the <b>boat key</b>, and a new friend joins you.'},2:{pet:'cat',prize:'sail',line:'He hands over a <b>striped sail</b> for your boat, and a new friend joins you.'},3:{pet:'frog',prize:'glass',line:'He hands over a <b>spyglass</b>, so you can see the next islands, and Hop joins your crew.'}};
-function reward(i){const x=ISLANDS[i-1],nx=ISLANDS[i],R=REWARD[i],pet=PET[R.pet],pz=PRIZE[R.prize];if(!S.isl.got.includes(R.pet))S.isl.got.push(R.pet);save();SFX.win();
+const REWARD={1:{pet:'parrot',prize:'key',line:'He gives back the <b>boat key</b>, and a new friend joins you.'},2:{pet:'cat',prize:'sail',line:'He hands over a <b>striped sail</b> for your boat, and a new friend joins you.'},3:{pet:'frog',prize:'glass',line:'He hands over a <b>spyglass</b>, so you can see the next islands, and Hop joins your crew.'},
+ 11:{pet:'bee',prize:'key',line:'He gives back the <b>orchard key</b>, and a new friend joins you.'},12:{pet:'crab',prize:'sail',line:'He hands over a <b>striped sail</b>, and a new friend joins you.'},13:{pet:'gull',prize:'glass',line:'He hands over a <b>spyglass</b>, and a new friend joins you.'},
+ 21:{pet:'seal',prize:'key',line:'He gives back the <b>treasure key</b>, and a new friend joins you.'},22:{pet:'owl',prize:'sail',line:'He hands over a <b>striped sail</b>, and a new friend joins you.'},23:{pet:'goat',prize:'glass',line:'He hands over a <b>spyglass</b>, and a new friend joins you.'}};
+function reward(i){const W_=inW(wOf(byId(i))),nx=W_[W_.indexOf(byId(i))+1],R=REWARD[i],pet=PET[R.pet],pz=PRIZE[R.prize];if(!S.isl.got.includes(R.pet))S.isl.got.push(R.pet);save();SFX.win();
  show(`<div class="idone big"><div class="iconf" aria-hidden="true">${[...Array(24)].map((_,q)=>`<i style="--x:${rnd(-48,48)}vw;--r:${ri(0,360)}deg;--d:${(q%8)*.08}s;background:${['#ffcf33','#f2503f','#36a9e1','#22b08a','#7a5cf0'][q%5]}"></i>`).join('')}</div><h2>You caught Blot!</h2><p>${R.line}</p>
  <div class="iprize">${pz.svg}${pet.svg}</div>
  <p class="inew">${pet.name} joined your crew.${S.isl.got.length>1?` Your crew: ${S.isl.got.map(k=>PET[k]?.name.split(' ')[0]).filter(Boolean).join(', ')}.`:''}</p>${nx?`<p class="ismall">${nx.built?needsPlus(nx.id)?`Next stop: <b>${nx.name}</b>, with MathBlot Plus.`:`Next stop: <b>${nx.name}</b>. Its boat is waiting.`:`Next stop: <b>${nx.name}</b>. It opens in a coming update, so you will be the first to sail there.`}</p>`:''}${nx&&nx.built&&needsPlus(nx.id)?'<button data-a="1" class="go">See MathBlot Plus</button><button data-a="0" class="ilink">Back to the map</button>':'<button data-a="0" class="go">Back to the map</button>'}</div>`,[mapScreen,()=>plusScreen(nx.id)],'iv-done');speak('You caught Blot! Island complete.')}
 /* ---------- MathBlot Plus: what a family pays for ---------- */
-const FREE_ISLANDS=2;
-const needsPlus=id=>id>FREE_ISLANDS&&!S.plus;
+const needsPlus=id=>!!byId(id)?.plus&&!S.plus;
 const TICK='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#22b08a"/><path d="M7 12.500l3.200 3.200L17 9" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-let plan='year';
-function plusScreen(nextId){const nx=ISLANDS.find(x=>x.id===nextId);back=mapScreen;
- const card=(k,name,price,per,note)=>`<button class="iplan${plan===k?' on':''}" data-a="${k==='year'?1:2}" aria-pressed="${plan===k}"><span class="idot"></span><span><b>${name}</b><small>${note}</small></span><span class="iprice"><b>${price}</b><small>${per}</small></span></button>`;
+function plusScreen(nextId){const nx=byId(nextId);back=mapScreen;
  show(`<div class="ihead"><button data-a="0" class="iic" aria-label="Back to the map">${BACK}</button><h1>MathBlot Plus</h1></div>
- <div class="iplus"><div class="iplus-hero"><div class="iplus-blot">${blot('happy')}</div><div><h2>${nx?`Keep sailing to ${nx.name}.`:'Keep sailing.'}</h2><p>Pizza Island and Sweet Shop Isle are free. Plus opens every other island, and the parent report that shows what changed.</p></div></div>
+ <div class="iplus"><div class="iplus-hero"><div class="iplus-blot">${blot('happy')}</div><div><h2>${nx?`${nx.name} is a Plus island.`:'MathBlot Plus'}</h2><p><b>It's free right now.</b> MathBlot is in early access and payments are not switched on, so you can open every island today.</p></div></div>
  <ul class="iplus-list">
-  <li>${TICK}<span><b>All Fraction Islands.</b> Frog Path is open now, and a new island arrives every few weeks until all 8 are done.</span></li>
-  <li>${TICK}<span><b>Parent report.</b> Which ideas are fixed this week, and which still need practice.</span></li>
-  <li>${TICK}<span><b>Up to 4 learners</b> on one plan, each with their own progress.</span></li>
-  <li>${TICK}<span><b>New subjects as they arrive.</b> Decimals and percentages are next.</span></li>
+  <li>${TICK}<span><b>Every island in every topic.</b> Open now: Frog Path, Tile Harbour, Ferry Point, Market Quay and Percent Peak.</span></li>
+  <li>${TICK}<span><b>New topics as they open.</b> Patterns and sequences are being built next.</span></li>
+  <li>${TICK}<span><b>Always free, Plus or not:</b> the parent report, the level check, Catch Blot, up to 4 learners, and the first islands of each topic.</span></li>
  </ul>
- <div class="iplans">${card('year','Yearly','$49','per year','About $4 a month. Best value.')}${card('month','Monthly','$6.99','per month','Cancel any time.')}</div>
- <button class="iplus-go" data-a="3">Start 7-day free trial</button>
- <p class="iplus-small">No charge for 7 days. Cancel any time before and you pay nothing.</p>
+ <button class="iplus-go" data-a="1">Open it free</button>
+ <p class="iplus-small">No card, no trial, nothing to cancel. Planned price later: $49 a year or $6.99 a month for the whole family. We will ask you first.</p>
  <button class="ilink" data-a="0">Not now</button></div>`,
- [mapScreen,()=>{plan='year';plusScreen(nextId)},()=>{plan='month';plusScreen(nextId)},()=>earlyAccess(nextId)],'iv-plus');speak('MathBlot Plus')}
+ [mapScreen,()=>earlyAccess(nextId)],'iv-plus');speak('MathBlot Plus')}
 /* payments are not live yet: early testers get Plus free, and we say so plainly */
-function earlyAccess(nextId){S.plus={early:1,plan,since:today()};save();SFX.win();
- show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>You're an early sailor!</h2><p>Payments aren't open yet. While MathBlot is being tested, Plus is <b>free for you</b>. We'll tell you before anything changes.</p><button data-a="0" class="go">Sail on</button></div>`,[()=>{const x=ISLANDS.find(y=>y.id===nextId);x&&isOpenId(nextId)?islandScreen(nextId):mapScreen()}],'iv-done')}
+function earlyAccess(nextId){S.plus={early:1,since:today()};save();SFX.win();
+ show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>You're an early sailor!</h2><p>Payments aren't open yet. While MathBlot is being tested, Plus is <b>free for you</b>. We'll tell you before anything changes.</p><button data-a="0" class="go">Sail on</button></div>`,[()=>{const x=byId(nextId);x&&isOpenId(nextId)?islandScreen(nextId):mapScreen()}],'iv-done')}
 const isOpenId=id=>isOpen(ISLANDS.findIndex(x=>x.id===id));
 /* ---------- item types ---------- */
 /* choose one picture or answer */
@@ -354,7 +414,7 @@ function landQ(p,D,max=1,o={}){return{fmt:'landQ',why:`Each jump is ${F(1,D)}. $
  this.auto=()=>{sel=p;chk()};
  w.onclick=e=>{const g=e.target.closest('[data-p]');if(!g||lk)return;SFX.tap();sel=+g.dataset.p;draw()}}}}
 /* tap items in order, smallest first */
-function order(list,o={}){return{fmt:'order',why:o.why,answer:o.answer,mount(api){const w=api.work(),picked=[];let lk=0;
+function order(list,o={}){return{fmt:'order',list,why:o.why,answer:o.answer,mount(api){const w=api.work(),picked=[];let lk=0;
  const draw=()=>{w.innerHTML=`${o.pic||''}<div class="iorder" aria-label="Your order">${list.map((_,q)=>`<span class="${picked[q]!=null?'on':''}">${picked[q]!=null?list[picked[q]].t:q+1}</span>`).join('<i>&lt;</i>')}</div><div class="ichoices">${list.map((x,q)=>`<button class="ich" data-c="${q}" ${picked.includes(q)||lk?'disabled':''}>${x.t}</button>`).join('')}</div>`};draw();
  api.say('happy',o.q||'Tap them in order, <b>smallest first</b>.',[]);
  const chk=()=>{const ok=picked.every((x,q)=>q===0||list[picked[q-1]].v<=list[x].v);if(ok)return api.ok();const at=picked.findIndex((x,q)=>q>0&&list[picked[q-1]].v>list[x].v);api.no(o.m?o.m(list[picked[at-1]],list[picked[at]]):'Not quite. Look at the order again.')};
@@ -422,6 +482,8 @@ const CONTENT={1:{
  boss:{items:()=>[cuts(any([3,6])),colourQ(3),thirdsBlot(),fits(any([5,6]))]}},
  2:ISLAND2(),
  3:ISLAND3()};
+const TIMES=createTimes({F,any,ri,shuf,SFX,INK,RED,choice,pick,think,learn});for(const i of [11,12,13])CONTENT[i]=TIMES[i];
+const DEC=createDecimals({F,any,ri,shuf,SFX,INK,RED,choice,pick,think,learn,order,type:TIMES.types.type,wrong:TIMES.types.wrong,pad:TIMES.pad});for(const i of [21,22,23])CONTENT[i]=DEC[i];
 
 /* ---------- the week, for the parent report ---------- */
 const AT_HOME={
@@ -430,8 +492,20 @@ const AT_HOME={
  '2.0':'Colour 3 of 5 squares on paper. Ask: what fraction is coloured? Check the bottom number counts all 5.',
  '2.1':'Share 12 sweets or coins into 3 equal groups. Ask: how many is 2 thirds?',
  '3.0':'Draw a line from 0 to 1 and mark quarters. Hop a toy along it and say each fraction out loud.',
- '3.1':'Ask: would you rather have 1/3 or 1/8 of a pizza? Draw both to check.'};
-const chapName=k=>{const[i,c]=k.split('.').map(Number),x=ISLANDS[i-1];return c<2?`${CHAP[i]?.[c]?.replace(/^./,m=>m.toUpperCase())||''} (${x?.name})`:`Puzzles and boss (${x?.name})`};
+ '3.1':'Ask: would you rather have 1/3 or 1/8 of a pizza? Draw both to check.',
+ '11.0':'Put coins or beans in 3 rows of 4. Turn the tray. Ask: did the number change?',
+ '11.1':'Ask: what is 7 × 6? Then help: what is 5 × 6, and 2 × 6? Add them.',
+ '12.0':'Find a tiled floor or a chocolate bar. Work out how many tiles without counting them all.',
+ '12.1':'Say the 9 times table and add the digits of each answer. What do you notice?',
+ '13.0':'Ask: 14 people, 4 in each car. How many cars? Then: 14 eggs, 4 in a box. How many full boxes?',
+ '13.1':'Ask: is 10 × a half bigger or smaller than 10? Why?',
+ '21.0':'Measure something in cm, then say it in metres. 45 cm is 0.45 m. What about 5 cm?',
+ '21.1':'Ask: which is more, 0.5 or 0.45? Think of it as money: 50 or 45.',
+ '22.0':'At the shop, add two prices together. Then work out the change before you pay.',
+ '22.1':'Ask: what is 2.5 × 10? If they say 2.50, ask if that is really any bigger.',
+ '23.0':'Pick a number, like 60. Find 10% of it. Then use that to find 20% and 5%.',
+ '23.1':'Look for a sale sign. Work out what comes off and what you pay.'};
+const chapName=k=>{const[i,c]=k.split('.').map(Number),x=byId(i);return c<2?`${CHAP[i]?.[c]?.replace(/^./,m=>m.toUpperCase())||''} (${x?.name})`:`Puzzles and boss (${x?.name})`};
 function weekly(){const days=[...Array(7)].map((_,k)=>{const t=new Date();t.setDate(t.getDate()-k);return t.toISOString().slice(0,10)});
  const W=new Set(days),A=S.isl.att||{},by={};let r=0,t=0;
  Object.entries(A).forEach(([d,m])=>{if(!W.has(d))return;Object.entries(m).forEach(([k,[a,b]])=>{(by[k]=by[k]||[0,0]);by[k][0]+=a;by[k][1]+=b;r+=a;t+=b})});
@@ -439,9 +513,9 @@ function weekly(){const days=[...Array(7)].map((_,k)=>{const t=new Date();t.setD
  const rows=Object.entries(by).map(([k,[a,b]])=>({k,name:chapName(k),r:a,t:b,p:b?a/b:0}));
  const strong=rows.filter(x=>x.t>=4&&x.p>=.8).sort((a,b)=>b.t-a.t),weak=rows.filter(x=>x.t>=3&&x.p<.7).sort((a,b)=>a.p-b.p);
  const home=weak[0]&&AT_HOME[weak[0].k]?AT_HOME[weak[0].k]:rows[0]&&AT_HOME[rows.sort((a,b)=>a.p-b.p)[0].k]||'';
- let next='';for(const x of ISLANDS){if(!x.built)continue;const k=NODES.findIndex(m=>!st(x.id,m.id));if(k>=0){next=`${title(x.id,NODES[k])} on ${x.name}`;break}}
- return{days:played,right:r,total:t,steps:steps.length,stepNames:steps.slice(-4).map(x=>`${title(x.i,NODES.find(m=>m.id===x.n)||{t:x.n,ch:2})} (${ISLANDS[x.i-1].name})`),strong,weak,home,next,stars:total()}}
+ const nu=nextUp(),next=nu?`${title(nu.x.id,NODES[nu.k])} on ${nu.x.name}`:'';
+ return{days:played,right:r,total:t,steps:steps.length,stepNames:steps.slice(-4).map(x=>`${title(x.i,NODES.find(m=>m.id===x.n)||{t:x.n,ch:2})} (${byId(x.i)?.name})`),strong,weak,home,next,stars:total()}}
 /* ---------- public ---------- */
-const islandsSide=()=>[IC.frac,'Fraction Islands',()=>mapScreen()];
-return{map:mapScreen,side:islandsSide,stars:total,done,leave,weekly,skills,report:()=>ISLANDS.filter(x=>x.built).map(x=>{const n=NODES.filter(m=>st(x.id,m.id)).length;return n?`${x.name}: ${n} of ${NODES.length} steps, ${stars(x.id)} of 24 stars${done(x.id)?', complete':''}`:''}).filter(Boolean).join('<br>'),_:{CONTENT,NODES,st,run,islandScreen}};
+const islandsSide=()=>[IC.frac,'Islands',()=>hub()];
+return{map:hub,world:w=>{setW(w);mapScreen()},side:islandsSide,stars:total,done,leave,weekly,skills,report:()=>ISLANDS.filter(x=>x.built).map(x=>{const n=NODES.filter(m=>st(x.id,m.id)).length;return n?`${x.name}: ${n} of ${NODES.length} steps, ${stars(x.id)} of 24 stars${done(x.id)?', complete':''}`:''}).filter(Boolean).join('<br>'),_:{CONTENT,NODES,st,run,islandScreen}};
 }

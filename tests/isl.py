@@ -27,7 +27,7 @@ with sync_playwright() as p:
     g.add_init_script('window.__TEST_NO_LOOP=1')
     g.route('**/fonts.g*/**',lambda r:r.abort())
     g.goto(f'http://127.0.0.1:{PORT}/');g.wait_for_timeout(800)
-    g.evaluate("()=>{__g.S.who='kid';__g.S.lvl='beg';__g.S.place=%d;__g.ISL.map()"%({1:1,2:3,3:5}[ISL])+"}");g.wait_for_timeout(200)
+    g.evaluate("()=>{__g.S.who='kid';__g.S.lvl='beg';__g.S.place=%d;__g.ISL.world('frac')"%({1:1,2:3,3:5}[ISL])+"}");g.wait_for_timeout(200)
     def shot(n):g.wait_for_timeout(120);g.screenshot(path=f'{OUT}/{P}{n}.png')
     def btn(t):return g.evaluate('t=>{const b=[...document.querySelectorAll("#isl button")].find(b=>b.offsetParent&&!b.disabled&&b.textContent.trim()===t);if(b){b.click();return 1}return 0}',t)
     shot('map')
@@ -35,7 +35,6 @@ with sync_playwright() as p:
     g.evaluate(f"()=>document.querySelectorAll('#isl .iland')[{ISL-1}].click()")
     if ISL>2:
         shot('plus');print('plus screen:',g.evaluate("!!document.querySelector('.iplus')"))
-        g.evaluate("()=>document.querySelector('.iplan:not(.on)').click()");shot('plus2')
         g.evaluate("()=>document.querySelector('.iplus-go').click()");shot('early')
         btn('Sail on');g.wait_for_timeout(150)
     shot('isl')
@@ -62,7 +61,7 @@ with sync_playwright() as p:
         g.wait_for_timeout(100)
     shot('isl_full')
     print(g.evaluate("JSON.stringify(__g.S.isl)"),g.evaluate("__g.ISL.stars()"))
-    g.evaluate("()=>document.querySelector('#isl .iic').click()");g.wait_for_timeout(100);g.evaluate("()=>document.querySelector('#isl .iic').click()");g.wait_for_timeout(200)
+    [(g.evaluate("()=>document.querySelector('#isl .iic').click()"),g.wait_for_timeout(120)) for _ in range(3)]
     print('isl hidden after back:',g.evaluate("document.getElementById('isl').hidden"),'pause',g.evaluate('window.__pause3d'))
     g.evaluate("()=>{for(let i=0;i<20;i++)__g.step(.05);__g.R.render(__g.sc,__g.cam)}");shot('town')
     print('ERR',er)

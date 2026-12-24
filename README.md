@@ -6,8 +6,9 @@ Maths that makes you think. Blot the robot is always sure of himself, and
 often wrong: you solve the puzzle first, then catch his mistake and explain
 why. Topic by topic, in the order schools teach it, for ages 7 to adult.
 
-What's open now: today's puzzle at 3 levels, a 2-minute level check, the first
-world (Fraction Islands), skill tracking with review, and a weekly parent report.
+What's open now: three topics (Fractions, Multiply and divide, Decimals and
+percentages) with 9 islands and 72 steps, Catch Blot reasoning puzzles, today's puzzle at 3 levels, a 2-minute
+level check, skill tracking with review, and a weekly parent report.
 
 ## Quick start
 Needs [Node.js 20+](https://nodejs.org).

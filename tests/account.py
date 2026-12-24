@@ -51,11 +51,12 @@ with sync_playwright() as p:
     ok(bool(prog) and prog[0]['state'].get('isl',{}).get('n',{}).get('i1.c1l')==3,'Ali got the stars played before signing in')
     ok(g.evaluate("__g.S.name")=='Ali','game reloaded as Ali')
     # earn a star as Ali: it reaches the cloud
-    g.evaluate("()=>{__g.S.isl.n['i1.c1c']=3;__g.S.checks=[{d:'2026-12-20',step:4,codes:['M2'],right:5}];__g.save();__g.ISL.map()}");g.wait_for_timeout(2600)
+    g.evaluate("()=>{__g.S.isl.n['i1.c1c']=3;__g.S.isl.n['i11.c1l']=3;__g.S.checks=[{d:'2026-12-20',step:4,codes:['M2'],right:5}];__g.save();__g.ISL.map()}");g.wait_for_timeout(2600)
     st=json.loads(g.evaluate("JSON.stringify(window.__mockDb())"))
     aid=ali[0]['id'] if ali else ''
     ok(any(r['learner_id']==aid and r['state']['isl']['n'].get('i1.c1c')==3 for r in st['t'].get('progress',[])),'new stars sync to the cloud')
     ok(any(r['learner_id']==aid and r['step']=='c1c' and r['stars']==3 for r in st['t'].get('island_progress',[])),'island stars saved as rows')
+    ok(any(r['learner_id']==aid and r['state']['isl']['n'].get('i11.c1l')==3 for r in st['t'].get('progress',[])) and all(1<=r['island']<=8 for r in st['t'].get('island_progress',[])),'new topics are saved without breaking the database rules')
     ok(any(r['learner_id']==aid and r['start_step']==4 for r in st['t'].get('check_results',[])),'check result saved')
     shot('map')
     ok(g.is_visible('#isl .iacct'),'map shows the learner button')

@@ -63,7 +63,7 @@ const HP=(()=>{const box=$h('hpzb');let lv=0,mine=null,pick=[],gen=0;
  document.querySelectorAll('#hpz .hpz-lv button').forEach(b=>b.onclick=()=>setLv(+b.dataset.l));
  draw();return{setLv}})();
 /* the three open islands */
-{const o=$h('openisl');if(o)o.innerHTML=A.ISLANDS.slice(0,3).map(([n],i)=>`<span title="${n}">${A.island(i,true)}</span>`).join('');}
+{const o=$h('openisl');if(o)o.innerHTML=[0,8,13].map(i=>`<span title="${A.ISLANDS[i][0]}">${A.island(i,true)}</span>`).join('');}
 /* tabs */
 const tabs=[...document.querySelectorAll('#home .lp-tabs button')];
 tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('#home .lp-panel').forEach(p=>p.hidden=p.dataset.panel!==b.dataset.tab)});

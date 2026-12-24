@@ -21,12 +21,13 @@ export const onSyncStatus = fn => { status.add(fn); return () => status.delete(f
 export const selectedLearner = () => { try { return localStorage.getItem(LEARNER_KEY); } catch { return null; } };
 export const setSelectedLearner = id => { try { id ? localStorage.setItem(LEARNER_KEY, id) : localStorage.removeItem(LEARNER_KEY); } catch { /* ignore */ } };
 
-/* stars per island step, as rows for island_progress */
+/* stars per island step, as rows for island_progress.
+   The table only accepts islands 1 to 8; later topics are saved in progress.state, which holds everything. */
 function islandRows(id, state) {
   const n = state?.isl?.n || {};
   return Object.entries(n).flatMap(([k, stars]) => {
     const m = /^i(\d+)\.(\w+)$/.exec(k);
-    return m ? [{ learner_id: id, island: +m[1], step: m[2], stars: Math.max(0, Math.min(3, stars | 0)), updated_at: new Date().toISOString() }] : [];
+    return m && +m[1] <= 8 ? [{ learner_id: id, island: +m[1], step: m[2], stars: Math.max(0, Math.min(3, stars | 0)), updated_at: new Date().toISOString() }] : [];
   });
 }
 
