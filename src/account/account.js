@@ -2,7 +2,8 @@
    Only shown when Supabase is set up. Playing without an account always works. */
 import { supabase } from '../lib/supabase.js';
 import { loadState, saveState, clearState } from '../lib/storage.js';
-import { fetchProgress, uploadProgress, selectedLearner, setSelectedLearner, stopSync } from '../lib/sync.js';
+import { fetchProgress, saveBeforeLeaving, selectedLearner, setSelectedLearner, stopSync, onSyncStatus } from '../lib/sync.js';
+import { mergeStates } from '../lib/merge.js';
 
 const MAX_LEARNERS = 4;
 const COLORS = ['#ff8a3c', '#36a9e1', '#22b08a', '#7a5cf0', '#ff6fa5', '#d99a00'];
@@ -14,6 +15,8 @@ const ICON = {
   plus: '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   mail: '<svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><rect x="6" y="14" width="52" height="38" rx="8" fill="#fff" stroke="#2a1f5c" stroke-width="4"/><path d="M8 18l24 18 24-18" fill="none" stroke="#2a1f5c" stroke-width="4" stroke-linejoin="round"/><circle cx="52" cy="16" r="9" fill="#ffcf33" stroke="#2a1f5c" stroke-width="3"/></svg>'
 };
+
+const SYNC = { saving: 'Saving progress…', saved: 'All progress saved', offline: 'Not saved online yet. We will keep trying.' };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const initial = n => esc((n || '?').trim().charAt(0).toUpperCase() || '?');
@@ -180,20 +183,22 @@ async function learnersView(msg = '') {
   ${msg ? `<p class="ac-ok">${msg}</p>` : ''}
   <div class="ac-grid">${learners.map(l => `<button class="ac-kid${l.id === cur ? ' on' : ''}" data-id="${l.id}"><span class="ac-av" style="--c:${colorOf(l.id)}">${initial(l.name)}</span><b>${esc(l.name)}</b><small>${l.id === cur ? 'Playing now' : esc(LEVEL.find(x => x[0] === l.level)?.[1] || '')}</small></button>`).join('')}
   ${learners.length < MAX_LEARNERS ? `<button class="ac-kid ac-add" data-x="add"><span class="ac-av">${ICON.plus}</span><b>Add learner</b><small>${MAX_LEARNERS - learners.length} more</small></button>` : ''}</div>
+  <p class="ac-sync" role="status"></p>
   <div class="ac-foot"><span>Signed in as <b>${esc(email)}</b></span><button class="ac-link" data-x="signout">Sign out</button></div>
   <button class="ac-link ac-del" data-x="delete">Delete my data</button>`, r => {
     r.querySelector('[data-x=delete]').addEventListener('click', deleteView);
     r.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => choose(learners.find(l => l.id === b.dataset.id))));
     r.querySelector('[data-x=add]')?.addEventListener('click', () => addLearnerView(false));
-    r.querySelector('[data-x=signout]').addEventListener('click', signOut);
+    r.querySelector('[data-x=signout]').addEventListener('click', () => signOut());
+    const line = r.querySelector('.ac-sync');
+    const stop = onSyncStatus(s => { if (!line.isConnected) return stop?.(); line.textContent = cur ? SYNC[s] : ''; line.dataset.s = s; });
   });
 }
 
 function addLearnerView(first) {
   const local = loadState();
-  const stars = Object.values(local?.isl?.n || {}).reduce((a, b) => a + (b | 0), 0);
-  const hasLocal = !!(local && (stars || local.checks?.length || local.done));
-  const mine = learners.length === 0 && hasLocal;
+  const stars = localStars(local);
+  const mine = !selectedLearner() && hasPlayed(local);
   view(`${head(first ? 'Add your first learner' : 'Add a learner', !first)}
   <p class="ac-sub">Each learner gets their own islands, stars and report.</p>
   <form class="ac-form" novalidate>
@@ -223,23 +228,42 @@ function addLearnerView(first) {
   });
 }
 
-/* switch to a learner: their cloud progress becomes this device's progress */
-async function choose(l, keepLocal = false) {
+const localStars = s => Object.values(s?.isl?.n || {}).reduce((a, b) => a + (b | 0), 0);
+const hasPlayed = s => !!(s && (localStars(s) || s.checks?.length || s.done));
+
+/* a message with a main button and a way out */
+function askView(title, text, main, other) {
+  view(`${head(title)}<div class="ac-center"><p>${text}</p><button class="ac-go" data-x="main">${main[0]}</button><button class="ac-link" data-x="other">${other[0]}</button></div>`, r => {
+    r.querySelector('[data-x=main]').addEventListener('click', main[1]);
+    r.querySelector('[data-x=other]').addEventListener('click', other[1]);
+  });
+}
+
+/* Switch to a learner. Nothing on this device changes until their progress has really been loaded.
+   keep: true = add this device's progress to theirs, false = leave it out, undefined = ask if it matters */
+async function choose(l, keep) {
   if (!l) return;
-  view(`${head(`Hi ${esc(l.name)}!`)}<div class="ac-center"><span class="ac-av big" style="--c:${colorOf(l.id)}">${initial(l.name)}</span><p class="ac-sub">Getting your islands ready…</p></div>`);
-  stopSync();
-  let state;
-  if (keepLocal) {
-    state = { ...(loadState() || {}), who: l.who, lvl: l.level, name: l.name };
-    await uploadProgress(l.id, state);
-  } else {
-    state = (await fetchProgress(l.id)) || { who: l.who, lvl: l.level, name: l.name };
-    state = { ...state, who: state.who || l.who, lvl: state.lvl || l.level, name: l.name };
+  const before = selectedLearner(), local = loadState();
+  if (before === l.id) keep = true;                       // same learner: never drop what was played offline
+  else if (before) keep = false;                          // it belongs to another learner
+  else if (keep === undefined && hasPlayed(local)) {
+    const n = localStars(local);
+    return askView('Progress on this device', `Someone played here without signing in${n ? ` and earned <b>${n} stars</b>` : ''}. Was it ${esc(l.name)}?`, [`Yes, add it to ${esc(l.name)}`, () => choose(l, true)], ['No, leave it out', () => choose(l, false)]);
   }
+  view(`${head(`Hi ${esc(l.name)}!`)}<div class="ac-center"><span class="ac-av big" style="--c:${colorOf(l.id)}">${initial(l.name)}</span><p class="ac-sub">Getting your islands ready…</p></div>`);
+  if (before && before !== l.id && !(await saveBeforeLeaving())) {
+    return askView('Not saved yet', `We can't reach the server, so <b>${esc(local?.name || 'the last learner')}</b>'s newest progress isn't saved online yet. It is safe on this device.`, ['Try again', () => choose(l, keep)], ['Keep playing as before', close]);
+  }
+  const cloud = await fetchProgress(l.id);
+  if (!cloud.ok) return askView("Couldn't load progress", `We couldn't load ${esc(l.name)}'s progress. Nothing has been changed. Check your internet connection.`, ['Try again', () => choose(l, keep)], ['Not now', close]);
+  const mine = keep ? loadState() : null;
+  const state = { ...mergeStates(mine, cloud.state) };
+  state.who = cloud.state?.who || l.who; state.lvl = cloud.state?.lvl || l.level; state.name = l.name;
+  stopSync();
   clearState();
   saveState(state);
   setSelectedLearner(l.id);
-  location.reload();
+  location.reload();                                      // the new page merges and saves to the cloud
 }
 
 function deleteView() {
@@ -257,17 +281,23 @@ function deleteView() {
       try {
         const { error } = await supabase.from('learners').delete().eq('owner_id', session.user.id);
         if (error) throw error;
-        await signOut();
+        await signOut(true);
       } catch (err) { showErr(form, friendly(err)); setBusy(form, false, true); }
     });
   });
 }
 
-async function signOut() {
+/* sure = leave even if the last changes could not be saved */
+async function signOut(sure = false) {
+  const id = selectedLearner();
+  if (id && !sure) {
+    view(`${head('Signing out')}<div class="ac-center"><p class="ac-sub">Saving your progress first…</p></div>`);
+    if (!(await saveBeforeLeaving())) return askView('Not saved yet', "We can't reach the server, so your newest progress is only on this device. If you sign out now, it will be lost.", ['Try again', () => signOut()], ['Sign out and lose it', () => signOut(true)]);
+  }
   stopSync();
   await supabase.auth.signOut();
   setSelectedLearner(null);
-  clearState();
+  if (id) clearState();                                   // progress played without a learner stays here
   location.reload();
 }
 

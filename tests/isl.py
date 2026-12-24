@@ -40,7 +40,10 @@ with sync_playwright() as p:
     shot('isl')
     nodes=json.loads(g.evaluate("JSON.stringify(__g.ISL._.NODES.map(n=>n.id))"))
     for k,nid in enumerate(nodes):
-        g.evaluate(f"()=>document.querySelectorAll('#isl .inode')[{k}].click()");g.wait_for_timeout(100)
+        # Pizza Night is 3D and has its own test (pizza.py); here we play the Boss Hunt that devices without 3D get
+        if ISL==1 and nid=='boss':g.evaluate('()=>{__g.ISL._.run(1,7,0,0,1)}')
+        else:g.evaluate(f"()=>document.querySelectorAll('#isl .inode')[{k}].click()")
+        g.wait_for_timeout(100)
         n=0
         for step in range(40):
             if g.evaluate("!!document.querySelector('.idone')"):break

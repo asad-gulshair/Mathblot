@@ -1,17 +1,19 @@
 /* The 3D town, the maths games, the 2-minute check and the parent report. */
 import * as THREE from 'three';
 import { blot } from './blot.js';
-import {loadState,loadLegacy,saveState,clearState} from '../lib/storage.js';
+import {loadState,loadLegacy,saveState,clearState,onAdopt} from '../lib/storage.js';
+import {assignDeep,mergeStates} from '../lib/merge.js';
 import {createIslands} from './islands.js';
 
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 /* ---------- saved town ---------- */
 let S={name:'',done:0,gifts:[],dates:[],snd:1,home:[],log:[],best:0,got:0,last:'',open:0,lv:1,qd:'',qs:[0,0,0,0]};try{const o=loadState(),old=loadLegacy();if(o&&typeof o==='object')S={...S,...o};else if(old&&old.name)S.name=old.name}catch(e){}
 S.name=String(S.name||'').slice(0,18);S.done=clamp(S.done|0,0,7);for(const k of['home','log'])if(!Array.isArray(S[k]))S[k]=[];if(!Array.isArray(S.qs)||S.qs.length!==4)S.qs=[0,0,0,0];S.lv=clamp(S.lv|0,1,6);S.best|=0;if(!Array.isArray(S.gifts))S.gifts=[];if(!Array.isArray(S.dates))S.dates=[];
-const save=()=>saveState(S);
+const save=()=>saveState(S);onAdopt(x=>assignDeep(S,mergeStates(S,x)));/* progress from another device */
 /* ---------- sound ---------- */
 let ac;const tone=(f,t=0,d=.12,v=.12,w='sine',to)=>{if(!S.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext);if(ac.state==='suspended')ac.resume();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;o.type=w;o.frequency.setValueAtTime(f,n);if(to)o.frequency.exponentialRampToValueAtTime(to,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.02)}catch(e){}};
-const SFX={tap:()=>tone(520,0,.08,.1,'triangle',720),blot:()=>[0,.07,.14].forEach((t,i)=>tone(300+rnd(0,160)+i*40,t,.07,.07,'square')),coin:()=>{tone(988,0,.07,.06,'square');tone(1318,.06,.14,.05,'square')},drop:()=>tone(190,0,.2,.2,'sine',60),clue:()=>[523,659,784].forEach((f,i)=>tone(f,i*.08,.16,.1,'triangle')),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.11,.24,.1,'triangle')),sad:()=>[392,349,294].forEach((f,i)=>tone(f,i*.18,.26,.1,'triangle')),pop:()=>tone(rnd(700,1100),0,.3,.06,'sawtooth',90)};
+const SFX={tap:()=>tone(520,0,.08,.1,'triangle',720),blot:()=>[0,.07,.14].forEach((t,i)=>tone(300+rnd(0,160)+i*40,t,.07,.07,'square')),coin:()=>{tone(988,0,.07,.06,'square');tone(1318,.06,.14,.05,'square')},drop:()=>tone(190,0,.2,.2,'sine',60),clue:()=>[523,659,784].forEach((f,i)=>tone(f,i*.08,.16,.1,'triangle')),win:()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.11,.24,.1,'triangle')),sad:()=>[392,349,294].forEach((f,i)=>tone(f,i*.18,.26,.1,'triangle')),pop:()=>tone(rnd(700,1100),0,.3,.06,'sawtooth',90),
+ /* Pizza Night */ tick:n=>tone(330+n*45,0,.06,.07,'triangle'),cut:()=>{tone(1500,0,.09,.05,'sawtooth',300);tone(150,.05,.14,.16,'sine',70)},hop:n=>tone(300+(n|0)*60,0,.14,.07,'sine',620),yum:()=>[660,880].forEach((f,i)=>tone(f,i*.07,.12,.09,'triangle',f*1.2)),boing:()=>tone(140,0,.7,.16,'sine',900)};
 function sndUI(){$('snd').setAttribute('aria-pressed',!!S.snd);$('snd').setAttribute('aria-label',S.snd?'Turn sound off':'Turn sound on');$('wav').setAttribute('d',S.snd?'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11':'M17 9.5l5 5M22 9.5l-5 5')}
 $('snd').onclick=()=>{S.snd=S.snd?0:1;save();sndUI();SFX.tap();if(!S.snd)try{speechSynthesis.cancel()}catch(e){}};sndUI();
 /* ---------- Blot's face ---------- */
@@ -419,7 +421,7 @@ function fracCheck(after){clearInterval(fwT);tk++;todG=0;reset();hideFrom=9;hud(
   <div class="rv-nav">${k?'<button class="txt" data-b="0">Back</button>':'<span></span>'}<button class="go" data-b="1">${last?'See where I start':'Next'}</button></div>${last?'':'<button class="txt rv-skip" data-b="2">Skip to my starting island</button>'}</div>`,
   [()=>review(k-1,place),()=>last?result(place):review(k+1,place),()=>result(place)]);speak((r.ok?'Right. ':r.pick?'Not quite. ':'')+(r.w||'').replace(/<[^>]+>/g,' '))};
  const done=()=>{tk++;reset();stars=8;dots();let place=lo<17?Math.min(lo,hi+1):Math.min(16,hi+1);if(hi>=16&&lo>16)place=16;place=Math.max(1,place);
-  const rec={d:today(),step:place,codes:codes.slice(0,3),right:log.filter(x=>x.ok).length};S.checks=[...(S.checks||[]),rec].slice(-10);S.place=place;S.m.frac[0]=place<=3?1:place===4?4:place<=7?1:place<=10?3:place===11?2:5;mark();save();home(32);
+  const rec={d:today(),t:new Date().toISOString(),step:place,codes:codes.slice(0,3),right:log.filter(x=>x.ok).length};S.checks=[...(S.checks||[]),rec].slice(-10);S.place=place;S.m.frac[0]=place<=3?1:place===4?4:place<=7?1:place<=10?3:place===11?2:5;mark();save();home(32);
   const r=rec.right;SFX.win();
   full(`<div class="sheet rv-end"><div class="rv-big">${blot('proud')}</div><h2>Check done!</h2><p>You answered <b>${r} of 8</b> right. ${r>=6?'Strong start.':r>=3?'Good effort. Now we know where to begin.':'That\'s fine: now we know exactly where to begin.'}</p><p class="tiny dk">Let's look at each answer, so you know why.</p><button class="go" data-b="0">Look at my answers</button><button class="txt" data-b="1">Skip to my starting island</button></div>`,[()=>review(0,place),()=>result(place)]);speak(`Check done! You answered ${r} of 8 right.`)};
  const result=place=>{const rec=S.checks[S.checks.length-1],L=landOf(place),first=S.checks.length===1,prev=!first&&S.checks[S.checks.length-2];

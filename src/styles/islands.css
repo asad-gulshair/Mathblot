@@ -257,3 +257,6 @@ svg.ipic[viewBox="0 0 260 260"]{max-width:320px}
 .ich.no,.ich.no:disabled{color:#2a1f5c!important;opacity:.6;text-decoration:line-through;text-decoration-thickness:3px}
 .ich:disabled{color:#2a1f5c}
 @media(min-width:761px){.hgrid .hcard:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* ---- loading a mission ---- */
+.iload{margin:auto;display:grid;justify-items:center;gap:12px;font:800 24px/1.2 "Baloo 2",sans-serif}.iload .iface{width:120px}.iload p{margin:0}

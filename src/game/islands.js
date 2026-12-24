@@ -49,12 +49,12 @@ const NODES=[
  {id:'c1l',k:'learn',ch:0,t:'Learn'},{id:'c1p',k:'practice',ch:0,t:'Practice'},{id:'c1c',k:'challenge',ch:0,t:'Challenge'},
  {id:'c2l',k:'learn',ch:1,t:'Learn'},{id:'c2p',k:'practice',ch:1,t:'Practice'},{id:'c2c',k:'challenge',ch:1,t:'Challenge'},
  {id:'pz',k:'puzzle',ch:2,t:'Puzzle Lab'},{id:'boss',k:'boss',ch:2,t:'Boss Hunt'}];
-const title=(i,n)=>n.ch<2?`${n.t}: ${CHAP[i][n.ch]}`:n.t;
+const title=(i,n)=>n.ch<2?`${n.t}: ${CHAP[i][n.ch]}`:i===1&&n.id==='boss'?'Pizza Night':n.t;
 const isOpen=k=>{const x=ISLANDS[k],L=inW(wOf(x)),j=L.indexOf(x);return!!x.built&&(j===0||done(L[j-1].id)||(wOf(x)==='frac'&&(S.place|0)>=x.ch[0]))};
 const st=(i,n)=>S.isl.n[`i${i}.${n}`]|0,setSt=(i,n,v)=>{const k=`i${i}.${n}`;S.isl.n[k]=Math.max(S.isl.n[k]|0,v);save()};
 const open=(i,k)=>k===0||st(i,NODES[k-1].id)>0||jump(i,k);
 /* already know it? the Challenge is open early, and finishing it opens the next chapter */
-const jump=(i,k)=>k===2||(k===5&&st(i,'c1c')>0);
+const jump=(i,k)=>k===2||(k===5&&st(i,'c1c')>0)||(k===7&&i===1);
 const nextStep=i=>{let last=-1;NODES.forEach((n,k)=>{if(st(i,n.id))last=k});return last+1<NODES.length?last+1:NODES.findIndex(n=>!st(i,n.id))};
 const stars=i=>NODES.reduce((a,n)=>a+st(i,n.id),0),done=i=>st(i,'boss')>0;
 const total=()=>ISLANDS.reduce((a,x)=>a+stars(x.id),0);
@@ -174,7 +174,15 @@ function scene(i){const B=BUILD[i]||[],b=B.map(([n,id])=>st(i,id)>0),x=byId(i),a
  ${B.map(([nm],k)=>lot(b[k],HOUSES[nm],[95,252,175][k],[128,118,92][k])).join('')}
  <g transform="translate(40 185)"><path d="M-20 0h40l-8 12h-24Z" fill="${CHOC2}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M0 0v-30l16 22Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g></svg>`}
 /* ---------- the activity runner ---------- */
-function run(i,k,rev=0,mix=0){const n=mix?{id:'mix',k:'puzzle',ch:2,t:'Catch Blot'}:NODES[k],set=mix?{items:mixSet}:CONTENT[i][n.id];let idx=0,miss=0,clean=0,d=rev?2:n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=rev?Math.min(3,set.count||items.length):set.count||items.length;
+/* Pizza Night, the 3D mission of Pizza Island. Without 3D the four-question Boss Hunt still works */
+function pizzaNight(i,k){const P=S.isl.pizza&&typeof S.isl.pizza==='object'?S.isl.pizza:(S.isl.pizza={}),n=NODES[k];if(!Array.isArray(P.deco))P.deco=[];if(!Array.isArray(P.rules))P.rules=[];
+ const old=()=>run(i,k,0,0,1);if(document.body.classList.contains('no3d'))return old();
+ let left=0,first=0;back=()=>{left=1;islandScreen(i)};show(`<div class="iload"><div class="iface">${blot('happy')}</div><p>Heating the oven...</p></div>`,[],'iv-act');
+ import('./pizza.js').then(m=>{if(left)return;first=!done(i);m.startPizza({root,SFX,speak,blot,frac:F,closeIcon:CLOSE,saved:{lv:P.lv||(S.lvl==='beg'||S.lvl==='ns'||!S.lvl?'easy':S.lvl==='adv'?'hard':'mid'),deco:[...P.deco],rule:r=>{if(!P.rules.includes(r)){P.rules.push(r);save()}}},
+  onOrder:right=>record(i,1,right,'cut'),
+  done:r=>{P.n=(P.n|0)+1;P.lv=r.alone?r.lv==='easy'?'mid':'hard':r.lv;if(r.alone)P.alone=(P.alone|0)+1;if(r.two)P.two=(P.two|0)+1;if(r.deco&&!P.deco.includes(r.deco))P.deco.push(r.deco);setSt(i,n.id,r.stars);S.isl.log=[...S.isl.log,{d:today(),i,n:n.id,s:r.stars}].slice(-200);mark();if(typeof S.ms==='number')S.ms+=r.stars;save()},
+  close:won=>won&&first?reward(i):islandScreen(i)})}).catch(e=>{console.warn('Pizza Night could not start, using the Boss Hunt.',e);if(!left)old()})}
+function run(i,k,rev=0,mix=0,plain=0){if(i===1&&!rev&&!mix&&!plain&&NODES[k].id==='boss')return pizzaNight(i,k);const n=mix?{id:'mix',k:'puzzle',ch:2,t:'Catch Blot'}:NODES[k],set=mix?{items:mixSet}:CONTENT[i][n.id];let idx=0,miss=0,clean=0,d=rev?2:n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=rev?Math.min(3,set.count||items.length):set.count||items.length;
  back=()=>rev||mix?hub():islandScreen(i);
  const frame=()=>show(`<div class="ihead act"><button data-x="close" class="iic" aria-label="Stop and go back">${CLOSE}</button><div class="iprog" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${idx}"><i style="width:${idx/N*100}%"></i></div><span class="ikind">${rev?'Review':mix?'Catch Blot':KIND[n.k][0]}</span></div>
  ${boss?`<div class="ihunt" aria-label="Footprints found: ${idx} of ${N}">${[...Array(N)].map((_,q)=>`<i class="${q<idx?'on':''}"></i>`).join('')}<span class="irun" style="left:${8+(idx+1)/(N+1)*84}%">${blot(idx>=N?'oops':'happy')}</span></div>`:''}

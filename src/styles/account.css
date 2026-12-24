@@ -65,3 +65,5 @@
 #acct .ac-del{display:block;margin:6px auto 0;color:#a8291b;font-size:14px}
 #acct .ac-go.ac-danger{background:#f2503f;color:#fff}
 .ac-fine a{color:#5b3fd6}
+
+.ac-sync{margin:14px 0 0;text-align:center;font-size:15px;font-weight:600;color:#136b45;min-height:1.4em}.ac-sync[data-s=offline]{color:#a3341f}.ac-sync[data-s=saving]{color:#5a4f86}

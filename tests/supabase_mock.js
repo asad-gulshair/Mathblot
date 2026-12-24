@@ -29,8 +29,19 @@
   function from(table) {
     const q = { filters: [], op: 'select', rows: null, single: false, maybe: false, ret: false };
     const run = () => {
+      // window.__fail = 'progress' or ['progress', 'select'] makes that request fail, like a lost connection
+      const F = [].concat(window.__fail || []);
+      if (F.length && (F[0] === table || F[0] === '*') && (!F[1] || F[1] === q.op)) return { data: null, error: { message: 'Failed to fetch' } };
+      window.__calls = (window.__calls || []).concat(`${q.op} ${table}`);
       const d = db(); d.t[table] = d.t[table] || [];
       let T = d.t[table];
+      if (q.op === 'update') {
+        const hit = T.filter(r => q.filters.every(([c, v]) => r[c] === v));
+        hit.forEach(r => Object.assign(r, JSON.parse(JSON.stringify(q.rows)))); put(d);
+        return { data: q.ret ? hit : null, error: null };
+      }
+      if (q.op === 'delete') { d.t[table] = T.filter(r => !q.filters.every(([c, v]) => r[c] === v)); put(d); return { data: null, error: null }; }
+      if (q.op === 'insert' && table === 'progress' && T.some(r => r.learner_id === q.rows.learner_id)) return { data: null, error: { code: '23505', message: 'duplicate key' } };
       if (q.op === 'insert' || q.op === 'upsert') {
         const rows = (Array.isArray(q.rows) ? q.rows : [q.rows]).map(r => ({ ...r }));
         const key = { progress: ['learner_id'], island_progress: ['learner_id', 'island', 'step'], learners: ['id'] }[table] || ['id'];
@@ -58,6 +69,8 @@
       maybeSingle() { q.maybe = true; return b; },
       single() { q.single = true; return b; },
       insert(r) { q.op = 'insert'; q.rows = r; return b; },
+      update(r) { q.op = 'update'; q.rows = r; return b; },
+      delete() { q.op = 'delete'; return b; },
       upsert(r) { q.op = 'upsert'; q.rows = r; return b; },
       then(res, rej) { try { res(run()); } catch (e) { res({ data: null, error: { message: e.message } }); } }
     };

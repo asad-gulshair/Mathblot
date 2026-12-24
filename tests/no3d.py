@@ -28,5 +28,7 @@ with sync_playwright() as p:
     g.evaluate("()=>document.querySelectorAll('#isl .iland')[0].click()");g.wait_for_timeout(100)
     g.evaluate("()=>document.querySelectorAll('#isl .inode')[0].click()");g.wait_for_timeout(100)
     ok(g.is_visible('#iw'),'a lesson plays')
+    g.evaluate("()=>{__g.ISL._.run(1,7)}");g.wait_for_timeout(200)
+    ok(g.is_visible('.ihunt') and g.is_visible('#iw'),'Pizza Night falls back to the Boss Hunt without 3D')
     print('ERR',er);ok(not er,'no page errors')
 sys.exit(1 if fails else 0)

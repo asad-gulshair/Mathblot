@@ -33,3 +33,24 @@ Everything for one island lives in `src/game/islands.js`:
 5. Run `npm test`.
 
 An island opens when the one before it is finished, or when the level check places the learner there.
+
+## Pizza Night (the 3D mission)
+
+`src/game/pizza.js` is the Pizza Island mission. It replaces the Boss Hunt there and loads only when opened. One pizza is 12 units, so 1/2 is 6.
+
+- `SHIFTS` holds the three levels and their orders. `canServe(orders, left)` says whether a set of orders fits the pizzas: check new orders with it.
+- `islands.js` starts it in `pizzaNight()` and saves the result in `S.isl.pizza` (level, rules broken, shop prizes).
+- Without 3D, or if it cannot start, the four-question Boss Hunt opens instead.
+- `python3 tests/pizza.py` plays the whole night.
+
+## Saved progress
+
+Progress is saved in the browser first, then copied to Supabase (`progress.state`) for a signed-in learner.
+
+- `src/lib/merge.js` joins two copies. Stars and counts keep the higher value, lists keep every entry, and choices such as sound come from the newer copy. **If you add a new field to the saved state, decide here how two copies of it are joined.** By default the newer copy wins.
+- `src/lib/sync.js` reads and merges the cloud copy before its first write, and writes only if the cloud copy has not changed since. A failed load is an error, never "no progress".
+- Signing out or changing learner saves first. If that fails, the account panel says so and offers another try.
+- Each fraction check has a time (`t`) and is marked `up` once its row is saved.
+- `python3 tests/sync.py` plays on two devices with lost connections. `node tests/merge.mjs` checks the merge on thousands of random pairs.
+
+One limit: if the same skill is practised on two devices on the same day, that day's answer count keeps the larger of the two, not the sum.
