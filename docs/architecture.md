@@ -62,3 +62,21 @@ One limit: if the same skill is practised on two devices on the same day, that d
 - To link a wrong answer to a mistake, start its message with the code: `m: '@M4 Count all the parts'`. Give `think`, `wrong` and `order` questions `code: 'M4'`. The code is recorded and never shown.
 - A mistake is reported only after it is made twice, and counts as fixed after it is avoided three times running. Records are in `S.isl.mis`.
 - `node tests/mastery.mjs` checks the rule against guessers and steady learners. `python3 tests/mistakes.py` tries wrong answers in every topic.
+
+## The level check (sea voyage)
+
+- `checkEngine()` in `src/game/game.js` asks, scores and places. It knows nothing about how questions look.
+- `src/game/voyage.js` plays it as a 3D voyage. Without 3D, or if it cannot start, `plainCheck()` asks the same questions simply.
+- Nothing says right or wrong during the voyage. Up to three missed questions come back at the end as "Blot's tricks". Trying them does not change the result.
+- `python3 tests/voyage.py` sails it and checks the Back buttons.
+
+## Blot's voice
+
+- Sentences are recorded in `public/voice`, one small file each, named by `lineId()` in `src/lib/voice.js`. `src/lib/voice-lines.json` lists what exists.
+- A sentence with no recording gets a short cartoon babble. If the learner taps to hear it, the device reads it in its lightest local voice.
+- To add lines: add sentences to `tools/voice/lines.txt`, then run `python tools/voice/make.py <model folder>`. Only new lines are recorded.
+
+## Homepage
+
+- The four "How MathBlot works" pictures are taken from the real puzzle: `python tools/homepage-steps.py`.
+- `node tests/claims.mjs` fails if the page's island counts, free list or prices differ from the game.

@@ -90,3 +90,7 @@
 body.no3d{background:linear-gradient(#bfeefc,#5fc6e6)}
 body.no3d>canvas{opacity:0}
 .wk-list li.pr{background:#eef0ff;border-color:#7a5cf0}
+
+/* top bar: Back on the left; For parents and sound on the right */
+#hud{grid-template-columns:auto 1fr auto auto;gap:0 12px}#homeb{grid-column:1}#gu{grid-column:3;min-height:52px}#snd{grid-column:4}
+@media(max-width:760px){#hud{gap:0 8px}#gu{font-size:16px;padding:4px 12px;min-height:46px}}

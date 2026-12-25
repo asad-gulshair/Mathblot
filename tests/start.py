@@ -24,9 +24,14 @@ with sync_playwright() as p:
     ok('Sweet Shop Isle' in g.inner_text('.hnext'),'the next step is on their level, not back at the start')
     g.click('.hcard >> nth=0');g.wait_for_timeout(200)
     ok(g.evaluate("!document.querySelectorAll('#isl .iland')[1].classList.contains('off')"),'Sweet Shop Isle is open for Intermediate')
-    isl,pl=start('cls','adv');ok(not isl and 'Quick check' in g.inner_text('body'),'Advanced takes the check')
-    isl,pl=start('me','ns');ok(not isl and 'Quick check' in g.inner_text('body'),'Not sure takes the check')
-    isl,pl=start('kid','beg',True);ok(not isl and 'Quick check' in g.inner_text('body'),'"Take the check instead" takes the check')
+    def voy():
+        for _ in range(60):
+            if g.evaluate('!!window.__vy'):break
+            g.wait_for_timeout(50)
+        return g.inner_text('body')
+    isl,pl=start('cls','adv');ok('Ahoy, Captain' in voy(),'Advanced takes the check')
+    isl,pl=start('me','ns');ok('Ahoy, Captain' in voy(),'Not sure takes the check')
+    isl,pl=start('kid','beg',True);ok('Ahoy, Captain' in voy(),'"Take the check instead" takes the check')
     print('ERR',er);ok(not er,'no page errors')
     b.close()
 sys.exit(1 if fails else 0)

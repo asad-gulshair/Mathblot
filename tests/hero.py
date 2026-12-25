@@ -1,4 +1,4 @@
-"""Front page: today's puzzle at three levels (answer first, then Blot, then the reason)."""
+"""Front page: the try-a-puzzle box (answer, find Blot's line, reason, new one) and the top bar."""
 from pathlib import Path
 import http.server,threading,functools,sys
 ROOT=str(Path(__file__).resolve().parent.parent/'dist')
@@ -17,22 +17,31 @@ with sync_playwright() as p:
     g.goto(f'http://127.0.0.1:{PORT}/');g.wait_for_timeout(900)
     t=lambda:g.inner_text('#hpzt')
     ok('Maths that makes you think' in g.inner_text('.lp-hero h1'),'headline is about maths, not one topic')
-    # age 7+: right answer 10+5+5
-    for v in [10,5,5]:g.click(f'#hpz .hpz-coin[data-v="{v}"]')
-    g.click('#hpzgo');ok('Who is right' in t(),'Blot answers after you');g.click('#hpz [data-w=me]')
-    ok('You got it' in t(),'10 + 5 + 5 is right')
-    # wrong: 10+10
-    g.click('#hpz .hpz-lv [data-l="0"]');g.click('#hpz .hpz-coin[data-v="10"]');g.click('#hpz .hpz-coin[data-v="10"]');g.click('#hpzgo');g.click('#hpz [data-w=blot]')
-    ok('exactly 3' in t() and '10 + 5 + 5' in t(),'10 + 10 gets the reason')
+    line=lambda n:g.click(f'#hpz .hpz-ln[data-n="{n}"]')
+    def coins(*a):
+        for v in a:g.click(f'#hpz .hpz-coin[data-v="{v}"]')
+        g.click('#hpzgo')
+    # age 7+: right answer 10+5+5, then find the line, then a new jar
+    coins(10,5,5);ok('Tap the line where I went wrong' in t() and g.locator('#hpz .hpz-ln').count()==3,'Blot shows his working after you answer')
+    line(1);ok('This line is right' in t(),'a right line says so, and you can try again')
+    line(2);ok('Your answer is right' in t() and '2 coins' in t() and '10 + 5 + 5' in t(),'finding the line gives the reason')
+    ok('16' in g.inner_text('#hpz [data-x=again]'),'then a new jar to fill');g.click('#hpz [data-x=again]');coins(10,5,1);line(2);ok('Your answer is right' in t() and '10 + 5 + 1' in t(),'the new jar works too')
+    g.click('#hpz [data-x=again]');ok(g.get_attribute('#hpz .hpz-lv [data-l="1"]','aria-selected')=='true','then a harder one')
+    # the same slip as Blot
+    g.click('#hpz .hpz-lv [data-l="0"]');coins(10,10);line(2);ok('found my mistake' in t() and '2 coins' in t() and 'Your answer is right' not in t(),'10 + 10 finds the mistake, and is told kindly that it slipped too')
     # age 10+: 4 triangles
-    g.click('#hpz .hpz-lv [data-l="1"]');g.click('#hpz .hpz-opt[data-k="1"]');g.click('#hpz [data-w=me]')
-    ok('You got it' in t() and '4 triangles' in t(),'scales: 4 is right')
-    g.click('#hpz .hpz-lv [data-l="1"]');g.click('#hpz .hpz-opt[data-k="0"]');g.click('#hpz [data-w=blot]')
-    ok('4 triangles' in t() and g.locator('#hpz .hpz-opt.right').inner_text()=='4','scales: wrong answer shows 4 and why')
+    g.click('#hpz .hpz-lv [data-l="1"]');g.click('#hpz .hpz-opt[data-k="1"]');line(2);ok('Your answer is right' in t() and '4 triangles' in t(),'scales: 4 is right')
+    g.click('#hpz .hpz-lv [data-l="1"]');g.click('#hpz .hpz-opt[data-k="0"]');line(2);ok('4 triangles' in t() and g.locator('#hpz .hpz-opt.right').inner_text()=='4','scales: wrong answer shows 4 and why')
     # teens & adults: 64
-    g.click('#hpz .hpz-lv [data-l="2"]');g.click('#hpz .hpz-opt[data-k="1"]');g.click('#hpz [data-w=me]')
-    ok('You got it' in t() and '36%' in t(),'discount: 64 is right, with why')
+    g.click('#hpz .hpz-lv [data-l="2"]');g.click('#hpz .hpz-opt[data-k="1"]');line(2);ok('earlier slip' in t(),'a line after the slip is explained');line(1);ok('Your answer is right' in t() and '36%' in t(),'discount: 64 is right, with why')
     g.click('#hpz [data-start]');g.wait_for_timeout(150);ok(g.is_visible('#setup'),'"Play MathBlot free" opens setup')
+    # the top bar fits every screen, new and returning visitors
+    for back in(0,1):
+        g.evaluate("b=>localStorage.setItem('mathblot.state',JSON.stringify(b?{who:'kid',lvl:'beg'}:{}))",back);g.reload();g.wait_for_timeout(500)
+        for w in(360,375,414,768,1024,1100,1280):
+            g.set_viewport_size({'width':w,'height':800});r=g.evaluate("()=>{const h=document.getElementById('home'),n=[...document.querySelectorAll('.lp-nav nav>*,.lp-nav .logo')].filter(e=>e.offsetWidth);const R=n.map(e=>e.getBoundingClientRect());return[h.scrollWidth-h.clientWidth,R.some(r=>r.right>innerWidth),Math.max(...n.map(e=>e.offsetHeight)),R.slice(1).some((r,i)=>r.left<R[i].right-1)]}")
+            if r[0]>0 or r[1] or r[2]>62 or r[3]:ok(False,f'top bar at {w}, returning {back}: {r}')
+    ok(True,'top bar checked at 7 widths')
     print('ERR',er);ok(not er,'no page errors')
     b.close()
 sys.exit(1 if fails else 0)

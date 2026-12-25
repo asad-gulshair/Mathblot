@@ -1,0 +1,1678 @@
+Ahoy, Captain!
+Let us find your island.
+There are 8 sets of gates.
+Sail through the gate you think is right.
+I will not tell you which ones were right until we land!
+That is fine!
+We can sail around.
+No problem.
+Around we go!
+Good to know.
+Let us look at that one later.
+Full speed ahead!
+Hold on tight!
+Here we go!
+Nice steering, Captain!
+Wheee!
+Wait for me!
+Land ahoy!
+I can see it...
+your island!
+You saw through my trick!
+Sneaky, wasn't it?
+Look how my trick works.
+One of these is my trick.
+Which one is really right?
+Wow, Captain!
+You already know everything on the islands that are open.
+This is Pizza Island, your island!
+Pizza Island is still being built, so try the hardest puzzles, or a new topic.
+This is Sweet Shop Isle, your island!
+Sweet Shop Isle is still being built, so try the hardest puzzles, or a new topic.
+This is Frog Path, your island!
+Frog Path is still being built, so try the hardest puzzles, or a new topic.
+This is Balance Bay, your island!
+Balance Bay is still being built, so try the hardest puzzles, or a new topic.
+This is Lighthouse Rock, your island!
+Lighthouse Rock is still being built, so try the hardest puzzles, or a new topic.
+This is Bridge Harbour, your island!
+Bridge Harbour is still being built, so try the hardest puzzles, or a new topic.
+This is Market Cove, your island!
+Market Cove is still being built, so try the hardest puzzles, or a new topic.
+This is Sky Workshop, your island!
+Sky Workshop is still being built, so try the hardest puzzles, or a new topic.
+Your first mission here: equal parts.
+Your first mission here: unit fractions.
+Your first mission here: counting parts.
+Your first mission here: fraction of a set.
+Your first mission here: fractions on a number line.
+Your first mission here: compare unit fractions.
+Your first mission here: same bottom or same top.
+Your first mission here: equivalent fractions.
+Your first mission here: compare any two fractions.
+Your first mission here: improper fractions and mixed numbers.
+Your first mission here: add and subtract, same bottom.
+Your first mission here: add and subtract, different bottoms.
+Your first mission here: mixed numbers.
+Your first mission here: fraction times whole number.
+Your first mission here: fraction times fraction.
+Your first mission here: dividing with fractions.
+Those parts are not the same size, so they are not quarters.
+More slices means each slice is smaller, not bigger.
+A fraction is one amount, not two separate numbers.
+The bottom number counts all the equal parts, not just some of them.
+Share into groups using the bottom number, then take groups using the top.
+That is only one group.
+The top number says how many groups to take.
+Count the jumps between the marks, not the marks.
+Bigger numbers don't always mean a bigger fraction.
+Look at the size of the pieces.
+If the bottom changes, the top must change in the same way.
+Adding the same number to top and bottom changes the size.
+Multiply both instead.
+Both are one piece short, but the missing pieces are different sizes.
+Count how many wholes fit first, then the parts left over.
+When adding, the bottom stays the same: it names the size of the pieces.
+You can only add pieces of the same size.
+If you change the bottom, change the top by the same amount.
+You can't take the small part away from the big part.
+Swap a whole for parts first.
+Only the top gets multiplied.
+The size of the pieces stays the same.
+Taking half of something makes it smaller.
+Dividing by a small piece asks how many pieces fit, so the answer is big.
+Which shape is cut into quarters?
+Quarters are 4 parts that are all exactly the same size.
+Only the square cut into 4 equal squares does that.
+What fraction of the pizza is red?
+The pizza has 8 equal slices and 1 is red, so it is one eighth.
+The bottom number counts all the slices, the red one too.
+The pizza has 3 equal slices and 1 is red, so it is one third.
+The pizza has 5 equal slices and 1 is red, so it is one fifth.
+The pizza has 4 equal slices and 1 is red, so it is one quarter.
+The pizza has 6 equal slices and 1 is red, so it is one sixth.
+What fraction is coloured?
+There are 6 equal parts and 4 are coloured, so it is four sixths.
+The bottom counts all the parts, the top counts the coloured ones.
+There are 8 equal parts and 5 are coloured, so it is five eighths.
+There are 8 equal parts and 6 are coloured, so it is six eighths.
+There are 5 equal parts and 3 are coloured, so it is three fifths.
+There are 8 equal parts and 2 are coloured, so it is two eighths.
+There are 6 equal parts and 2 are coloured, so it is two sixths.
+There are 8 equal parts and 3 are coloured, so it is three eighths.
+There are 5 equal parts and 2 are coloured, so it is two fifths.
+two thirds of 12 sweets is how many sweets?
+Share 12 sweets into 3 equal groups: 4 in each group.
+two thirds means take 2 of those groups: 2 times 4 equals 8.
+two fifths of 10 sweets is how many sweets?
+Share 10 sweets into 5 equal groups: 2 in each group.
+two fifths means take 2 of those groups: 2 times 2 equals 4.
+two thirds of 6 sweets is how many sweets?
+Share 6 sweets into 3 equal groups: 2 in each group.
+two thirds means take 2 of those groups: 2 times 2 equals 4.
+three quarters of 12 sweets is how many sweets?
+Share 12 sweets into 4 equal groups: 3 in each group.
+three quarters means take 3 of those groups: 3 times 3 equals 9.
+two fifths of 20 sweets is how many sweets?
+Share 20 sweets into 5 equal groups: 4 in each group.
+two fifths means take 2 of those groups: 2 times 4 equals 8.
+two fifths of 15 sweets is how many sweets?
+Share 15 sweets into 5 equal groups: 3 in each group.
+two fifths means take 2 of those groups: 2 times 3 equals 6.
+three quarters of 8 sweets is how many sweets?
+Share 8 sweets into 4 equal groups: 2 in each group.
+three quarters means take 3 of those groups: 3 times 2 equals 6.
+three quarters of 16 sweets is how many sweets?
+Share 16 sweets into 4 equal groups: 4 in each group.
+three quarters means take 3 of those groups: 3 times 4 equals 12.
+two thirds of 9 sweets is how many sweets?
+Share 9 sweets into 3 equal groups: 3 in each group.
+two thirds means take 2 of those groups: 2 times 3 equals 6.
+Which fraction is at point A?
+Each whole is split into 4 equal jumps.
+A is 6 jumps from 0, so it is six quarters.
+Count the jumps between marks, not the marks.
+Each whole is split into 3 equal jumps.
+A is 5 jumps from 0, so it is five thirds.
+A is 7 jumps from 0, so it is seven quarters.
+A is 4 jumps from 0, so it is four thirds.
+A is 5 jumps from 0, so it is five quarters.
+Which is bigger: one half or one fifth?
+Cut a pizza into 5 slices and each slice is small.
+Cut it into 2 and each slice is bigger.
+So one half is bigger.
+Which is bigger: one quarter or one sixth?
+Cut a pizza into 6 slices and each slice is small.
+Cut it into 4 and each slice is bigger.
+So one quarter is bigger.
+Which is bigger: one quarter or one eighth?
+Cut a pizza into 8 slices and each slice is small.
+Which is bigger: one third or one sixth?
+Cut it into 3 and each slice is bigger.
+So one third is bigger.
+Which is bigger: one half or one quarter?
+Cut a pizza into 4 slices and each slice is small.
+Which is bigger: one half or one sixth?
+Which is bigger: one quarter or one seventh?
+Cut a pizza into 7 slices and each slice is small.
+Which is bigger: one third or one seventh?
+Which is bigger: one third or one fifth?
+Which is bigger: two thirds or two fifths?
+Both take 2 pieces.
+Pieces from a whole cut into 3 are bigger than pieces from a whole cut into 5.
+So two thirds is bigger.
+Which is bigger: three quarters or three sixths?
+Both take 3 pieces.
+Pieces from a whole cut into 4 are bigger than pieces from a whole cut into 6.
+So three quarters is bigger.
+Which is bigger: two thirds or two sixths?
+Pieces from a whole cut into 3 are bigger than pieces from a whole cut into 6.
+Which is bigger: three quarters or three sevenths?
+Pieces from a whole cut into 4 are bigger than pieces from a whole cut into 7.
+three quarters equals what?
+over 12
+The bottom was multiplied by 3 (4 times 3 equals 12), so the top must be multiplied by 3 too: 3 times 3 equals 9.
+one half equals what?
+over 4
+The bottom was multiplied by 2 (2 times 2 equals 4), so the top must be multiplied by 2 too: 1 times 2 equals 2.
+two thirds equals what?
+over 9
+The bottom was multiplied by 3 (3 times 3 equals 9), so the top must be multiplied by 3 too: 2 times 3 equals 6.
+one third equals what?
+The bottom was multiplied by 3 (3 times 3 equals 9), so the top must be multiplied by 3 too: 1 times 3 equals 3.
+over 6
+The bottom was multiplied by 2 (3 times 2 equals 6), so the top must be multiplied by 2 too: 1 times 2 equals 2.
+The bottom was multiplied by 4 (3 times 4 equals 12), so the top must be multiplied by 4 too: 2 times 4 equals 8.
+The bottom was multiplied by 4 (3 times 4 equals 12), so the top must be multiplied by 4 too: 1 times 4 equals 4.
+over 8
+The bottom was multiplied by 2 (4 times 2 equals 8), so the top must be multiplied by 2 too: 3 times 2 equals 6.
+The bottom was multiplied by 2 (3 times 2 equals 6), so the top must be multiplied by 2 too: 2 times 2 equals 4.
+The bottom was multiplied by 4 (2 times 4 equals 8), so the top must be multiplied by 4 too: 1 times 4 equals 4.
+The bottom was multiplied by 3 (2 times 3 equals 6), so the top must be multiplied by 3 too: 1 times 3 equals 3.
+over 16
+The bottom was multiplied by 4 (4 times 4 equals 16), so the top must be multiplied by 4 too: 3 times 4 equals 12.
+Which is bigger: four fifths or five sixths?
+Each is one piece short of a whole.
+five sixths is missing a smaller piece ( one sixth ) than four fifths (missing one fifth ), so it is closer to 1 and bigger.
+Which is bigger: three quarters or four fifths?
+four fifths is missing a smaller piece ( one fifth ) than three quarters (missing one quarter ), so it is closer to 1 and bigger.
+Which is bigger: six sevenths or seven eighths?
+seven eighths is missing a smaller piece ( one eighth ) than six sevenths (missing one seventh ), so it is closer to 1 and bigger.
+Which is bigger: five sixths or six sevenths?
+six sevenths is missing a smaller piece ( one seventh ) than five sixths (missing one sixth ), so it is closer to 1 and bigger.
+Write seven thirds as a mixed number.
+3 parts make 1 whole.
+7 parts make 2 wholes (6 parts) with 1 part left over: 2 and one third.
+Write eleven quarters as a mixed number.
+4 parts make 1 whole.
+11 parts make 2 wholes (8 parts) with 3 parts left over: 2 and three quarters.
+Write eight thirds as a mixed number.
+8 parts make 2 wholes (6 parts) with 2 parts left over: 2 and two thirds.
+Write five quarters as a mixed number.
+Write eleven fifths as a mixed number.
+5 parts make 1 whole.
+11 parts make 2 wholes (10 parts) with 1 part left over: 2 and one fifth.
+Write ten quarters as a mixed number.
+10 parts make 2 wholes (8 parts) with 2 parts left over: 2 and two quarters.
+Write nine quarters as a mixed number.
+9 parts make 2 wholes (8 parts) with 1 part left over: 2 and one quarter.
+Write twelve fifths as a mixed number.
+Write nine fifths as a mixed number.
+Write four thirds as a mixed number.
+4 parts make 1 whole (3 parts) with 1 part left over: 1 and one third.
+Write seven quarters as a mixed number.
+Write five thirds as a mixed number.
+5 parts make 1 whole (3 parts) with 2 parts left over: 1 and two thirds.
+Write six quarters as a mixed number.
+6 parts make 1 whole (4 parts) with 2 parts left over: 1 and two quarters.
+Write seven fifths as a mixed number.
+Write six fifths as a mixed number.
+Write 13 fifths as a mixed number.
+Write eight fifths as a mixed number.
+two sevenths plus four sevenths equals what?
+All the pieces are one seventh size.
+The bottom stays 7, because the piece size does not change.
+two sixths plus three sixths equals what?
+All the pieces are one sixth size.
+2 pieces and 3 pieces make 5 pieces.
+The bottom stays 6, because the piece size does not change.
+All the pieces are one eleventh size.
+The bottom stays 11, because the piece size does not change.
+1 pieces and 3 pieces make 4 pieces.
+one sixth plus four sixths equals what?
+1 pieces and 4 pieces make 5 pieces.
+All the pieces are one eighth size.
+The bottom stays 8, because the piece size does not change.
+All the pieces are one tenth size.
+The bottom stays 10, because the piece size does not change.
+two tenths plus one tenth equals what?
+2 pieces and 1 pieces make 3 pieces.
+All the pieces are one ninth size.
+The bottom stays 9, because the piece size does not change.
+three sixths plus one sixth equals what?
+3 pieces and 1 pieces make 4 pieces.
+two sevenths plus three sevenths equals what?
+one tenth plus seven tenths equals what?
+one eighth plus two eighths equals what?
+1 pieces and 2 pieces make 3 pieces.
+one sixth plus two sixths equals what?
+3 pieces and 4 pieces make 7 pieces.
+two sixths plus one sixth equals what?
+3 pieces and 2 pieces make 5 pieces.
+three elevenths plus four elevenths equals what?
+three sevenths plus two sevenths equals what?
+three sixths plus two sixths equals what?
+three eighths plus two eighths equals what?
+two elevenths plus three elevenths equals what?
+two eighths plus three eighths equals what?
+three eighths plus four eighths equals what?
+two ninths plus three ninths equals what?
+three ninths plus four ninths equals what?
+one half plus one quarter equals what?
+Make the pieces the same size first: one half equals two quarters and one quarter equals one quarter.
+Then add the tops: three quarters.
+one third plus one sixth equals what?
+Make the pieces the same size first: one third equals two sixths and one sixth equals one sixth.
+Then add the tops: three sixths.
+two thirds plus one sixth equals what?
+Make the pieces the same size first: two thirds equals four sixths and one sixth equals one sixth.
+Then add the tops: five sixths.
+one half plus one sixth equals what?
+Make the pieces the same size first: one half equals three sixths and one sixth equals one sixth.
+Then add the tops: four sixths.
+3 and one fifth minus 1 and four fifths equals what?
+You can't take 4 parts from 1, so swap one whole for 5 parts: 3 and one fifth equals 2 and six fifths.
+Now take away: 2 and six fifths minus 1 and four fifths equals 1 and two fifths.
+4 and one fifth minus 1 and four fifths equals what?
+You can't take 4 parts from 1, so swap one whole for 5 parts: 4 and one fifth equals 3 and six fifths.
+Now take away: 3 and six fifths minus 1 and four fifths equals 2 and two fifths.
+3 and one sixth minus 1 and five sixths equals what?
+You can't take 5 parts from 1, so swap one whole for 6 parts: 3 and one sixth equals 2 and seven sixths.
+Now take away: 2 and seven sixths minus 1 and five sixths equals 1 and two sixths.
+4 and one sixth minus 1 and five sixths equals what?
+You can't take 5 parts from 1, so swap one whole for 6 parts: 4 and one sixth equals 3 and seven sixths.
+Now take away: 3 and seven sixths minus 1 and five sixths equals 2 and two sixths.
+4 times three fifths equals what?
+4 times three fifths means 4 lots of three fifths.
+That is 4 times 3 equals 12 pieces, still of size one fifth: twelve fifths.
+3 times two quarters equals what?
+3 times two quarters means 3 lots of two quarters.
+That is 3 times 2 equals 6 pieces, still of size one quarter: six quarters.
+2 times three sixths equals what?
+2 times three sixths means 2 lots of three sixths.
+That is 2 times 3 equals 6 pieces, still of size one sixth: six sixths.
+4 times two quarters equals what?
+4 times two quarters means 4 lots of two quarters.
+That is 4 times 2 equals 8 pieces, still of size one quarter: eight quarters.
+2 times two quarters equals what?
+2 times two quarters means 2 lots of two quarters.
+That is 2 times 2 equals 4 pieces, still of size one quarter: four quarters.
+2 times three fifths equals what?
+2 times three fifths means 2 lots of three fifths.
+That is 2 times 3 equals 6 pieces, still of size one fifth: six fifths.
+2 times two fifths equals what?
+2 times two fifths means 2 lots of two fifths.
+That is 2 times 2 equals 4 pieces, still of size one fifth: four fifths.
+3 times two fifths equals what?
+3 times two fifths means 3 lots of two fifths.
+That is 3 times 2 equals 6 pieces, still of size one fifth: six fifths.
+4 times two fifths equals what?
+4 times two fifths means 4 lots of two fifths.
+That is 4 times 2 equals 8 pieces, still of size one fifth: eight fifths.
+4 times three sixths equals what?
+4 times three sixths means 4 lots of three sixths.
+That is 4 times 3 equals 12 pieces, still of size one sixth: twelve sixths.
+3 times three fifths equals what?
+3 times three fifths means 3 lots of three fifths.
+That is 3 times 3 equals 9 pieces, still of size one fifth: nine fifths.
+3 times three sixths equals what?
+3 times three sixths means 3 lots of three sixths.
+That is 3 times 3 equals 9 pieces, still of size one sixth: nine sixths.
+What is one half of two thirds?
+Cut every piece in half: now a whole has 6 smaller pieces, and you keep 2 of them: two sixths.
+Half of something is always smaller.
+What is one half of four fifths?
+Cut every piece in half: now a whole has 10 smaller pieces, and you keep 4 of them: four tenths.
+What is one half of three quarters?
+Cut every piece in half: now a whole has 8 smaller pieces, and you keep 3 of them: three eighths.
+How many one half -size pieces are in 2 whole pizzas?
+(2 divided by one half )
+Each pizza has 2 pieces of size one half.
+2 pizzas times 2 pieces equals 4 pieces.
+Dividing by a small piece gives a big answer.
+How many one half -size pieces are in 4 whole pizzas?
+(4 divided by one half )
+4 pizzas times 2 pieces equals 8 pieces.
+How many one third -size pieces are in 2 whole pizzas?
+(2 divided by one third )
+Each pizza has 3 pieces of size one third.
+2 pizzas times 3 pieces equals 6 pieces.
+How many one quarter -size pieces are in 5 whole pizzas?
+(5 divided by one quarter )
+Each pizza has 4 pieces of size one quarter.
+5 pizzas times 4 pieces equals 20 pieces.
+How many one third -size pieces are in 4 whole pizzas?
+(4 divided by one third )
+4 pizzas times 3 pieces equals 12 pieces.
+How many one third -size pieces are in 3 whole pizzas?
+(3 divided by one third )
+3 pizzas times 3 pieces equals 9 pieces.
+How many one quarter -size pieces are in 2 whole pizzas?
+(2 divided by one quarter )
+2 pizzas times 4 pieces equals 8 pieces.
+How many one quarter -size pieces are in 3 whole pizzas?
+(3 divided by one quarter )
+3 pizzas times 4 pieces equals 12 pieces.
+How many one half -size pieces are in 3 whole pizzas?
+(3 divided by one half )
+3 pizzas times 2 pieces equals 6 pieces.
+How many one quarter -size pieces are in 4 whole pizzas?
+(4 divided by one quarter )
+4 pizzas times 4 pieces equals 16 pieces.
+How many one half -size pieces are in 5 whole pizzas?
+(5 divided by one half )
+5 pizzas times 2 pieces equals 10 pieces.
+How many one third -size pieces are in 5 whole pizzas?
+(5 divided by one third )
+5 pizzas times 3 pieces equals 15 pieces.
+Fraction Islands
+Ali gets the big piece, Zoe the small one.
+Is that fair?
+Yes!
+Ali's piece is much bigger, so it is not fair.
+Fair means equal.
+Blot cuts a new bar.
+Is this one fair?
+Fair means equal: every piece is exactly the same size.
+How many equal parts is the chocolate bar cut into?
+The shape can change, the sizes must match.
+Is each slice a quarter?
+Careful!
+So they are not quarters.
+Is this pizza cut into 4 equal parts?
+Well thought.
+All parts are the same size.
+Right number of parts, and all the same size.
+Learn: equal parts complete
+Is this pizza cut into 2 equal parts?
+Look at the biggest and the smallest part.
+Are they the same size?
+Exactly right.
+Some parts are bigger than others.
+Cut the chocolate into 4 equal pieces.
+Tap the lines to place your knife.
+Every piece is 3 squares long, so all 4 pieces are equal.
+Which one is cut into 3 equal parts?
+Is this chocolate cut into 6 equal parts?
+You got it.
+Cut the chocolate into 6 equal pieces.
+Great thinking!
+Every piece is 2 squares long, so all 6 pieces are equal.
+Practice: equal parts complete
+Tap every cake cut into 4 equal parts.
+Then press Check.
+Equal parts can be different shapes, like triangles, as long as they are the same size.
+Is each slice one quarter of the pizza?.
+Your turn first.
+I'm not looking!
+You said No.
+I say Yes because there are 4 slices.
+Who is right?
+Why?
+Tell me why I'm wrong.
+You thought it through!
+4 slices are only quarters when they are equal.
+Challenge: equal parts complete
+What fraction is the red slice?
+One slice is one third: one third.
+In one quarter, what does the bottom number count?
+The bottom number counts the equal parts.
+The top number counts the parts we take.
+Which red slice is the biggest?
+one half is biggest: the fewer the equal parts, the bigger each part.
+One half, one third, one quarter, one eighth.
+Blot says the red slice is one third.
+Is he right?
+Remember: the parts must be equal.
+This red slice is not one third.
+What fraction is red?
+1 of 2 equal parts is one half.
+Colour one quarter of the chocolate.
+1 of 4 equal parts.
+Learn: unit fractions complete
+1 of 4 equal parts is one quarter.
+Colour one fifth of the pizza.
+1 of 5 equal parts.
+Which picture shows one third in red?
+1 of 3 equal parts.
+1 of 6 equal parts is one sixth.
+Careful: count the parts first!
+8 parts in 4 equal groups: each group has 2 parts.
+Practice: unit fractions complete
+How many parts is that?
+The red piece is part of the bar.
+Lay copies to see how many fit, then choose.
+It fits exactly!
+So what fraction is one red piece?
+4 pieces fill the bar, so one piece is one quarter.
+What fraction of the pizza is red?.
+You said one eighth.
+I say one seventh because 1 slice is red and 7 are not.
+Challenge: unit fractions complete
+Share 2 pizzas fairly between 4 friends.
+Tap the pizzas to cut them, then press Share.
+Fair!
+Each friend gets 1 slice.
+How much pizza is that for each friend?
+Each friend gets 1 half, or 2 quarters, which is the same amount.
+Puzzle: the red piece is a part of the bar.
+What fraction is it?
+Lay copies to find out.
+5 pieces fill the bar, so one piece is one fifth.
+Puzzle Lab complete
+Cut the chocolate into 3 equal pieces.
+Every piece is 4 squares long, so all 3 pieces are equal.
+Colour one third of the chocolate.
+6 parts in 3 equal groups: each group has 2 parts.
+Is the red piece one third of the chocolate?.
+I say Yes because there are 3 pieces and 1 is red.
+Equal parts first, then we can name the fraction.
+You caught Blot!
+Island complete.
+Which one is cut into 4 equal parts?
+Is this chocolate cut into 3 equal parts?
+Which one is cut into 6 equal parts?
+1 of 3 equal parts is one third.
+Colour one fifth of the chocolate.
+Colour one sixth of the pizza.
+1 of 6 equal parts.
+Which picture shows one fifth in red?
+Colour one sixth of the chocolate.
+12 parts in 6 equal groups: each group has 2 parts.
+10 parts in 5 equal groups: each group has 2 parts.
+3 pieces fill the bar, so one piece is one third.
+You said one sixth.
+I say one fifth because 1 slice is red and 5 are not.
+6 pieces fill the bar, so one piece is one sixth.
+Sam ate the red slices.
+What fraction of the pizza did he eat?
+He ate three quarters: three quarters.
+In three quarters, what does the top number count?
+Which bar is one whole?
+four quarters is the whole bar: one whole.
+What fraction of this bar is red?
+Two are red, so it's two fifths, not two thirds.
+4 red out of 5 equal parts: four fifths.
+Colour four sixths of the pizza.
+Learn: counting parts complete
+The top counts the red parts.
+You counted the others.
+Colour two quarters of the pizza.
+How many one third pieces make the whole bar?
+2 red out of 5 equal parts: two fifths.
+Colour three eighths of the chocolate.
+Practice: counting parts complete
+Which is more chocolate: one fifth or two fifths?
+three fifths of the bar is red.
+How much more red makes the whole bar?
+What fraction of the chocolate is red?.
+You said three fifths.
+I say three halves because 3 parts are red and 2 are not.
+Colour nine tenths of the chocolate.
+Challenge: counting parts complete
+Into how many equal jars should we share them?
+How many in each jar?
+The top number tells how many jars you take.
+Learn: fraction of a group complete
+What is one third of 12 sweets?
+What is two quarters of 16 sweets?
+16 into 4 groups is 4 each.
+2 groups: 2 times 4 equals 8.
+Think about sharing them into groups first!
+What is two quarters of 8 sweets?
+8 into 4 groups is 2 each.
+2 groups: 2 times 2 equals 4.
+What is one quarter of 12 sweets?
+12 shared into 4 equal groups is 3 each.
+one quarter is one group: 3.
+10 into 5 groups is 2 each.
+Practice: fraction of a group complete
+That's one group.
+12 into 6 groups is 2 each.
+What is two thirds of 12 sweets?.
+You said 8.
+I say 4 because 12 divided by 3 equals 4.
+How many sweets are in the whole jar?
+4 groups: 4 times 3 equals 12.
+Challenge: fraction of a group complete
+Ali eats one quarter of 12 sweets.
+Zoe eats one third of 12 sweets.
+Who eats more?
+Work it out: one quarter of 12 is 3, and one third of 12 is 4.
+one third of 12 is 4, one quarter of 12 is 3.
+Fewer groups means more in each.
+4 groups: 4 times 4 equals 16.
+Tap five sixths of the 18 sweets.
+18 sweets in 6 equal groups is 3 in each.
+five sixths is 5 groups: 15 sweets.
+What is three quarters of 12 sweets?
+12 into 4 groups is 3 each.
+3 groups: 3 times 3 equals 9.
+two fifths of the bar is red.
+3 more parts: two fifths plus three fifths equals five fifths, the whole bar.
+2 groups are 4, so one group is 2.
+5 groups: 5 times 2 equals 10.
+Colour three fifths of the chocolate.
+3 red out of 6 equal parts: three sixths.
+Colour three fifths of the pizza.
+4 red out of 6 equal parts: four sixths.
+Which is more chocolate: two eighths or five eighths?
+five eighths of the bar is red.
+Colour four tenths of the chocolate.
+18 into 6 groups is 3 each.
+2 groups: 2 times 3 equals 6.
+What is four fifths of 20 sweets?
+20 into 5 groups is 4 each.
+What is three quarters of 8 sweets?
+3 groups: 3 times 2 equals 6.
+three eighths of the bar is red.
+2 groups are 10, so one group is 5.
+MathBlot Plus
+How many jumps does the path have?
+4 equal jumps make 1.
+How big is one jump?
+Each jump is one quarter.
+Where is Hop now?
+Count the jumps, not the marks.
+Where is the frog?
+Each whole is cut into equal jumps.
+3 equal jumps make 1.
+The frog made 1: one third.
+Help the frog land on two quarters.
+Tap the spot.
+Learn: number lines complete
+The frog jumps one sixth each time.
+How many jumps to reach 1?
+6 jumps of one sixth make 1 whole.
+6 equal jumps make 1.
+Help the frog land on two fifths.
+Each jump is one fifth.
+Practice: number lines complete
+Which number line shows quarters?
+Quarters: 4 equal jumps from 0 to 1.
+Where is the frog?.
+You said three quarters.
+I say four fifths because I counted 5 marks and the frog is on the 4th.
+Land the frog on seven quarters.
+It's past 1!
+7 jumps from 0 is seven quarters.
+Help the frog land on five sixths.
+Each jump is one sixth.
+Challenge: number lines complete
+Which has the smallest pieces?
+The more pieces you cut, the smaller each piece.
+Which is smaller: one eighth or one half?
+So one eighth is smaller than one half.
+Which sign goes between one third and one sixth?
+We write it with a sign.
+Bigger number on the bottom means a smaller fraction!
+Which is bigger: one third or one half?
+More pieces means smaller pieces, so one half is bigger.
+Choose the sign: one ninth?
+one fifth
+one fifth is bigger, so one ninth is less than one fifth.
+Learn: comparing complete
+Which is bigger: one seventh or one quarter?
+More pieces means smaller pieces, so one quarter is bigger.
+Choose the sign: one quarter?
+one ninth
+one quarter is bigger, so one quarter is greater than one ninth.
+Frog A jumps one half.
+Frog B jumps one eighth.
+Who goes further in one jump?
+one half is bigger than one eighth: fewer jumps fill the same distance.
+Tap them in order, smallest first.
+More pieces means smaller pieces: the biggest bottom number is the smallest fraction.
+Which is bigger: one seventh or one half?
+Choose the sign: one sixth?
+one eighth
+one sixth is bigger, so one sixth is greater than one eighth.
+Practice: comparing complete
+Which is bigger: one eighth or one quarter?.
+You said one quarter.
+I say one eighth because 8 is bigger than 4.
+More pieces, smaller pieces.
+Which is bigger: one half or one seventh?
+Challenge: comparing complete
+The frog makes two jumps and lands exactly on 1.
+Which two jumps?
+Two quarters only reach one half.
+Two halves make a whole: one half plus one half equals 1.
+Frog A jumps one third.
+Frog B jumps one sixth.
+one third is bigger than one sixth: fewer jumps fill the same distance.
+The frog made 2: two thirds.
+Help the frog land on three quarters.
+Help the frog land on four sixths.
+The frog jumps one third each time.
+3 jumps of one third make 1 whole.
+8 equal jumps make 1.
+Help the frog land on two eighths.
+Each jump is one eighth.
+Land the frog on four thirds.
+Each jump is one third.
+4 jumps from 0 is four thirds.
+one third
+one third is bigger, so one quarter is less than one third.
+Which is bigger: one fifth or one sixth?
+More pieces means smaller pieces, so one fifth is bigger.
+Choose the sign: one seventh?
+one sixth
+one sixth is bigger, so one seventh is less than one sixth.
+Choose the sign: one half?
+one half is bigger, so one half is greater than one sixth.
+Which is bigger: one seventh or one fifth?
+Frog B jumps one fifth.
+one half is bigger than one fifth: fewer jumps fill the same distance.
+Land the frog on five thirds.
+5 jumps from 0 is five thirds.
+Start here
+It finds the best place for you to start, so there are no stars.
+I won't say right or wrong until the end.
+Then we'll look at every answer together.
+Check done!
+Not quite.
+Right.
+What to learn
+Colour five sixths of the chocolate.
+5 of the 6 equal parts.
+How many one quarter pieces make the whole bar?
+Colour three sixths of the chocolate.
+Is this pizza cut into 3 equal parts?
+3 red out of 5 equal parts: three fifths.
+Colour eight tenths of the chocolate.
+Is this chocolate cut into 4 equal parts?
+Times Islands
+What is the quickest way to count these apples?
+Which one matches this picture?
+Blot turns this tray on its side.
+Does the number of apples change?
+No apples were added or eaten!
+How many apples?
+Use the rows, so you don't have to count one by one.
+Learn: rows and columns complete
+How many rows?
+Make a rectangle with exactly 20 apples.
+Use more than 1 row.
+There is more than one way!
+Yes, 5 times 4 equals 20.
+Other ways: 2 times 10, 4 times 5, 10 times 2.
+Practice: rows and columns complete
+Make a rectangle with exactly 36 apples.
+Yes, 6 times 6 equals 36.
+Other ways: 3 times 12, 4 times 9, 9 times 4, 12 times 3.
+Which tray has more apples?.
+You said The same.
+I say Tray B because B has 5 rows and A only has 3.
+The order does not matter.
+Challenge: rows and columns complete
+Which easier part could we start with?
+What is the blue part?
+40 plus 16 equals 56.
+Two easy sums instead of one hard one!
+Tap a line to cut it into two easier parts.
+Good cut.
+Now find both parts and add them.
+Learn: breaking it apart complete
+Use that to find 9 times 7.
+70 minus 7 equals 63.
+Use that to find 8 times 6.
+Double 24 is 48.
+7 times 8 is hard in one go.
+What is 7 times 8?
+Two easy parts add up to the whole: 7 times 8 equals 56.
+Use that to find 9 times 8.
+80 minus 8 equals 72.
+Practice: breaking it apart complete
+Here is my working.
+Tap the line where I went wrong.
+Or am I right?
+Oops, you found it!
+How do we fix that line?
+You caught him, and you fixed it.
+40 plus 24 equals 64.
+8 times 7 is hard in one go.
+What is 8 times 7?
+Two easy parts add up to the whole: 8 times 7 equals 56.
+Use that to find 8 times 8.
+Double 32 is 64.
+30 plus 18 equals 48.
+Challenge: breaking it apart complete
+Make a rectangle with exactly 48 apples.
+Yes, 8 times 6 equals 48.
+Other ways: 4 times 12, 6 times 8, 12 times 4.
+An orchard is a square, 5 times 5.
+The farmer adds 1 more row and 1 more column, so it's a bigger square.
+How many new trees?
+5 on the side, 5 below, and 1 in the corner.
+36 minus 25 equals 11.
+What number am I?
+Use one clue at a time.
+I say Tray B because B has 7 rows and A only has 4.
+Why is that a good cut?
+How many tiles in the yellow part?
+Long multiplication does exactly this.
+Both numbers are cut.
+How many parts?
+Forget one and the answer is wrong.
+It's cut into 2 easy parts.
+How many tiles in the yellow part, 3 times 10?
+Learn: big numbers complete
+Don't work it out exactly.
+It's cut into 4 easy parts.
+How many tiles in the yellow part, 20 times 10?
+Next part: 20 times 2?
+Next part: 6 times 10?
+Next part: 20 times 7?
+Next part: 9 times 10?
+Practice: big numbers complete
+How many tiles in the yellow part, 10 times 10?
+Next part: 4 times 10?
+What did I leave out?
+Next part: 5 times 10?
+Challenge: big numbers complete
+How does every number end?
+What does the tens digit do?
+Add the two digits of each number.
+What do you get every time?
+It works because the tens go up as the ones go down.
+3 and 6 are in the 3 times table.
+Colour the rest, up to 50.
+Watch for a pattern!
+Each one moves one square left in the next row down.
+Which number is in the 9 times table?
+Don't divide: add the digits.
+Learn: number patterns complete
+5 and 10 are in the 5 times table.
+They all end in 5 or 0.
+What comes next?
+Look at how much it grows each time.
+They are square numbers: 2 times 2, 3 times 3, 4 times 4, 5 times 5, then 6 times 6 equals 36.
+Only one of these is in the 5 times table.
+Look at the last digit.
+9 and 18 are in the 9 times table.
+Each one is 10 more, then 1 less, so it slides one square left.
+Which number is in the 3 times table?
+Practice: number patterns complete
+The digits of these add up to 9.
+Does every number in the 9 times table do that?.
+You said No, not always.
+I say Yes, always 9 because all four of these do.
+Odd times odd.
+Is the answer odd, even, or does it depend?.
+You said Always odd.
+I say It depends because there are lots of odd numbers.
+All odd.
+Challenge: number patterns complete
+49 equals 7 times 7, and 4 plus 9 equals 13.
+Is this true always, sometimes or never?
+With an even number of rows, every row has a partner, so the total is even.
+The floor has 4 parts: 400 plus 80 plus 30 plus 6 equals 516.
+32 equals 8 times 4, and 3 plus 2 equals 5.
+How many boats?
+How many boats so everyone goes?
+Same numbers, new question.
+How many full boxes?
+The numbers are the same, but the question changes the answer!
+Each boat holds 4.
+How many boats do we need so everyone goes?
+The last 1 needs a boat too.
+Everyone gets the same.
+How many are left over?
+Learn: sharing and leftovers complete
+Each boat holds 5.
+The last 2 need a boat too.
+How many boxes can we fill completely?
+Each friend gets 6.
+We share some sweets fairly between 5 friends.
+Which number can not be left over?
+If 5 were left, every friend could have one more.
+55 children are waiting.
+Each boat holds 8.
+Practice: sharing and leftovers complete
+What a leftover means depends on the question.
+Each boat holds 8 people.
+It fits exactly.
+Each boat holds 9.
+Challenge: sharing and leftovers complete
+Bigger.
+What is it?
+So multiplying can make a number smaller!
+The ribbon is 12 centimetres.
+What do we multiply by to make it exactly 24 centimetres?
+Multiplying by more than 1 makes it bigger.
+Without working them out: which answer is less than 12?
+three quarters is less than 1, so we get less than one lot of 12: 9.
+Learn: bigger or smaller complete
+The ribbon is 4 centimetres.
+Without working them out: which answer is less than 20?
+three quarters is less than 1, so we get less than one lot of 20: 15.
+We cut a 4 metre ribbon into pieces of half a metre.
+How many pieces?
+Each metre gives 2 pieces, so 4 divided by one half equals 8.
+Dividing made it bigger!
+The ribbon is 8 centimetres.
+What do we multiply by to make it exactly 12 centimetres?
+8 times 1 and one half equals 12.
+8 is in both, but 6 is only in the 2 times table.
+Practice: bigger or smaller complete
+Is the answer bigger or smaller than 10?.
+You said Smaller.
+I say Bigger because multiplying makes numbers bigger.
+Multiplying by less than 1 makes a number smaller.
+Challenge: bigger or smaller complete
+Each boat holds 6 people.
+Two lots are always more than one lot.
+What do we multiply by to make it exactly 2 centimetres?
+8 times one quarter equals 2.
+Multiplying by less than 1 makes it smaller.
+8 times 2 equals 16 is bigger, but 8 times one half equals 4 is smaller.
+0.3 or 0.03: which is bigger?.
+I say The same because a zero is nothing, so it changes nothing.
+Make a rectangle with exactly 30 apples.
+Yes, 6 times 5 equals 30.
+Other ways: 3 times 10, 5 times 6, 10 times 3.
+Use that to find 6 times 9.
+35 plus 14 equals 49.
+An orchard is a square, 6 times 6.
+6 on the side, 6 below, and 1 in the corner.
+49 minus 36 equals 13.
+42 equals 6 times 7, and 4 plus 2 equals 6.
+40 plus 32 equals 72.
+How many tiles in the yellow part, 5 times 10?
+29 times 29 is closest to:
+Next part: 20 times 8?
+Next part: 20 times 4?
+Next part: 2 times 10?
+Only one of these is in the 2 times table.
+They all end in 0, 2, 4, 6 or 8.
+They are square numbers: 3 times 3, 4 times 4, 5 times 5, 6 times 6, then 7 times 7 equals 49.
+Next part: 3 times 10?
+11 children are waiting.
+Each boat holds 3.
+Each friend gets 7.
+Each boat holds 6.
+The last 5 need a boat too.
+The last 3 need a boat too.
+What do we multiply by to make it exactly 4 centimetres?
+8 times one half equals 4.
+We cut a 8 metre ribbon into pieces of half a metre.
+What do we multiply by to make it exactly 3 centimetres?
+12 times one quarter equals 3.
+What do we multiply by to make it exactly 1 centimetre?
+4 times one quarter equals 1.
+We cut a 6 metre ribbon into pieces of half a metre.
+Each metre gives 2 pieces, so 6 divided by one half equals 12.
+No lots of anything is nothing.
+Decimal Islands
+What is one column?
+What is that?
+What decimal is that?
+Which one is it?
+The big square is 1 whole.
+Tap the square or use the buttons.
+Learn: tenths and hundredths complete
+What decimal is shaded?
+100 centimetres is 1 metre.
+Write this length in metres.
+Practice: tenths and hundredths complete
+Challenge: tenths and hundredths complete
+Longer does not mean bigger!
+A zero on the very end changes nothing.
+So which is bigger?
+Learn: comparing decimals complete
+First tap the gap it hides in.
+Yes, it's in there!
+Let's zoom in.
+Type any number between 0.1 and 0.2.
+There are lots!
+0.1 is 0.10 and 0.2 is 0.20, so 0.11, 0.15 and 0.19 all fit.
+There is always another number in between!
+Practice: comparing decimals complete
+Which is bigger?.
+You said 0.5.
+He got it right this time.
+Challenge: comparing decimals complete
+What decimal am I?
+First 1, then 2: 0.12.
+Type any number between 0.8 and 0.9.
+0.8 is 0.80 and 0.9 is 0.90, so 0.81, 0.85 and 0.89 all fit.
+0.8 or 0.08: which is bigger?.
+You said 0.8.
+How do we write that?
+When the points are in line, tenths sit under tenths.
+Add them.
+Keep tenths with tenths.
+equals 1
+Learn: adding decimals complete
+Take away.
+Counting up can help!
+5 is 5.00.
+The points are in line, so tenths sit under tenths.
+You pay with a 10.
+How much change do you get?
+Practice: adding decimals complete
+What went wrong in my sum?
+4 is 4.00.
+Challenge: adding decimals complete
+About how big is that?
+Use the buttons and watch where the digits go.
+Every digit moves 1 place to the right.
+The point stays still.
+The digits move, the point stays.
+Learn: sliding the digits complete
+One sweet costs 0.90.
+What do 3 cost?
+Every digit moves 2 places to the right.
+1000 grams is 1 kilogram.
+Write this in kg.
+Practice: sliding the digits complete
+What is the answer?.
+Add a zero only works for whole numbers.
+Every digit moves 3 places to the left.
+Challenge: sliding the digits complete
+Type any number between 0.5 and 0.6.
+0.5 is 0.50 and 0.6 is 0.60, so 0.51, 0.55 and 0.59 all fit.
+Pens cost 1.25 each.
+How much are 4 pens?
+You pay with a 20.
+How much change?
+How many more pens can you buy with the change?
+4 pens cost 5, so 15 buys 12 more.
+Per cent means out of 100.
+What percent?
+One amount, three names!
+What are the three names for this amount?
+10 percent is 6.
+Learn: percent of a number complete
+Which percent is the same?
+100 divided by 10 equals 10.
+So one tenth equals 10 percent equals 0.1.
+10 percent is 4, and 5 percent is 2.
+Write this decimal as a percent.
+How many out of 100?
+10 percent is 6, and 5 percent is 3.
+Practice: percent of a number complete
+What is 5 percent of 40?
+I say 80 percent of 25 because 80 percent is a bigger percent.
+A handy trick: swap them if the other way is easier!
+What is the whole number?
+Challenge: percent of a number complete
+A jacket costs 80.
+How much comes off?
+To find the percent, compare the rise with...
+Always compare with the start.
+A jacket costs 60.
+It is 50 percent off.
+First: how much money comes off?
+So what is the new price?
+That is 50 percent of the old price.
+Learn: discounts and changes complete
+It is 20 percent off.
+That is 80 percent of the old price.
+Three shops sell the same bag.
+Which is the best deal?
+30 percent off saves 18, one quarter off saves 15, 12 off saves 12.
+A price goes up from 200 to 220.
+What percent is that rise?
+20 out of 200 is 10 percent.
+A jacket costs 200.
+It is 35 percent off.
+That is 65 percent of the old price.
+Practice: discounts and changes complete
+It costs 100, with 10 percent off.
+What is the price now?
+Next day: another 10 percent off the new price of 90.
+What is it now?
+The second 10 percent is taken from a smaller price.
+In total you save 19 out of 100: 19 percent, not 20 percent.
+The new price is 70 minus 21 equals 49.
+A price of 100 goes up 50 percent, then down 50 percent.
+Is it back to 100?.
+You said No, it is less.
+I say Yes, back to 100 because up 50 and down 50 cancel out.
+Same percent, different starting number.
+Challenge: discounts and changes complete
+5 tenths and 50 hundredths are the same amount.
+30 percent off saves 24, one quarter off saves 20, 32 off saves 32.
+The second 20 percent comes off a smaller price, so it is only 36 percent off.
+The new price is 80 minus 16 equals 64.
+It costs 100, with 20 percent off.
+Next day: another 20 percent off the new price of 80.
+The second 20 percent is taken from a smaller price.
+In total you save 36 out of 100: 36 percent, not 40 percent.
+It is 15 percent off.
+That is 85 percent of the old price.
+Shade 0.04 of it.
+0.04 is 4 hundredths: 0 full columns and 4 more small squares.
+0.5 or 0.05: which is bigger?.
+Type any number between 0.6 and 0.7.
+0.6 is 0.60 and 0.7 is 0.70, so 0.61, 0.65 and 0.69 all fit.
+You said 0.6.
+8 is 8.00.
+7 is 7.00.
+Every digit moves 1 place to the left.
+What do 6 cost?
+Every digit moves 2 places to the left.
+First 3, then 6: 0.36.
+100 divided by 5 equals 20.
+So one fifth equals 20 percent equals 0.2.
+100 divided by 2 equals 50.
+So one half equals 50 percent equals 0.5.
+What is 95 percent of 20?
+10 percent is 2, and 5 percent is 1.
+A price goes up from 40 to 50.
+10 out of 40 is 25 percent.
+It is 30 percent off.
+That is 70 percent of the old price.
+It costs 200, with 50 percent off.
+Next day: another 50 percent off the new price of 100.
+The second 50 percent is taken from a smaller price.
+In total you save 150 out of 200: 75 percent, not 100 percent.
+The new price is 90 minus 9 equals 81.
+A price goes up from 20 to 25.
+5 out of 20 is 25 percent.
+25 goes into 100 four times.
+I say Tray B because B has 6 rows and A only has 3.
+0.6 or 0.06: which is bigger?.
+Welcome to my pizza shop!
+I am the best chef in the world.
+Probably.
+How busy shall we be tonight?
+Here they come!
+Every customer wants one slice.
+Coco wants one half of a pizza.
+Drag the cutter, then cut!
+Where would the first cut go?
+Cut one part.
+That one is Hop's size!
+Watch...
+Coco is still hungry.
+That slice was too small.
+Try again!
+Delicious!
+Next, Hop wants one third.
+Yum!
+Next, Bruno wants one sixth.
+One pizza, no crumbs left!
+Those sizes fit together perfectly.
+My side will go DOWN.
+Go on, test me.
+Cut one third for the left side.
+Cut one sixth for the right side.
+Three...
+two...
+one...
+let go!
+WHOA!
+one third is heavier.
+More parts means each part is smaller!
+I am crossing out my rule.
+A rush!
+Six customers and only two pizzas.
+Leave it to me, I have a plan.
+Three slices from each pizza.
+Fair, right?
+Hmm.
+One pizza has a gap and on the other the slices overlap.
+Tap one slice on each pizza to swap them.
+Still too much on the right pizza.
+Try another swap.
+Close!
+Just a bit too much on the right pizza.
+Swap a slice there for one that is only a little smaller.
+Both pizzas are full, with no gap and no overlap!
+So it is not about how many slices.
+It is about how big they are!
+Now it is your turn to run the shop.
+You are the chef!
+7 customers, 2 pizzas.
+Plan who shares a pizza, so nothing is wasted.
+Think first: who can share a pizza?
+Tap anyone to start with them.
+Hop wants one half of a pizza.
+Next, Bruno wants one third.
+You can serve anyone first: tap a customer.
+Lulu wants one quarter of a pizza.
+Next, Penny wants one sixth.
+Penny wants one sixth of a pizza.
+Spot on!
+Next, Rosie wants one third.
+Bruno wants one third of a pizza.
+Perfect slice!
+Rosie wants one third of a pizza.
+Next, Finn wants one quarter.
+Finn wants one quarter of a pizza.
+Oh no!
+Dot needs one sixth, but the pieces left are all too small.
+Which orders fit together in one pizza?
+Tap a happy customer to take a slice back.
+Next, Dot wants one sixth.
+Dot wants one sixth of a pizza.
+Everybody served!
+Ready...
+eat!
+What a night!
+And here is a secret: there is another way to share those pizzas.
+Can you find it?
+Penny wants one half of a pizza.
+Coco wants one quarter of a pizza.
+Next, Hop wants one sixth.
+Pip wants one third of a pizza.
+Hop wants one sixth of a pizza.
+Next, Hop wants one half.
+Which is bigger: three quarters or three sevenths?.
+Which is bigger: two thirds or two sixths?.
+It is all about equal parts.
+Which shape is cut into quarters?.
+Is this chocolate cut into 2 equal parts?
+Colour one quarter of the pizza.
+Which picture shows one quarter in red?
+1 of 8 equal parts is one eighth.
+You said one fifth.
+I say one quarter because 1 slice is red and 4 are not.
+Look carefully: every part is the same size.
+That one has the right number of parts, but they are not the same size.
+We both said Yes because there are 4 slices.
+Hmm, are we right?
+Count all the parts for the bottom number, the red one too.
+Which picture shows one sixth in red?
+That whole is not cut into equal parts, so the red part is not one sixth.
+Are you sure?
+Check his reason with the picture.
+Colour two tenths of the chocolate.
+How many one eighth pieces make the whole bar?
+Count every piece, the red one too.
+The bottom counts all the parts: red and not red.
+Count them all: 8.
+Count them all: 5.
+Which is more chocolate: one sixth or three sixths?
+The pieces are the same size.
+Which one has more of them?
+four sevenths of the bar is red.
+That is the red part.
+Count the parts that are not red yet.
+4 is the number of equal groups.
+How many sweets are in one group?
+24 into 6 groups is 4 each.
+What is one quarter of 8 sweets?
+8 shared into 4 equal groups is 2 each.
+one quarter is one group: 2.
+three fifths means 3 groups.
+You said 6.
+Hmm, maybe we are both wrong.
+two sevenths of the bar is red.
+One more part is not enough.
+Count all the parts that are left.
+Count the jumps from 0, not the marks.
+Help the frog land on two sixths.
+5 equal jumps make 1.
+The frog made 1: one fifth.
+Help the frog land on one eighth.
+That line has 4 jumps, but they are not the same length.
+Quarters need equal jumps.
+We both said four fifths because I counted 5 marks and the frog is on the 4th.
+Which is bigger: one eighth or one fifth?
+Choose the sign: one tenth?
+The open side faces the bigger number.
+Which fraction is bigger?
+one fifth is bigger, so one tenth is less than one fifth.
+Frog B's jumps are small: it needs 8 of them to reach 1.
+Frog A needs only 2.
+one sixth is smaller than one fifth: it has more, smaller pieces.
+Start with the biggest bottom number.
+one quarter
+one quarter is bigger, so one sixth is less than one quarter.
+one third plus one half is five sixths: one sixth short of 1.
+Frog B's jumps are small: it needs 5 of them to reach 1.
+Frog A needs only 3.
+one third is bigger than one fifth: fewer jumps fill the same distance.
+one fifth is smaller than one quarter: it has more, smaller pieces.
+Make a rectangle with exactly 24 apples.
+Yes, 6 times 4 equals 24.
+Other ways: 2 times 12, 3 times 8, 4 times 6, 8 times 3, 12 times 2.
+Which one is the same as 8 times 6?
+Use that to find 9 times 6.
+Take away one whole row of 6, not just 1.
+60 minus 6 equals 54.
+Use that to find 6 times 6.
+3 more rows, and each row has 6.
+So add another 18.
+Double 18 is 36.
+Take away one whole row of 8, not just 1.
+One line is not true.
+Check them one at a time.
+4 more rows, and each row has 6.
+So add another 24.
+35 plus 28 equals 63.
+You said Tray A.
+I say Tray B because B has 6 rows and A only has 4.
+10 is ten times bigger than 1.
+Next part: 10 times 8?
+41 times 29 is closest to:
+We both said Yes, always 9 because all four of these do.
+Try to find one example that works, and one that does not.
+Half a lot is always less than a whole lot.
+That leaves 1 child behind!
+The last box would have only 2, so it isn't full.
+We share some sweets fairly between 6 friends.
+That leaves 6 children behind!
+The last 6 need a boat too.
+The last box would have only 6, so it isn't full.
+Without working them out: which answer is less than 8?
+three quarters is less than 1, so we get less than one lot of 8: 6.
+4 times three quarters equals 3.
+Is the answer bigger or smaller than 8?.
+4 is two 2s, so every lot of 4 is made of 2s.
+The first place after the point is tenths.
+The second is hundredths.
+We both said The same because a zero is nothing, so it changes nothing.
+More digits does not mean bigger.
+First 4, then 8: 0.48.
+10 tenths make 1 whole, so carry it.
+The last digits are in line, but the points are not.
+Tenths would be added to hundredths!
+The digits have to move.
+What do 4 cost?
+5 is how many parts there are.
+one fifth of 100 is 20.
+5 percent is not the same as 5.
+It is 5 out of every 100.
+You cannot just push the two numbers together.
+Cut 100 into equal parts.
+What is 5 percent of 20?
+Dividing by 10 gives 10 percent.
+A jacket costs 20.
+That saves 12.
+Work out what the others save.
+30 percent off saves 12, one quarter off saves 10, 16 off saves 16.
+A price goes up from 50 to 60.
+10 out of 50 is 20 percent.
+You compared with 50.
+Always compare with where it started: 40.
+We both said Yes, back to 100 because up 50 and down 50 cancel out.
+Try it with two or three different numbers.
+0.45 is bigger than 0.4, but 0.45 is smaller than 0.5.
+100 percent is all of it, so 120 percent is more.
+That whole is not cut into equal parts, so the red part is not one quarter.
+Count them all: 6.
+Colour four eighths of the chocolate.
+Which is more chocolate: six eighths or five eighths?
+We both said three halves because 3 parts are red and 2 are not.
+What is one third of 9 sweets?
+That's all the sweets.
+two fifths means 2 groups.
+What is two thirds of 15 sweets?
+two thirds means 2 groups.
+2 groups: 2 times 5 equals 10.
+6 is the number of equal groups.
+30 into 6 groups is 5 each.
+5 groups: 5 times 5 equals 25.
+three quarters means 3 groups.
+Ali eats one third of 12 sweets.
+Zoe eats one quarter of 12 sweets.
+Work it out: one third of 12 is 4, and one quarter of 12 is 3.
+What is two thirds of 9 sweets?
+9 into 3 groups is 3 each.
+four sixths of the bar is red.
+2 more parts: four sixths plus two sixths equals six sixths, the whole bar.
+We both said 4 because 12 divided by 3 equals 4.
+The frog jumps one quarter each time.
+4 jumps of one quarter make 1 whole.
+Help the frog land on three fifths.
+Which is bigger: one sixth or one third?
+More pieces means smaller pieces, so one third is bigger.
+Choose the sign: one eighth?
+one third is bigger, so one eighth is less than one third.
+one quarter is smaller than one half: it has more, smaller pieces.
+Which is bigger: one quarter or one fifth?
+one sixth is bigger, so one eighth is less than one sixth.
+one third is bigger than one eighth: fewer jumps fill the same distance.
+one fifth is smaller than one third: it has more, smaller pieces.
+We both said one eighth because 8 is bigger than 4.
+Take away one whole row of 7, not just 1.
+30 plus 12 equals 42.
+Too big.
+Next part: 20 times 3?
+We share some sweets fairly between 8 friends.
+That leaves 5 children behind!
+Is the answer bigger or smaller than 6?.
+What is the 6 worth?
+Type any number between 0.4 and 0.5.
+0.4 is 0.40 and 0.5 is 0.50, so 0.41, 0.45 and 0.49 all fit.
+0.7 or 0.07: which is bigger?.
+9 is 9.00.
+100 divided by 4 equals 25.
+So one quarter equals 25 percent equals 0.25.
+That saves 30.
+30 percent off saves 36, one quarter off saves 30, 24 off saves 24.
+You said No, it is more.
+It is exactly half.
+That saves 20.
+That whole is not cut into equal parts, so the red part is not one fifth.
+1 of 5 equal parts is one fifth.
+We both said Yes because there are 3 pieces and 1 is red.
+Upside down!
+Colour five tenths of the chocolate.
+Which is more chocolate: six eighths or seven eighths?
+3 is the number of equal groups.
+What is two thirds of 12 sweets?
+Share into 3 groups (the bottom number), then take 2 of them.
+12 into 3 groups is 4 each.
+2 groups are 6, so one group is 3.
+What is two fifths of 15 sweets?
+15 into 5 groups is 3 each.
+Help the frog land on five eighths.
+Help the frog land on six eighths.
+one third is smaller than one half: it has more, smaller pieces.
+one quarter is bigger, so one seventh is less than one quarter.
+Land the frog on six quarters.
+Use that to find 6 times 7.
+Use that to find 9 times 9.
+Take away one whole row of 9, not just 1.
+90 minus 9 equals 81.
+35 plus 21 equals 56.
+Next part: 20 times 6?
+Next part: 8 times 10?
+The floor has 4 parts: 300 plus 120 plus 20 plus 8 equals 448.
+19 times 29 is closest to:
+2 and 4 are in the 2 times table.
+It ends in 7.
+We share some sweets fairly between 4 friends.
+0 left over is fine: it shares exactly.
+If 4 were left, every friend could have one more.
+That leaves 2 children behind!
+The last box would have only 1, so it isn't full.
+What do we multiply by to make it exactly 6 centimetres?
+4 times 1 and one half equals 6.
+Type any number between 0.7 and 0.8.
+0.7 is 0.70 and 0.8 is 0.80, so 0.71, 0.75 and 0.79 all fit.
+Type any number between 0.2 and 0.3.
+0.2 is 0.20 and 0.3 is 0.30, so 0.21, 0.25 and 0.29 all fit.
+What do 5 cost?
+10 tenths make a whole, so that is more than 1.
+What is 95 percent of 80?
+95 percent is not the same as 95.
+It is 95 out of every 100.
+10 percent is 8, and 5 percent is 4.
+It is 10 percent off.
+That is 90 percent of the old price.
+A price goes up from 80 to 100.
+You compared with 100.
+Always compare with where it started: 80.
+20 out of 80 is 25 percent.
+Only when the number is 100.
+10 percent of 50 is 5.
+30 percent off saves 18, one quarter off saves 15, 24 off saves 24.
+Colour seven eighths of the chocolate.
+Colour seven tenths of the chocolate.
+Which is more chocolate: three sixths or five sixths?
+five sevenths of the bar is red.
+two quarters means 2 groups.
+What is two thirds of 6 sweets?
+6 into 3 groups is 2 each.
+two fifths means 2 of 5 equal groups.
+The whole is all 5 groups.
+20 into 4 groups is 5 each.
+3 groups: 3 times 5 equals 15.
+Choose the sign: one fifth?
+one fifth is bigger, so one fifth is greater than one eighth.
+An orchard is a square, 4 times 4.
+4 on the side, 4 below, and 1 in the corner.
+25 minus 16 equals 9.
+35 equals 7 times 5, and 3 plus 5 equals 8.
+Next part: 10 times 2?
+The last box would have only 4, so it isn't full.
+That leaves 3 children behind!
+12 times one half equals 6.
+Look at the squares.
+Type any number between 0.3 and 0.4.
+0.3 is 0.30 and 0.4 is 0.40, so 0.31, 0.35 and 0.39 all fit.
+10 percent is 8.
+What is 15 percent of 80?
+A percent is a part of the number.
+A jacket costs 40.
+It is 25 percent off.
+That is 75 percent of the old price.
+Which is more chocolate: four sixths or five sixths?
+two sixths of the bar is red.
+Help the frog land on four eighths.
+The frog jumps one fifth each time.
+5 jumps of one fifth make 1 whole.
+Choose the sign: one third?
+one third is bigger, so one third is greater than one quarter.
+Which is bigger: one ninth or one quarter?
+one fifth is bigger, so one seventh is less than one fifth.
+Land the frog on five quarters.
+Use that to find 8 times 9.
+4 more rows, and each row has 9.
+So add another 36.
+Double 36 is 72.
+Next part: 7 times 10?
+That leaves 4 children behind!
+The last 4 need a boat too.
+The last box would have only 5, so it isn't full.
+Shade 0.4 of it.
+Shade 0.06 of it.
+0.06 is 6 hundredths: 0 full columns and 6 more small squares.
+6 is 6.00.
+It costs 100, with 50 percent off.
+Next day: another 50 percent off the new price of 50.
+In total you save 75 out of 100: 75 percent, not 100 percent.
+A price goes up from 40 to 60.
+20 out of 40 is 50 percent.
+Colour four sixths of the chocolate.
+four fifths means 4 groups.
+3 groups: 3 times 4 equals 12.
+That's only the part you were told about.
+4 groups: 4 times 2 equals 8.
+What is three fifths of 15 sweets?
+Is this pizza cut into 6 equal parts?
+Help the frog land on four fifths.
+one sixth is bigger, so one sixth is greater than one ninth.
+Frog B's jumps are small: it needs 6 of them to reach 1.
+one eighth is smaller than one third: it has more, smaller pieces.
+Which is bigger: one quarter or one ninth?
+Which one is the same as 8 times 7?
+56 equals 7 times 8, and 5 plus 6 equals 11.
+They are square numbers: 4 times 4, 5 times 5, 6 times 6, 7 times 7, then 8 times 8 equals 64.
+What do we multiply by to make it exactly 18 centimetres?
+12 times 1 and one half equals 18.
+We both said Bigger because multiplying makes numbers bigger.
+One sweet costs 0.60.
+Dividing by 20 is not the way.
+That saves 15.
+Which is more chocolate: three eighths or one eighth?
+What is four fifths of 10 sweets?
+What is two fifths of 25 sweets?
+25 into 5 groups is 5 each.
+Help the frog land on one fifth.
+one quarter is bigger, so one quarter is greater than one sixth.
+one fifth is smaller than one half: it has more, smaller pieces.
+Which is bigger: one fifth or one third?
+one fifth is bigger, so one eighth is less than one fifth.
+one half is bigger than one sixth: fewer jumps fill the same distance.
+Use that to find 6 times 8.
+3 more rows, and each row has 8.
+The last box would have only 3, so it isn't full.
+Each boat holds 7.
+You said 0.7.
+One sweet costs 0.40.
+That whole is not cut into equal parts, so the red part is not one third.
+Which is more chocolate: four fifths or two fifths?
+three sixths of the bar is red.
+What is one quarter of 16 sweets?
+16 shared into 4 equal groups is 4 each.
+one quarter is one group: 4.
+What is two quarters of 20 sweets?
+Help the frog land on three eighths.
+one half is bigger, so one half is greater than one fifth.
+Which is bigger: one ninth or one third?
+one seventh
+one half is bigger, so one half is greater than one seventh.
+We share some sweets fairly between 7 friends.
+That is half of 6.
+Ask: how many halves fit in 6?
+What is 5 percent of 60?
+Colour six tenths of the chocolate.
+Which is more chocolate: four eighths or three eighths?
+What is three fifths of 25 sweets?
+Which is bigger: one half or one third?
+one half is bigger, so one half is greater than one third.
+one third is bigger, so one third is greater than one sixth.
+Use that to find 8 times 7.
+30 percent off saves 24, one quarter off saves 20, 16 off saves 16.
+Which is more chocolate: six eighths or four eighths?
+four eighths of the bar is red.
+two fifths of a jar is 10 sweets.
+Help the frog land on one sixth.
+Which is bigger: one third or one quarter?
+one quarter is bigger, so one quarter is greater than one eighth.
+one quarter is smaller than one third: it has more, smaller pieces.
+one fifth is bigger, so one fifth is greater than one sixth.
+We both said Tray B because B has 6 rows and A only has 4.
+What is the 8 worth?
+100 divided by 4 equals 25, and 3 of those is 75.
+So three quarters equals 75 percent equals 0.75.
+It costs 200, with 20 percent off.
+Next day: another 20 percent off the new price of 160.
+In total you save 72 out of 200: 36 percent, not 40 percent.
+Colour five eighths of the chocolate.
+Which is more chocolate: two fifths or three fifths?
+one half
+one half is bigger, so one fifth is less than one half.
+29 times 11 is closest to:
+How many one sixth pieces make the whole bar?
+Which is more chocolate: four fifths or three fifths?
+six eighths of the bar is red.
+What is three quarters of 16 sweets?
+Which is bigger: one sixth or one fifth?
+one tenth
+one fifth is bigger, so one fifth is greater than one tenth.
+30 plus 24 equals 54.
+Colour two sixths of the chocolate.
+Colour three tenths of the chocolate.
+Compare the biggest and the smallest.
+Good.
+Now, why?
+Now you can explain it.
+Tap the dotted lines to place your knife first.
+Which is more chocolate: four eighths or seven eighths?
+Which is more chocolate: one sixth or two sixths?
+two eighths of the bar is red.
+one sixth is bigger, so one sixth is greater than one seventh.
+Which is more chocolate: three fifths or one fifth?
+How many are left?
+Help the frog land on three sixths.
+Colour two eighths of the chocolate.
+Which is more chocolate: four sixths or two sixths?
+Help the frog land on one quarter.
+one sixth is smaller than one third: it has more, smaller pieces.
+Help the frog land on two thirds.
+4 is how many parts there are.
+one quarter of 100 is 25.
+Colour one third of the pizza.
+What is one third of 6 sweets?
+21 times 19 is closest to:
+13 children are waiting.
+Which is bigger: one fifth or one quarter?
+How many one fifth pieces make the whole bar?
+One piece is only one fifth.
+How many pieces fill the bar?
+one eighth is smaller than one half: it has more, smaller pieces.
+Which is bigger: one quarter or one half?
+one quarter is bigger, so one eighth is less than one quarter.
+Which is bigger: one tenth or one fifth?
+One piece is only one sixth.
+Which is more chocolate: three sixths or two sixths?
+one eighth is smaller than one quarter: it has more, smaller pieces.
+Which is more chocolate: five eighths or seven eighths?
+What is two quarters of 12 sweets?
+one half is bigger, so one quarter is less than one half.
+one quarter is bigger, so one fifth is less than one quarter.
+Which is more chocolate: five sixths or one sixth?
+Which is bigger: one tenth or one quarter?
+Which is more chocolate: two fifths or one fifth?
+Which is bigger: one sixth or one quarter?
+one quarter is bigger, so one quarter is greater than one seventh.
+Which is more chocolate: seven eighths or six eighths?
+one eleventh
+one sixth is bigger, so one sixth is greater than one eleventh.
+Which is more chocolate: three sixths or one sixth?
+one fifth is bigger, so one fifth is greater than one seventh.
+one sixth is smaller than one half: it has more, smaller pieces.
+Which is more chocolate: three fifths or four fifths?
+Which is bigger: one ninth or one fifth?
+one sixth is bigger, so one ninth is less than one sixth.
+one third is bigger, so one seventh is less than one third.
+It is all about unit fractions.
+What fraction is coloured?.
+Which fraction is at point A?.
+One piece is only one eighth.
+one third is bigger, so one fifth is less than one third.
+Which is bigger: one sixth or one half?
+What is the 9 worth?
+Help the frog land on seven eighths.
+one half is bigger, so one half is greater than one quarter.
+Which is more chocolate: five sixths or two sixths?
+Which is bigger: one fifth or one half?
+Which is bigger: one half or one eighth?
+one half is bigger, so one seventh is less than one half.
+Which is more chocolate: three sixths or four sixths?
+Which is bigger: one eighth or one half?
+one sixth is smaller than one quarter: it has more, smaller pieces.
+Which is bigger: one fifth or one eighth?
+Which is more chocolate: one fifth or three fifths?
+Which is more chocolate: two sixths or one sixth?
+Which is more chocolate: four eighths or one eighth?
+one fifth is bigger, so one sixth is less than one fifth.
+Which is bigger: one eleventh or one fifth?
+One piece is only one third.
+Which is more chocolate: four eighths or six eighths?
+three sevenths of the bar is red.
+one third is bigger, so one third is greater than one fifth.
+Colour four fifths of the chocolate.
+Which is more chocolate: one eighth or four eighths?
+Help the frog land on one third.
+Choose the sign: one eleventh?
+one sixth is bigger, so one eleventh is less than one sixth.
+Which is bigger: one fifth or one seventh?
+Colour six eighths of the chocolate.
+Which is more chocolate: three eighths or two eighths?
+Which is bigger: one fifth or one ninth?
+Which is more chocolate: seven eighths or three eighths?
+one sixth is bigger, so one sixth is greater than one tenth.
+Which is bigger: one seventh or one third?
+Which is more chocolate: four fifths or one fifth?
+Which is more chocolate: two sixths or three sixths?
+Which is more chocolate: five sixths or four sixths?
+one eighth is smaller than one fifth: it has more, smaller pieces.
+Colour three quarters of the pizza.
+Which is more chocolate: four sixths or three sixths?
+One group too many.
+Which is bigger: one quarter or one tenth?
+Which is bigger: one eighth or one quarter?
+Which is bigger: one quarter or one third?
+One piece is only one quarter.
+Which is more chocolate: five eighths or six eighths?
+one quarter is bigger, so one quarter is greater than one fifth.
+one third is bigger, so one sixth is less than one third.
+one fifth is bigger, so one fifth is greater than one ninth.
+Which is more chocolate: seven eighths or four eighths?
+one third is bigger, so one third is greater than one eighth.
+Which is more chocolate: seven eighths or five eighths?
+Which is more chocolate: five eighths or four eighths?
+Which is bigger: one fifth or one eleventh?
+one sixth is bigger, so one tenth is less than one sixth.
+Which is more chocolate: one eighth or six eighths?
+one half is bigger, so one third is less than one half.

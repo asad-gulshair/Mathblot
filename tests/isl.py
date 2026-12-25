@@ -64,7 +64,7 @@ with sync_playwright() as p:
         g.wait_for_timeout(100)
     shot('isl_full')
     print(g.evaluate("JSON.stringify(__g.S.isl)"),g.evaluate("__g.ISL.stars()"))
-    [(g.evaluate("()=>document.querySelector('#isl .iic').click()"),g.wait_for_timeout(120)) for _ in range(3)]
+    [(g.evaluate("()=>document.querySelector('#isl .backb').click()"),g.wait_for_timeout(120)) for _ in range(3)]
     print('isl hidden after back:',g.evaluate("document.getElementById('isl').hidden"),'pause',g.evaluate('window.__pause3d'))
     g.evaluate("()=>{for(let i=0;i<20;i++)__g.step(.05);__g.R.render(__g.sc,__g.cam)}");shot('town')
     print('ERR',er)

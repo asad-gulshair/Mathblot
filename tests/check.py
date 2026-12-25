@@ -1,4 +1,4 @@
-"""The 2-minute check: picked answers show, then every answer is explained."""
+"""The 2-minute check without 3D: picked answers show, then every answer is explained."""
 from pathlib import Path
 import http.server,threading,functools,sys
 ROOT=str(Path(__file__).resolve().parent.parent/'dist');OUT=Path(__file__).resolve().parent/'shots';OUT.mkdir(exist_ok=True)
@@ -23,7 +23,7 @@ W,H,P=(1280,800,'K') if len(sys.argv)<2 else (390,844,'J')
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':W,'height':H});er=[];g.set_default_timeout(15000)
     g.on('pageerror',lambda e:er.append(str(e)))
-    g.add_init_script('window.__TEST_NO_LOOP=1');g.route('**/fonts.g*/**',lambda r:r.abort())
+    g.add_init_script('window.__TEST_NO_LOOP=1;window.__TEST_PLAIN_CHECK=1');g.route('**/fonts.g*/**',lambda r:r.abort())
     g.goto(f'http://127.0.0.1:{PORT}/');g.wait_for_timeout(800)
     def shot(n):g.evaluate('()=>{for(let i=0;i<20;i++)__g.step(.05);__g.R.render(__g.sc,__g.cam)}');g.wait_for_timeout(120);g.screenshot(path=f'{OUT}/{P}{n}.png')
     g.click('.lp-hero [data-start]');g.click('[data-v=me]');g.click('[data-v=ns]');g.click('#sgo');g.wait_for_timeout(400);shot('intro')

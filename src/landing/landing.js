@@ -5,7 +5,7 @@ import {loadState} from '../lib/storage.js';
 (()=>{const $h=i=>document.getElementById(i),A=ART,INK=A.INK;
 let saved=loadState()||{};
 const back=!!(saved.who||saved.done||saved.ms);
-/* hero: today's puzzle at three levels. You answer first, then Blot answers, then the reason. */
+/* hero: a puzzle at three levels. You answer first, then find the line where Blot's working breaks, then the reason. */
 const HP=(()=>{const box=$h('hpzb');let lv=0,mine=null,pick=[],gen=0;
  const INKc='#2a1f5c',RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const coinSvg=(v,sz=72)=>`<svg viewBox="0 0 64 64" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="32" cy="34" r="28" fill="${INKc}"/><circle cx="32" cy="31" r="28" fill="${v>=10?'#ffcf33':v>=5?'#dfe6ef':'#e7a24f'}" stroke="${INKc}" stroke-width="4"/><circle cx="32" cy="31" r="19" fill="none" stroke="${INKc}" stroke-width="2" opacity=".3"/><path d="M15 22a19 19 0 0 1 12-9" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/><text x="32" y="${v>=10?40:41}" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="${v>=10?24:26}" fill="${INKc}">${v}</text></svg>`;
@@ -18,25 +18,27 @@ const HP=(()=>{const box=$h('hpzb');let lv=0,mine=null,pick=[],gen=0;
  const tag=(t,c)=>`<svg viewBox="0 0 120 64" class="hpz-tagsvg" aria-hidden="true"><path d="M4 32 26 6h86a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H26Z" fill="${c}" stroke="${INKc}" stroke-width="4" stroke-linejoin="round"/><circle cx="26" cy="32" r="6" fill="#fff" stroke="${INKc}" stroke-width="3"/><text x="72" y="42" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="28" fill="${INKc}">${t}</text></svg>`;
  const jacket=`<svg viewBox="0 0 300 120" class="hpz-pic" role="img" aria-label="A jacket with a price tag of 100, then 20% off, then another 20% off"><g transform="translate(20 6)"><path d="M30 10l22-8 10 12 10-12 22 8 26 30-16 14-10-10v70H28V44L18 54 2 40Z" fill="#7a5cf0" stroke="${INKc}" stroke-width="5" stroke-linejoin="round"/><path d="M62 14v92" stroke="${INKc}" stroke-width="4"/><circle cx="72" cy="50" r="4" fill="#ffcf33"/><circle cx="72" cy="72" r="4" fill="#ffcf33"/></g><g transform="translate(150 10)">${tag('100','#fff').replace('<svg ','<svg x="0" y="0" width="120" height="64" ')}</g><g transform="translate(150 66) rotate(-6)"><rect width="66" height="34" rx="8" fill="#f2503f" stroke="${INKc}" stroke-width="4"/><text x="33" y="24" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#fff">-20%</text></g><g transform="translate(222 70) rotate(5)"><rect width="66" height="34" rx="8" fill="#f2503f" stroke="${INKc}" stroke-width="4"/><text x="33" y="24" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="18" fill="#fff">-20%</text></g></svg>`;
  const P=[
-  {dare:'I can fill my jar with <b>exactly 20</b> using <b>3 coins</b>. Bet you can\'t do it first!',q:'Tap <b>3 coins</b> that add up to <b>20</b>.',kind:'coins',coins:[1,2,5,10],
-   blot:`<b>10 + 10</b>. That's 3 coins!`,
-   ok:a=>a.length===3&&a.reduce((x,y)=>x+y,0)===20,
-   why:'Blot used only 2 coins. With exactly 3 coins, the way to make 20 is <b>10 + 5 + 5</b>.',
-   wrong:a=>a.length!==3?`That's ${a.length} coin${a.length===1?'':'s'}. The puzzle needs exactly 3.`:`Those 3 coins make ${a.reduce((x,y)=>x+y,0)}, not 20.`},
+  {dare:'I can fill my jar with <b>exactly 20</b> using <b>3 coins</b>. Bet you can\'t do it first!',q:'Tap <b>3 coins</b> that add up to <b>20</b>.',kind:'coins',coins:[1,2,5,10],sum:20,
+   lines:['I drop in 10 and 10','10 + 10 = 20','That is 3 coins'],bad:2,
+   why:'10 and 10 is only <b>2 coins</b>. With exactly 3 coins, 20 is <b>10 + 5 + 5</b>.',more:'Now fill a jar with 16',
+   next:{dare:'New jar! <b>Exactly 16</b>, still <b>3 coins</b>. I already have an answer.',q:'Tap <b>3 coins</b> that add up to <b>16</b>.',kind:'coins',coins:[1,2,5,10],sum:16,
+    lines:['I drop in 10, 5 and 2','10 + 5 = 15','15 + 2 = 16'],bad:2,why:'15 + 2 is <b>17</b>, one too many. With exactly 3 coins, 16 is <b>10 + 5 + 1</b>.'},
+   wrong:a=>a.length!==3?`That's ${a.length} coin${a.length===1?'':'s'}. The puzzle needs exactly 3.`:`Those 3 coins make ${a.reduce((x,y)=>x+y,0)}.`},
   {dare:'Both scales balance. I worked out the answer in one second. Can you?',q:'<b>How many triangles</b> balance one circle?',kind:'pick',opts:['3','4','6'],ans:1,
    pic:`<svg viewBox="0 0 440 130" class="hpz-pic" role="img" aria-label="Scale 1: two triangles balance one square. Scale 2: two squares balance one circle.">${scale([tri,tri],[sq],110)}${scale([sq,sq],[ci],330)}</svg>`,
-   blot:'<b>3</b>, because 2 + 1 = 3.',
-   why:'One circle = 2 squares, and each square = 2 triangles. So one circle = <b>4 triangles</b>. Blot added numbers instead of swapping shapes.'},
+   lines:['1 circle = 2 squares','1 square = 2 triangles','So 1 circle = 2 + 1 = 3 triangles'],bad:2,
+   why:'One circle = 2 squares, and each square = 2 triangles. So one circle = <b>4 triangles</b>. I added the numbers instead of swapping the shapes.'},
   {dare:'Two discounts of 20%? Easy. Most grown-ups get this one wrong. Will you?',q:'Price <b>100</b>, then <b>20% off</b>, then <b>another 20% off</b> the new price. What do you pay?',kind:'pick',opts:['60','64','80'],ans:1,pic:jacket,tags:1,
-   blot:'<b>60</b>, because 20% + 20% = 40% off.',
+   lines:['The first 20% off takes away 20','The second 20% off takes away 20 too','So I pay 100 − 40 = 60'],bad:1,
    why:'The first 20% off makes it <b>80</b>. The second 20% is taken from 80, which is 16, so you pay <b>64</b>. That is only 36% off in total, not 40%.'}];
  const face=f=>window.__blot?window.__blot(f):'';
  const stage=(f,t,btns='')=>`<div class="hpz-bub" id="hpzt" aria-live="polite"><p>${t}</p>${btns}</div><span class="hpz-blot bl" data-face="${f}">${face(f)}</span>`;
- function draw(){const p=P[lv];mine=null;pick=[];gen++;box.dataset.k=p.kind;
+ let cur=P[0];
+ function draw(q){const p=cur=q||P[lv];mine=null;pick=[];gen++;box.dataset.k=p.kind;
   box.innerHTML=`<div class="hpz-stage" id="hpzs">${stage('happy',p.dare)}</div><p class="hpz-q">${p.q}</p>${p.pic||''}<div class="hpz-ans" id="hpza"></div>`;
   const A=$h('hpza');
   if(p.kind==='coins'){A.innerHTML=`<div class="hpz-cplay"><div class="hpz-jar" id="hpztr" aria-label="Your jar">${jar([])}<b class="hpz-sum" id="hpzsum">0</b><span class="hpz-dots" id="hpzdots"></span></div><div class="hpz-coins">${p.coins.map(v=>`<button class="hpz-coin" data-v="${v}" aria-label="Add a ${v} coin">${coinSvg(v)}</button>`).join('')}</div></div><div class="hpz-row"><button class="lp-btn hpz-go" id="hpzgo">Beat Blot!</button><button class="lp-btn ghostw sm" id="hpzclr">Empty jar</button></div>`;
-   const tray=bump=>{const t=$h('hpztr');t.querySelector('svg').outerHTML=jar(pick);const s=pick.reduce((x,y)=>x+y,0),e=$h('hpzsum');e.textContent=s;e.classList.toggle('hit',s===20&&pick.length===3);if(bump&&!RM){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
+   const tray=bump=>{const t=$h('hpztr');t.querySelector('svg').outerHTML=jar(pick);const s=pick.reduce((x,y)=>x+y,0),e=$h('hpzsum');e.textContent=s;e.classList.toggle('hit',s===p.sum&&pick.length===3);if(bump&&!RM){e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump')}
     $h('hpzdots').innerHTML=[0,1,2].map(k=>`<i class="${k<pick.length?'on':''}"></i>`).join('')};tray();
    A.querySelectorAll('.hpz-coin').forEach(b=>b.onclick=()=>{if(mine)return;if(pick.length>=3)return say('think','My jar only holds 3 coins! Tap <b>Empty jar</b> to start again.');const v=+b.dataset.v;
     pick.push(v);const g0=gen,done=()=>{if(g0!==gen)return;tray(1);if(pick.length===3&&!mine)say('happy',`Your jar has ${pick.reduce((x,y)=>x+y,0)}. Ready? Press <b>Beat Blot!</b>`)};
@@ -44,21 +46,24 @@ const HP=(()=>{const box=$h('hpzb');let lv=0,mine=null,pick=[],gen=0;
     const an=c.animate([{transform:'translate(0,0) scale(1) rotate(0)'},{transform:`translate(${(j.left+j.width/2-r.left-r.width/2)*.6}px,${j.top-r.top-60}px) scale(.9) rotate(180deg)`,offset:.55},{transform:`translate(${j.left+j.width/2-r.left-r.width/2}px,${j.top+j.height*.55-r.top-r.height/2}px) scale(.6) rotate(360deg)`,opacity:.4}],{duration:420,easing:'cubic-bezier(.3,.7,.4,1)'});an.onfinish=()=>{c.remove();done()};
     b.classList.remove('tap');void b.offsetWidth;b.classList.add('tap')});
    $h('hpzclr').onclick=()=>{if(mine)return;pick=[];tray();say('happy',p.dare)};
-   $h('hpzgo').onclick=()=>{if(mine)return;if(!pick.length)return say('think','Tap coins to drop them in the jar first!');mine=pick.slice();reveal(p.ok(mine),p.ok(mine)?'':p.wrong(mine))}}
+   $h('hpzgo').onclick=()=>{if(mine)return;if(!pick.length)return say('think','Tap coins to drop them in the jar first!');mine=pick.slice();const right=mine.length===3&&mine.reduce((x,y)=>x+y,0)===p.sum;reveal(right,right?'':(p.wrong||P[0].wrong)(mine))}}
   else{A.innerHTML=`<div class="hpz-opts${p.tags?' tags':''}">${p.opts.map((o,k)=>`<button class="hpz-opt" data-k="${k}" aria-label="${o}">${p.tags?tag(o,'#fff'):`<span>${o}</span>${triN()}`}</button>`).join('')}</div>`;
    A.querySelectorAll('.hpz-opt').forEach(b=>b.onclick=()=>{if(mine!=null)return;mine=+b.dataset.k;b.classList.add('me');A.querySelectorAll('.hpz-opt').forEach(x=>x.disabled=true);reveal(mine===p.ans,'')})}}
  function say(f,t,btns=''){$h('hpzs').innerHTML=stage(f,t,btns);const B=$h('hpzs').querySelector('.hpz-blot');if(!RM){B.classList.add('react')}}
  function confetti(){if(RM)return;const s=$h('hpzs'),C=['#ffcf33','#ff6fa5','#36a9e1','#22b08a','#ff8a3c','#7a5cf0'];for(let k=0;k<36;k++){const i=document.createElement('i');i.className='hpz-conf';i.style.cssText=`left:${10+Math.random()*80}%;background:${C[k%6]};--dx:${(Math.random()-.5)*160}px;--r:${Math.random()*720-360}deg;animation-delay:${Math.random()*.15}s;${k%3?'':'border-radius:50%;'}`;s.append(i);setTimeout(()=>i.remove(),1700)}}
- function reveal(right,hint){const p=P[lv];
-  say('proud',`My answer: ${p.blot} <span class="hpz-who">Who is right?</span>`,`<div class="hpz-row hpz-pickw"><button class="hpz-w me" data-w="me"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 1.500l3.200 6.800 7.300.9-5.400 5.100 1.400 7.300L12 18l-6.500 3.600 1.400-7.300L1.500 9.200l7.300-.9Z" fill="#ffcf33" stroke="${INKc}" stroke-width="1.800"/></svg>Me</button><button class="hpz-w" data-w="blot"><span class="bl">${face('happy')}</span>Blot</button></div>`);
-  $h('hpzt').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const saysMe=b.dataset.w==='me';
-   if(p.kind==='pick')$h('hpza').querySelectorAll('.hpz-opt').forEach((x,k)=>x.classList.toggle('right',k===p.ans));
-   const good=right&&saysMe;
-   say(good?'oops':'think',`${good?'<b class="hpz-ok">You beat Blot! You got it, and you caught my mistake.</b>':right?'<b class="hpz-no">You were right, so trust your answer!</b>':`<b class="hpz-no">${hint||'Not quite, and I was wrong too.'}</b>`} ${p.why}`,
-    `<div class="hpz-row"><button class="lp-btn sm" data-start>Play MathBlot free</button><button class="lp-btn sm ghostw" data-x="again">${lv<2?'Try a harder one':'Try again'}</button></div>`);
-   if(good){confetti();const s=$h('hpzs');s.classList.remove('win');void s.offsetWidth;s.classList.add('win')}
+ /* Blot shows his working. The learner taps the line where it breaks, then sees why, then gets a new one. */
+ function reveal(right,hint){const p=cur;
+  say('proud','Here is <b>my</b> working. <span class="hpz-who">Tap the line where I went wrong.</span>',`<div class="hpz-lines">${p.lines.map((l,k)=>`<button class="hpz-ln" data-n="${k}"><i>${k+1}</i><span>${l}</span></button>`).join('')}</div>`);
+  if(p.kind==='pick')$h('hpza').hidden=true;
+  {const H=$h('home'),y=$h('hpzs').getBoundingClientRect().top-84;if(y<0)H.scrollBy({top:y,behavior:RM?'auto':'smooth'})}/* on a phone the working can be above the screen */
+  $h('hpzt').querySelectorAll('.hpz-ln').forEach(b=>b.onclick=()=>{const k=+b.dataset.n;
+   if(k!==p.bad){b.disabled=true;b.classList.add('fine');b.querySelector('span').insertAdjacentHTML('beforeend',k<p.bad?' <em>This line is right.</em>':' <em>It follows from an earlier slip.</em>');return}
+   $h('hpza').hidden=false;if(p.kind==='pick')$h('hpza').querySelectorAll('.hpz-opt').forEach((x,j)=>x.classList.toggle('right',j===p.ans));
+   say(right?'oops':'think',`${right?'<b class="hpz-ok">You beat Blot! Your answer is right, and you found my mistake.</b>':`<b class="hpz-ok">You found my mistake!</b> ${hint?`Your jar needs one more look: ${hint.replace(/^./,m=>m.toLowerCase())}`:'Your own answer slipped too.'}`} ${p.why}`,
+    `<div class="hpz-row"><button class="lp-btn sm" data-x="again">${p.more||(lv<2?'Try a harder one':'Try again')}</button><button class="lp-btn sm ghostw" data-start>Play MathBlot free</button></div>`);
+   if(right){confetti();const s=$h('hpzs');s.classList.remove('win');void s.offsetWidth;s.classList.add('win')}
    $h('hpzt').querySelector('[data-start]').addEventListener('click',e=>open_(e));
-   $h('hpzt').querySelector('[data-x=again]').onclick=()=>{if(lv<2)setLv(lv+1);else draw()}})}
+   $h('hpzt').querySelector('[data-x=again]').onclick=()=>{if(p.next)draw(p.next);else if(lv<2)setLv(lv+1);else draw()}})}
  function setLv(n){lv=n;document.querySelectorAll('#hpz .hpz-lv button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.l===n));draw()}
  document.querySelectorAll('#hpz .hpz-lv button').forEach(b=>b.onclick=()=>setLv(+b.dataset.l));
  draw();return{setLv}})();
@@ -78,12 +83,12 @@ $h('chocbar').addEventListener('click',e=>{const g=e.target.closest('[data-k]');
 const chk=()=>{if(done)return;const p=cut.size+1;tries++;
  if(p!==3)return say(p===1?'Place your knife on the dotted lines first.':`You made ${p} pieces. We need 3.`,'no','think');
  if(![...cut].every(q=>q%4===0))return say(tries>1?'Count the squares in each piece. 12 squares shared by 3 pieces: how many each?':'3 pieces, but are they the same size? Count the squares.','no','think');
- done=true;draw();say('Perfect! Every piece has 4 squares, so each one is <b>one third</b>. That\'s the kind of thinking you do on every island.','ok','proud');$h('chocgo').textContent='Play the islands';$h('chocgo').onclick=e=>open_(e)};$h('chocgo').onclick=chk;
+ done=true;draw();say('Perfect! Every piece has 4 squares, so each one is <b>one third</b>. Cutting fairly is where Pizza Island starts.','ok','proud');$h('chocgo').textContent='Play the islands';$h('chocgo').onclick=e=>open_(e)};$h('chocgo').onclick=chk;
 $h('chocreset').onclick=()=>{cut.clear();done=false;tries=0;draw();say('Take your time. Count the squares!');$h('chocgo').textContent='Check my cuts';$h('chocgo').onclick=chk};
 draw();
 let open_=()=>{};window.__lpOpen=f=>open_=f;
 /* returning players */
-if(back){$h('newacts').hidden=true;$h('backacts').hidden=false;$h('cont').hidden=false;
+if(back){$h('newacts').hidden=true;$h('backacts').hidden=false;$h('cont').hidden=false;document.querySelector('#home .lp-nav [data-start]').hidden=true;/* one main button in the bar */
  const n=Object.values((saved.isl||{}).n||{}).reduce((a,b)=>a+(b|0),0);$h('prog').innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 1.500l3.200 6.800 7.300.9-5.400 5.100 1.400 7.300L12 18l-6.500 3.600 1.400-7.300L1.500 9.200l7.300-.9Z" fill="#ffcf33" stroke="${INK}" stroke-width="1.600"/></svg>${n} stars so far`}
 const goOn=()=>{$h('home').hidden=true;if(window.__toIslands)window.__toIslands()};
 $h('cont').onclick=goOn;$h('cont2').onclick=goOn;
@@ -105,7 +110,7 @@ $h('home').addEventListener('scroll',()=>document.querySelector('#home .lp-nav')
   if(t<L)return say(`Not full yet: you have ${t} of 12 twelfths. ${tries>1?'Try adding a bigger piece and swapping a small one.':'What piece is missing?'}`,'no');
   if(t>L)return say(`That's more than one whole: ${t} twelfths. Take a piece away.`,'no');
   done=true;draw();const w=[...sel].sort((a,b)=>a-b).map(i=>F(1,P[i][1])).join(' + ');
-  say(`Exactly one whole: ${w} = 1. ${sel.size===3&&sel.has(0)&&sel.has(1)&&sel.has(3)?'There is another way too!':'Nice: there is more than one way.'} Puzzles like this are on every island.`,'ok','proud');$h('wgo').textContent='Play the islands'};
+  say(`Exactly one whole: ${w} = 1. ${sel.size===3&&sel.has(0)&&sel.has(1)&&sel.has(3)?'There is another way too!':'Nice: there is more than one way.'}`,'ok','proud');$h('wgo').textContent='Play the islands'};
  $h('wreset').onclick=()=>{sel.clear();done=false;tries=0;draw();say('Hint: think about what each piece is in sixths, or twelfths.');$h('wgo').textContent='Check'};
  draw()})();
 })();

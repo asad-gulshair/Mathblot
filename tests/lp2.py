@@ -40,5 +40,5 @@ with sync_playwright() as p:
     g.click('[data-v=me]');g.click('[data-v=adv]');g.click('#sgo');g.wait_for_timeout(500);print('home hidden after start',g.evaluate("document.getElementById('home').hidden"))
     g.reload();g.wait_for_timeout(1000);print('home shown on return',not g.evaluate("document.getElementById('home').hidden"));g.evaluate("document.querySelector('#home').scrollTop=0");g.screenshot(path=f'{OUT}/{P}r0.png')
     g.click('#cont2');g.wait_for_timeout(400);print('islands open',not g.evaluate("document.getElementById('isl').hidden"));g.screenshot(path=f'{OUT}/{P}r1.png')
-    g.evaluate("()=>document.querySelectorAll('#isl .ihead .iic')[0].click()");g.wait_for_timeout(300);print('home again',not g.evaluate("document.getElementById('home').hidden"))
+    g.evaluate("()=>document.querySelectorAll('#isl .ihead .backb')[0].click()");g.wait_for_timeout(300);print('home again',not g.evaluate("document.getElementById('home').hidden"))
     print('err',er);b.close()

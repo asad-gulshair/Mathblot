@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');
   if (command === 'build' && !env.VITE_CONTACT_EMAIL) {
-    throw new Error('Set VITE_CONTACT_EMAIL in .env (or in Vercel settings): the privacy and terms pages show it.');
+    throw new Error('Set VITE_CONTACT_EMAIL in .env (or in Cloudflare build settings): the privacy and terms pages show it.');
   }
   return {
   // relative paths only for the single-folder preview build; the real site uses '/'

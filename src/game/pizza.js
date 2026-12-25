@@ -20,12 +20,12 @@ export function canServe(orders, left) {
 }
 const planKey = pz => pz.map(p => p.parts.map(x => x.u).sort((a, b) => b - a).join('+')).sort().join('|');
 
-export function startPizza({ root, saved, SFX, speak, blot, frac, close, done, onOrder, closeIcon }) {
+export function startPizza({ root, saved, SFX, speak, blot, frac, close, done, onOrder, backIcon }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const rnd = (a, b) => a + Math.random() * (b - a), lin = c => new T.Color(c).convertSRGBToLinear();
   root.hidden = false; root.className = 'iv-pizza'; root.onclick = null; root.scrollTop = 0; window.__pause3d = 1;
   root.innerHTML = `<div class="pz-stage"></div><div class="pz-over"></div>
-   <div class="pz-head"><button class="iic" data-pz="x" aria-label="Stop and go back">${closeIcon}</button><div class="pz-goal"><b></b><span></span></div><div class="pz-tips" aria-label="Tips earned"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffcf33" stroke="${INK}" stroke-width="2.5"/><circle cx="12" cy="12" r="5.500" fill="none" stroke="${INK}" stroke-width="1.8"/></svg><b>0</b></div></div>
+   <div class="pz-head"><button class="backb" data-pz="x" aria-label="Stop and go back">${backIcon}<span>Back</span></button><div class="pz-goal"><b></b><span></span></div><div class="pz-tips" aria-label="Tips earned"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#ffcf33" stroke="${INK}" stroke-width="2.5"/><circle cx="12" cy="12" r="5.500" fill="none" stroke="${INK}" stroke-width="1.8"/></svg><b>0</b></div></div>
    <div class="pz-foot"><div class="pz-talk"><div class="pz-face"></div><p aria-live="polite"></p></div><div class="pz-btns"></div></div>`;
   const q = s => root.querySelector(s), stage = q('.pz-stage'), over = q('.pz-over');
   const ren = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -102,7 +102,7 @@ export function startPizza({ root, saved, SFX, speak, blot, frac, close, done, o
 
   /* ---------- state and screen parts ---------- */
   let cust = [], pz = [], act = 0, sel = -1, cut = 1, mode = '', busy = false, tips = 0, miss = 0, helped = false, stuckN = 0, lv = saved.lv, undo = [], label = [], scale = null, firstPlan = '', want = '', portrait = false, fxKeys = [];
-  const say = (t, btns = [], face = 'happy') => { q('.pz-face').innerHTML = blot(face); q('.pz-talk p').innerHTML = t; buttons(btns); speak(t.replace(/<span class="if"><u>(.*?)<\/u><u>(.*?)<\/u><\/span>/g, ' $1 over $2 ')) };
+  const say = (t, btns = [], face = 'happy') => { q('.pz-face').innerHTML = blot(face); q('.pz-talk p').innerHTML = t; buttons(btns); speak(t); q('.pz-talk p').onclick = () => speak(t, { again: true }) };
   const buttons = b => { const e = q('.pz-btns'); e.innerHTML = b.map((x, i) => `<button data-b="${i}" class="${x[2] || ''}"${x[3] ? ` aria-label="${x[3]}"` : ''}>${x[0]}</button>`).join(''); e.querySelectorAll('button').forEach((x, i) => { x.onclick = () => { if (!dead) b[i][1]() } }) };
   const goal = (t, s = '') => { q('.pz-goal b').textContent = t; q('.pz-goal span').textContent = s };
   const fr = u => frac(1, U / u), tip = n => { tips += n; const e = q('.pz-tips'); e.querySelector('b').textContent = tips; e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); SFX.coin() };
@@ -218,7 +218,7 @@ export function startPizza({ root, saved, SFX, speak, blot, frac, close, done, o
   /* slower device: first fewer pixels, then no shadows */
   let slow = 0, seen = 0, tier = 0; const pace = dt => { if (tier > 1 || ++seen < 20) return; slow += dt; if (seen < 80) return; if (slow / 60 > .03) { tier++; if (tier === 1) ren.setPixelRatio(1); else { ren.shadowMap.enabled = false; key.castShadow = false } fit() } seen = 20 - 1; slow = 0 };
   const onSize = () => fit(), esc = e => { if (e.key === 'Escape') leave() }; addEventListener('resize', onSize); addEventListener('keydown', esc);
-  function stop() { if (dead) return; dead = true; cancelAnimationFrame(raf); removeEventListener('resize', onSize); removeEventListener('keydown', esc); tw = []; sc.traverse(o => { o.geometry && o.geometry.dispose() }); Object.values(mats).forEach(m => m.dispose()); ren.dispose(); ren.forceContextLoss && ren.forceContextLoss(); try { speechSynthesis.cancel() } catch (e) { /* no voice on this device */ } window.__pz = null }
+  function stop() { if (dead) return; dead = true; cancelAnimationFrame(raf); removeEventListener('resize', onSize); removeEventListener('keydown', esc); tw = []; sc.traverse(o => { o.geometry && o.geometry.dispose() }); Object.values(mats).forEach(m => m.dispose()); ren.dispose(); ren.forceContextLoss && ren.forceContextLoss(); speak(''); window.__pz = null }
   const leave = () => { SFX.tap(); stop(); close(false) }; q('[data-pz=x]').onclick = leave;
   fit(); open(); if (!window.__TEST_NO_LOOP) raf = requestAnimationFrame(frame); else step(.016);
   window.__pz = { step, get s() { return { mode, busy, sel, cut, act, lv, miss, helped, tips, left: pz.map(left), sums: pz.map(sum), orders: cust.map(c => [c.u, c.ok]), calls: ren.info.render.calls, at: (() => { const w = pz[act].g.localToWorld(new T.Vector3(1.2, .2, 0)).project(cam); return [(w.x + 1) / 2 * stage.clientWidth, (1 - w.y) / 2 * stage.clientHeight] })(), tweens: tw.length, stuckN } }, setCut, doCut, pick, use, pickPart, act1, act2, act3, shift, stop };
