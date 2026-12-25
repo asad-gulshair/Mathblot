@@ -1,6 +1,8 @@
 /* Fraction Islands: the island map, Island 1 content and the activity runner.
    The game passes in what it shares (saved state, sounds, Blot's face, voice...). */
 import {ART} from '../landing/art.js';
+import {addAnswer,levelOf,describe,addChance,habitOf} from './mastery.js';
+import {MISTAKES,untag,codesIn} from './mistakes.js';
 import {createTimes} from './times.js';
 import {createDecimals} from './decimals.js';
 
@@ -14,17 +16,21 @@ if(!Array.isArray(S.isl.got))S.isl.got=[];
 if(!S.isl.att||typeof S.isl.att!=='object')S.isl.att={};
 if(!Array.isArray(S.isl.log))S.isl.log=[];
 if(!S.isl.ev||typeof S.isl.ev!=='object')S.isl.ev={};
+if(!S.isl.mis||typeof S.isl.mis!=='object')S.isl.mis={};
 /* first answers by day and chapter: att["2026-12-20"]["2.1"]=[right,total]; kept for 60 days */
-/* evidence per skill: ev["1.0"]={r:[days right first time],f:[formats right],n:first-time rights,l:'r'|'w' last result,d:last day} */
-function evidence(k,right,fmt){const E=S.isl.ev,e=E[k]||(E[k]={r:[],f:[],n:0,l:'',d:''}),d=today();
+/* evidence per skill: ev["1.0"]={h:[last 12 first answers], u:'day first understood', and from older versions r,f,n,l,d}. The rule is in mastery.js */
+function evidence(k,right,fmt,apply){const E=S.isl.ev,e=E[k]||(E[k]={r:[],f:[],n:0,l:'',d:''}),d=today();addAnswer(e,{d,right,fmt,apply});
  if(right){if(!e.r.includes(d))e.r=[...e.r,d].slice(-20);if(fmt&&!e.f.includes(fmt))e.f=[...e.f,fmt];e.n++}e.l=right?'r':'w';e.d=d}
-/* new, practising, understood (right first time on 2 days, in 2 formats or 5 times), review (understood, then wrong) */
+/* Blot's mistakes: mis["M4"] = chances to fall for it, and what happened. fooled = codes the learner fell for */
+function mistakes(codes,fooled,right){const M=S.isl.mis,d=today();for(const c of new Set([...codes,...fooled])){if(!MISTAKES[c])continue;if(fooled.has(c))M[c]=addChance(M[c],{d,avoided:false});else if(right)M[c]=addChance(M[c],{d,avoided:true})}}
+/* new, started, practising, improving, understood, review */
 const daysAgo=d=>d?Math.round((Date.parse(today())-Date.parse(d))/864e5):99;
-function skill(k){const e=S.isl.ev[k];if(!e)return'new';const ok=e.r.length>=2&&(e.f.length>=2||e.n>=5);return ok?(e.l==='w'?'review':'understood'):'practising'}
-function skills(){return ISLANDS.filter(x=>x.built&&isOpen(ISLANDS.indexOf(x))).flatMap(x=>[0,1].map(c=>{const k=`${x.id}.${c}`;return{k,i:x.id,c,name:chapName(k),s:skill(k),e:S.isl.ev[k]}}))}
-/* one skill to review: wrong after being understood, or understood and last seen 2+ days ago */
-function due(){const L=skills().filter(x=>x.s==='review'||(x.s==='understood'&&daysAgo(x.e.d)>=2));return L.sort((a,b)=>(a.s==='review'?0:1)-(b.s==='review'?0:1)||daysAgo(b.e.d)-daysAgo(a.e.d))[0]||null}
-function record(i,ch,right,fmt){if(ch<2)evidence(`${i}.${ch}`,right,fmt);const d=today(),A=S.isl.att;(A[d]=A[d]||{});const k=`${i}.${ch}`,v=A[d][k]||[0,0];v[0]+=right?1:0;v[1]++;A[d][k]=v;
+const skill=k=>levelOf(S.isl.ev[k]);
+function skills(){return ISLANDS.filter(x=>x.built&&isOpen(ISLANDS.indexOf(x))).flatMap(x=>[0,1].map(c=>{const k=`${x.id}.${c}`;return{k,i:x.id,c,name:chapName(k),s:skill(k),e:S.isl.ev[k],...describe(S.isl.ev[k])}}))}
+/* one skill to come back to: slipping, then nearly there but only seen on earlier days, then understood 2+ days ago */
+function due(){const rank=x=>{const n=daysAgo(x.e?.d);return x.s==='review'?0:x.s==='improving'&&n>=1?1:x.s==='understood'&&n>=2?2:9};
+ return skills().filter(x=>rank(x)<9).sort((a,b)=>rank(a)-rank(b)||daysAgo(b.e.d)-daysAgo(a.e.d))[0]||null}
+function record(i,ch,right,fmt,apply){if(ch<2)evidence(`${i}.${ch}`,right,fmt,apply);const d=today(),A=S.isl.att;(A[d]=A[d]||{});const k=`${i}.${ch}`,v=A[d][k]||[0,0];v[0]+=right?1:0;v[1]++;A[d][k]=v;
  const keys=Object.keys(A).sort();while(keys.length>60)delete A[keys.shift()]}
 const ISLANDS=[
  {id:1,name:'Pizza Island',ch:[1,2],col:'#ff8a3c',land:'#ffd29a',built:1},
@@ -118,7 +124,7 @@ function hub(){const rv=due(),nx=nextUp(),fresh=!total(),m=S.isl.mix;back=goHome
  show(`<div class="ihead"><button data-a="0" class="iic" aria-label="MathBlot home page">${HOME}</button><h1>${S.name?`Hi ${String(S.name).replace(/[<>&"]/g,'')}`:'What to learn'}</h1><span class="ipill">${star(1,22)} ${total()}</span>${acct(1)}</div>
  <div class="hub">
  ${nx?`<section class="hnext"><span class="hblot">${blot('happy')}</span><div><small>${fresh?'Start here':'Next for you'}</small><h2>${title(nx.x.id,NODES[nx.k])}</h2><p>${nx.x.name}, step ${nx.k+1} of 8</p></div><button class="hgo" data-a="2">${fresh?'Start':'Continue'}</button></section>`:''}
- ${rv?`<div class="irevbar"><span>${blot('think')}</span><p>Blot thinks you may have forgotten <b>${CHAP[rv.i][rv.c]}</b>. Prove him wrong?</p><button data-a="3" class="irev">Quick review: 3 questions</button></div>`:''}
+ ${rv?`<div class="irevbar"><span>${blot('think')}</span><p>${rv.s==='improving'?`You nearly have <b>${CHAP[rv.i][rv.c]}</b>. Show Blot once more?`:`Blot thinks you may have forgotten <b>${CHAP[rv.i][rv.c]}</b>. Prove him wrong?`}</p><button data-a="3" class="irev">Quick review: 3 questions</button></div>`:''}
  <h3>Foundations</h3><div class="hgrid">${card('frac',4)}${card('mul',5)}${card('dec',10)}</div>
  <h3>Reasoning</h3><div class="hgrid"><button class="hcard" data-a="6"><span class="hart one">${blot('oops')}</span><span class="htx"><b>Catch Blot</b><small>5 mixed puzzles. Blot shows his thinking: find the flaw. Careful, sometimes he is right!</small><small>${m?`Best: ${m.best} of 5 first time`:'New every time'}</small></span></button></div>
  <p class="hsoon">Being built next: <b>patterns and sequences</b>, then algebra, graphs and probability.</p>
@@ -179,7 +185,7 @@ function pizzaNight(i,k){const P=S.isl.pizza&&typeof S.isl.pizza==='object'?S.is
  const old=()=>run(i,k,0,0,1);if(document.body.classList.contains('no3d'))return old();
  let left=0,first=0;back=()=>{left=1;islandScreen(i)};show(`<div class="iload"><div class="iface">${blot('happy')}</div><p>Heating the oven...</p></div>`,[],'iv-act');
  import('./pizza.js').then(m=>{if(left)return;first=!done(i);m.startPizza({root,SFX,speak,blot,frac:F,closeIcon:CLOSE,saved:{lv:P.lv||(S.lvl==='beg'||S.lvl==='ns'||!S.lvl?'easy':S.lvl==='adv'?'hard':'mid'),deco:[...P.deco],rule:r=>{if(!P.rules.includes(r)){P.rules.push(r);save()}}},
-  onOrder:right=>record(i,1,right,'cut'),
+  onOrder:right=>record(i,1,right,'cut',1),
   done:r=>{P.n=(P.n|0)+1;P.lv=r.alone?r.lv==='easy'?'mid':'hard':r.lv;if(r.alone)P.alone=(P.alone|0)+1;if(r.two)P.two=(P.two|0)+1;if(r.deco&&!P.deco.includes(r.deco))P.deco.push(r.deco);setSt(i,n.id,r.stars);S.isl.log=[...S.isl.log,{d:today(),i,n:n.id,s:r.stars}].slice(-200);mark();if(typeof S.ms==='number')S.ms+=r.stars;save()},
   close:won=>won&&first?reward(i):islandScreen(i)})}).catch(e=>{console.warn('Pizza Night could not start, using the Boss Hunt.',e);if(!left)old()})}
 function run(i,k,rev=0,mix=0,plain=0){if(i===1&&!rev&&!mix&&!plain&&NODES[k].id==='boss')return pizzaNight(i,k);const n=mix?{id:'mix',k:'puzzle',ch:2,t:'Catch Blot'}:NODES[k],set=mix?{items:mixSet}:CONTENT[i][n.id];let idx=0,miss=0,clean=0,d=rev?2:n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=rev?Math.min(3,set.count||items.length):set.count||items.length;
@@ -192,18 +198,26 @@ function run(i,k,rev=0,mix=0,plain=0){if(i===1&&!rev&&!mix&&!plain&&NODES[k].id=
  /* the last thing asked stays on screen under a hint, so nobody has to remember the question */
  let asked='';const api={say:(f,t,b)=>{asked=t.replace(/<br><small>.*?<\/small>/,'');say_(f,t,b)},next:()=>next(),
   ok:(praise)=>{SFX.win();const p=praise||any(['Yes! Well thought.','Exactly right.','You got it.','Great thinking!']);say_('proud',p+(cur&&cur.why?' '+cur.why:''),[[idx+1<N?'Next':'Finish',next,'go']]);cur&&cur.lock&&cur.lock()},
-  no:(msg,face='think')=>{miss++;cur.tries=(cur.tries||0)+1;d=Math.max(1,d-1);if(cur.tries>=2&&cur.reveal){SFX.sad();cur.reveal();say_('think',(msg?msg+' ':'')+(cur.answer||'Here is the answer.'),[[idx+1<N?'Next':'Finish',next,'go']]);cur.lock&&cur.lock();return}say_(face,(msg||'Not quite. Look again.')+(asked?`<small class="iasked">${asked}</small>`:''),cur.again||[])},
+  /* nothing was answered yet, so it is not a wrong answer */
+  nudge:t=>say_('think',t+(asked?`<small class="iasked">${asked}</small>`:''),cur.again||[]),
+  /* the learner fell for this mistake of Blot's */
+  fool:c=>{c&&cur.fooled.add(c)},
+  no:(tagged,face='think')=>{const[code,msg]=untag(tagged);api.fool(code);miss++;cur.tries=(cur.tries||0)+1;d=Math.max(1,d-1);if(cur.tries>=2&&cur.reveal){SFX.sad();cur.reveal();say_('think',(msg?msg+' ':'')+(cur.answer||'Here is the answer.'),[[idx+1<N?'Next':'Finish',next,'go']]);cur.lock&&cur.lock();return}say_(face,(msg||'Not quite. Look again.')+(asked?`<small class="iasked">${asked}</small>`:''),cur.again||[])},
   btns:b=>{root.querySelector('#ibs').innerHTML=b.map((x,q)=>`<button data-a="${q}" class="${x[2]||''}">${x[0]}</button>`).join('');bind(b.map(x=>x[1]))},
   work:()=>root.querySelector('#iw')};
- const next=()=>{if(n.k!=='learn'&&!mix)record(i,n.ch,!cur.tries,cur.fmt);if(mix&&!cur.tries)clean++;if(!cur.tries&&n.k!=='learn')d=Math.min(3,d+1);idx++;if(idx>=N)return finish();if(set.count){items=set.items(d)}mount()};
- const mount=()=>{frame();root.querySelector('[data-x=close]').onclick=()=>{SFX.tap();back()};cur=(set.count?items[idx%items.length]:items[idx]);if(typeof cur==='function')cur=cur(d);cur.tries=0;cur.mount(api);window.__icur=cur};
+ const next=()=>{const first=!cur.tries&&!cur.slip;if(n.k!=='learn'){mistakes(cur.codes||[],cur.fooled,first);if(!mix)record(i,n.ch,first,cur.fmt,rev||n.k==='challenge')}if(mix&&first)clean++;if(first&&n.k!=='learn')d=Math.min(3,d+1);idx++;if(idx>=N)return finish();if(set.count){items=set.items(d)}mount()};
+ const mount=()=>{frame();root.querySelector('[data-x=close]').onclick=()=>{SFX.tap();back()};cur=(set.count?items[idx%items.length]:items[idx]);if(typeof cur==='function')cur=cur(d);cur.tries=0;cur.slip=0;cur.fooled=new Set;cur.mount(api);window.__icur=cur};
  const finish=()=>{if(mix){mark();SFX.win();const o=S.isl.mix||{n:0,best:0};S.isl.mix={n:o.n+1,best:Math.max(o.best,clean)};save();show(`<div class="idone"><div class="ibig">${blot(clean>=4?'oops':'happy')}</div><h2>${clean} of 5 first time</h2><p>${clean===5?'Perfect. Blot could not trick you once!':clean>=3?'Sharp eyes. He only got away with a few.':'Blot was tricky today. Reading every line slowly is the secret.'}</p><div class="irow"><button data-a="0" class="go">Another 5</button><button data-a="1">All topics</button></div></div>`,[()=>run(0,0,0,1),hub],'iv-done');return}
-  if(rev){mark();SFX.win();const sk=skill(`${i}.${n.ch}`);show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>Review done</h2><p>${CHAP[i][n.ch].replace(/^./,m=>m.toUpperCase())}: ${N-miss>=N?'all right first time. Still solid!':sk==='review'?'a few slips. Blot will bring it back in a day or two.':'good refresh.'}</p><div class="irow"><button data-a="0" class="go">Continue</button></div></div>`,[hub],'iv-done');return}
+  if(rev){mark();SFX.win();const sk=skill(`${i}.${n.ch}`);show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>Review done</h2><p>${CHAP[i][n.ch].replace(/^./,m=>m.toUpperCase())}: ${sk==='review'?'a few slips. Blot will bring it back in a day or two.':miss?'good refresh.':'all right first time!'}</p>${meter(`${i}.${n.ch}`)}<div class="irow"><button data-a="0" class="go">Continue</button></div></div>`,[hub],'iv-done');return}
   const s=n.k==='learn'?3:miss===0?3:miss<=2?2:1;const was=stars(i);setSt(i,n.id,s);S.isl.log=[...S.isl.log,{d:today(),i,n:n.id,s}].slice(-200);mark();if(typeof S.ms==='number'){S.ms+=s;save()}
   if(boss)return reward(i);
   const built=(BUILD[i]||[]).find(([,id])=>id===n.id);SFX.win();
-  show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>${title(i,n)}</h2>${stars3(s,48)}<p>${s===3?'Perfect!':s===2?'Great work!':'Done! Try again later for 3 stars.'}</p>${built?`<div class="inew">New on ${byId(i).name}: <b>${built[0]}</b></div>`:''}<div class="irow"><button data-a="0" class="go">Continue</button>${s<3&&n.k!=='learn'?'<button data-a="1">Try again</button>':''}</div></div>`,[()=>islandScreen(i),()=>run(i,k)],'iv-done');speak(title(i,n)+' complete')};
+  show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>${title(i,n)}</h2>${stars3(s,48)}<p>${s===3?'Perfect!':s===2?'Great work!':'Done! Try again later for 3 stars.'}</p>${n.ch<2&&n.k!=='learn'?meter(`${i}.${n.ch}`):''}${built?`<div class="inew">New on ${byId(i).name}: <b>${built[0]}</b></div>`:''}<div class="irow"><button data-a="0" class="go">Continue</button>${s<3&&n.k!=='learn'?'<button data-a="1">Try again</button>':''}</div></div>`,[()=>islandScreen(i),()=>run(i,k)],'iv-done');speak(title(i,n)+' complete')};
  mount()}
+/* how well this idea is understood, shown after a stop: four steps, and what helps next */
+const LEVELS=['started','practising','improving','understood'],LEVEL_KID={started:'Just started',practising:'Practising',improving:'Getting stronger',understood:'Understood',review:'Needs another look'};
+const NEXT_KID={'more practice':'A bit more practice will do it.','the same again on another day':'Come back tomorrow and show it again.','a Challenge stop':'Try the Challenge stop next.','a different kind of puzzle':'Try it in a different kind of puzzle.','a short review':'Blot will ask you again soon.'};
+function meter(k){const x=describe(S.isl.ev[k]),at=x.level==='review'?2:LEVELS.indexOf(x.level);return at<0?'':`<div class="imeter"><b>${chapName(k).replace(/ \(.*/,'')}</b><span class="imbar" role="img" aria-label="${LEVEL_KID[x.level]}, step ${at+1} of 4">${LEVELS.map((_,q)=>`<i class="${q<=at?'on':''}"></i>`).join('')}</span><span>${LEVEL_KID[x.level]}${x.level==='understood'?'!':'. '+(NEXT_KID[x.next]||'')}</span></div>`}
 /* Catch Blot: only the puzzles where he shows his thinking, from islands that are open */
 function mixSet(){const got=[],seen=new Set;const from=x=>{for(const id of ['c1c','c2c','boss','pz'])for(const it of CONTENT[x.id][id].items(2))if(it&&(it.fmt==='think'||it.fmt==='wrong')){const k=it.fmt+(it.lines?it.lines.join('|'):it.why);if(!seen.has(k)){seen.add(k);got.push(it)}}};
  const L=ISLANDS.filter(x=>x.built);L.filter(x=>isOpen(artOf(x))).forEach(from);if(got.length<7)L.filter(x=>!isOpen(artOf(x))).forEach(from);
@@ -253,13 +267,13 @@ const isOpenId=id=>isOpen(ISLANDS.findIndex(x=>x.id===id));
 /* never show the same answer twice: drop a wrong option that reads exactly like the right one or an earlier one */
 function uniq(opts){const seen=new Set(opts.filter(x=>x.ok).map(x=>x.t)),out=[];for(const x of opts){if(x.ok){out.push(x);continue}if(seen.has(x.t))continue;seen.add(x.t);out.push(x)}return out}
 function pick(right,cands,n=2){const out=[right],seen=new Set([right.t]);for(const c of cands){if(!c||seen.has(c.t))continue;seen.add(c.t);out.push(c);if(out.length>n)break}return shuf(out)}
-function choice(o){o.opts=uniq(o.opts);return{fmt:'choice',opts:o.opts,why:o.why,answer:o.answer,mount(api){const w=api.work();w.innerHTML=`${o.pic||''}<div class="ichoices${o.big?' big':''}${o.wide?' wide':''}">${o.opts.map((x,q)=>`<button class="ich" data-c="${q}">${x.t}</button>`).join('')}</div>`;api.say(o.face||'happy',o.q);
+function choice(o){o.opts=uniq(o.opts);return{fmt:'choice',codes:codesIn(o.opts.filter(x=>!x.ok).map(x=>x.m)),opts:o.opts,why:o.why,answer:o.answer,mount(api){const w=api.work();w.innerHTML=`${o.pic||''}<div class="ichoices${o.big?' big':''}${o.wide?' wide':''}">${o.opts.map((x,q)=>`<button class="ich" data-c="${q}">${x.t}</button>`).join('')}</div>`;api.say(o.face||'happy',o.q);
  this.lock=()=>w.querySelectorAll('.ich').forEach(b=>b.disabled=true);this.reveal=()=>w.querySelectorAll('.ich').forEach((b,q)=>{b.disabled=true;if(o.opts[q].ok)b.classList.add('yes')});
  this.auto=()=>w.querySelectorAll('.ich')[o.opts.findIndex(x=>x.ok)].click();
  w.onclick=e=>{const b=e.target.closest('.ich');if(!b||b.disabled)return;SFX.tap();const x=o.opts[+b.dataset.c];if(x.ok){b.classList.add('yes');w.querySelector('.isee')?.remove();api.ok()}else{b.classList.add('no');b.disabled=true;if(x.see){let e=w.querySelector('.isee');if(!e){e=document.createElement('div');e.className='isee';w.querySelector('.ichoices').before(e)}e.innerHTML=`<b>Let's look closer</b>${x.see}`}api.no(x.m)}}}}}
 /* tap parts to colour them, then check */
 function colour(o){return{fmt:'colour',why:o.why,answer:o.answer,mount(api){const w=api.work(),sel=new Set;const draw=()=>{w.innerHTML=(o.kind==='pizza'?pizza(o.w,{tap:1,sel}):bar(o.w,{tap:1,sel,choc:1}))+`<p class="icount">${sel.size} of ${o.w.length} coloured</p>`};draw();api.say('happy',o.q,[]);
- const chk=()=>{const r=o.test(sel);r===true?api.ok():api.no(r)};api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];
+ const chk=()=>{const r=o.test(sel);r===true?api.ok():sel.size?api.no(r):api.nudge(r)};api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];
  let lk=0;this.lock=()=>{lk=1};this.reveal=()=>{sel.clear();o.show.forEach(q=>sel.add(q));lk=1;draw()};
  this.auto=()=>{sel.clear();o.show.forEach(q=>sel.add(q));draw();chk()};
  w.onclick=e=>{const p=e.target.closest('[data-p]');if(!p||lk)return;SFX.tap();const q=+p.dataset.p;sel.has(q)?sel.delete(q):sel.add(q);draw()}}}}
@@ -269,22 +283,22 @@ function cuts(n){return{fmt:'cuts',why:`Every piece is ${12/n} squares long, so 
   for(let q=1;q<12;q++){const x=10+q*50,on=cut.has(q);s+=`<g data-k="${q}" class="tp"><rect x="${x-18}" y="0" width="36" height="120" fill="transparent"/><path d="M${x} 8v104" stroke="${on?RED:'#fff'}" stroke-width="${on?7:3}" stroke-dasharray="${on?'none':'6 6'}" stroke-linecap="round"/></g>`}
   const pcs=cut.size+1;w.innerHTML=`<svg viewBox="0 0 620 120" class="ipic" role="img" aria-label="Chocolate bar with 12 squares and ${cut.size} cuts">${s}</svg><p class="icount">${pcs} piece${pcs>1?'s':''}</p>`};draw();
  api.say('happy',`Cut the chocolate into <b>${n} equal pieces</b>. Tap the lines to place your knife.`,[]);
- const chk=()=>{const pcs=cut.size+1;if(pcs!==n)return api.no(`You made ${pcs} piece${pcs>1?'s':''}. We need ${n}.`);const ok=[...cut].every(q=>q%(12/n)===0);ok?api.ok():api.no('You have the right number, but some pieces are bigger. Count the squares in each piece.')};
+ const chk=()=>{const pcs=cut.size+1;if(!cut.size)return api.nudge('Tap the dotted lines to place your knife first.');if(pcs!==n)return api.no(`You made ${pcs} piece${pcs>1?'s':''}. We need ${n}.`);const ok=[...cut].every(q=>q%(12/n)===0);ok?api.ok():api.no('You have the right number, but some pieces are bigger. Count the squares in each piece.')};
  api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];this.lock=()=>{lk=1};this.reveal=()=>{cut.clear();for(let q=12/n;q<12;q+=12/n)cut.add(q);lk=1;draw()};
  this.auto=()=>{cut.clear();for(let q=12/n;q<12;q+=12/n)cut.add(q);draw();chk()};
  w.onclick=e=>{const g=e.target.closest('[data-k]');if(!g||lk)return;SFX.tap();const q=+g.dataset.k;cut.has(q)?cut.delete(q):cut.add(q);draw()}}}}
 /* select every picture that fits, then check */
-function pickAll(o){return{fmt:'pickAll',why:o.why,answer:o.answer,mount(api){const w=api.work(),sel=new Set;let lk=0;const draw=()=>{w.innerHTML=`<div class="ichoices pick">${o.opts.map((x,q)=>`<button class="ich${sel.has(q)?' on':''}" data-c="${q}" aria-pressed="${sel.has(q)}">${x.t}</button>`).join('')}</div>`};draw();api.say('happy',o.q,[]);
- const chk=()=>{const bad=o.opts.findIndex((x,q)=>!!x.ok!==sel.has(q));if(bad<0)return api.ok();const x=o.opts[bad];api.no(sel.has(bad)?(x.m||'One of your choices is not right. Look again.'):'You missed one. Look carefully at every cake.')};
+function pickAll(o){return{fmt:'pickAll',codes:codesIn(o.opts.filter(x=>!x.ok).map(x=>x.m)),why:o.why,answer:o.answer,mount(api){const w=api.work(),sel=new Set;let lk=0;const draw=()=>{w.innerHTML=`<div class="ichoices pick">${o.opts.map((x,q)=>`<button class="ich${sel.has(q)?' on':''}" data-c="${q}" aria-pressed="${sel.has(q)}">${x.t}</button>`).join('')}</div>`};draw();api.say('happy',o.q,[]);
+ const chk=()=>{if(!sel.size)return api.nudge('Tap the ones that fit first.');const bad=o.opts.findIndex((x,q)=>!!x.ok!==sel.has(q));if(bad<0)return api.ok();const x=o.opts[bad];api.no(sel.has(bad)?(x.m||'One of your choices is not right. Look again.'):'You missed one. Look carefully at every cake.')};
  api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];this.lock=()=>{lk=1};this.reveal=()=>{sel.clear();o.opts.forEach((x,q)=>x.ok&&sel.add(q));lk=1;draw()};
  this.auto=()=>{sel.clear();o.opts.forEach((x,q)=>x.ok&&sel.add(q));draw();chk()};
  w.onclick=e=>{const b=e.target.closest('.ich');if(!b||lk)return;SFX.tap();const q=+b.dataset.c;sel.has(q)?sel.delete(q):sel.add(q);draw()}}}}
 /* tap single sweets to pick a fraction of them */
-function tapSet(a,b,u,o={}){const N=b*u,want=a*u;return{fmt:'tapSet',why:`${N} sweets in ${b} equal groups is ${u} in each. ${F(a,b)} is ${a} group${a>1?'s':''}: ${want} sweets.`,answer:`Pick ${want} sweets.`,mount(api){const w=api.work(),sel=new Set;let lk=0;
+function tapSet(a,b,u,o={}){const N=b*u,want=a*u;return{fmt:'tapSet',codes:[...(a>1?['M6']:[]),...(b!==want&&!(a>1&&b===u)?['F1']:[])],why:`${N} sweets in ${b} equal groups is ${u} in each. ${F(a,b)} is ${a} group${a>1?'s':''}: ${want} sweets.`,answer:`Pick ${want} sweets.`,mount(api){const w=api.work(),sel=new Set;let lk=0;
  const draw=(g)=>{w.innerHTML=sweets(N,{g:g?b:(o.jars?b:0),tap:!lk,sel,hi:g?a:0})+`<p class="icount">${sel.size} picked</p>`};draw();
  api.say('happy',`Tap <b>${F(a,b)}</b> of the ${N} sweets.${o.jars?'':' Think about sharing them into groups first!'}`,[]);
- const chk=()=>{if(!sel.size)return api.no('Tap the sweets you want to pick.');if(sel.size===want)return api.ok();
-  api.no(sel.size===u&&a>1?`That's one group of ${u}. ${F(a,b)} means <b>${a}</b> groups.`:sel.size===b?`${b} is the number of groups. How many sweets are in each group?`:`Share ${N} into ${b} equal groups: ${u} in each. ${F(a,b)} is ${a} group${a>1?'s':''}. You picked ${sel.size}.`)};
+ const chk=()=>{if(!sel.size)return api.nudge('Tap the sweets you want to pick.');if(sel.size===want)return api.ok();
+  api.no(sel.size===u&&a>1?`@M6 That's one group of ${u}. ${F(a,b)} means <b>${a}</b> groups.`:sel.size===b?`@F1 ${b} is the number of groups. How many sweets are in each group?`:`Share ${N} into ${b} equal groups: ${u} in each. ${F(a,b)} is ${a} group${a>1?'s':''}. You picked ${sel.size}.`)};
  api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];this.lock=()=>{lk=1;draw(1)};this.reveal=()=>{sel.clear();for(let q=0;q<want;q++)sel.add(q);lk=1;draw(1)};
  this.auto=()=>{sel.clear();for(let q=0;q<want;q++)sel.add(q);chk()};
  w.onclick=e=>{const p=e.target.closest('[data-p]');if(!p||lk)return;SFX.tap();const q=+p.dataset.p;sel.has(q)?sel.delete(q):sel.add(q);draw()}}}}
@@ -297,13 +311,13 @@ function fits(k,o={}){return{fmt:'fits',why:`${k} pieces fill the bar, so one pi
  this.auto=()=>{for(let q=c;q<k;q++)w.querySelector('.ilay').click();opts.find(x=>x[0]===F(1,k))[1]()};
  draw();api.say('happy',o.q||'The red piece is part of the bar. <b>Lay copies</b> to see how many fit, then choose.',opts);this.again=opts;this.lock=()=>{lk=1;draw()};this.reveal=()=>{c=k;lk=1;draw()}}}}
 /* think first: you answer, then Blot gives his answer and reason, then you decide who is right and why */
-function think(o){return{fmt:'think',answer:o.answer,why:o.why,mount(api){const w=api.work();w.innerHTML=o.pic;let mine=-1,first=true;const me=this;
+function think(o){return{fmt:'think',codes:o.code?[o.code]:[],answer:o.answer,why:o.why,mount(api){const w=api.work();w.innerHTML=o.pic;let mine=-1,first=true;const me=this;
  const opts=o.opts.map((x,q)=>[x,()=>{mine=q;reveal()},'iopt']);api.say('think',`${o.q}<br><small>Your turn first. I'm not looking!</small>`,opts);
- const reveal=()=>{const B=o.blot,meOk=mine===o.ok,bOk=B===o.ok;if(!meOk)first=false;
+ const reveal=()=>{const B=o.blot,meOk=mine===o.ok,bOk=B===o.ok;if(!meOk){first=false;me.slip=1}if(mine===B&&!bOk)api.fool(o.code);
   const why=(tail)=>api.say('think',`Why? ${tail}`,shuf(o.reasons.map((r,q)=>[r,()=>{if(q===0){first?api.ok('You thought it through!'):api.ok('Now you can explain it.')}else{api.no('That is not the reason. Look at the picture again.')}}])));
   const line=`You said <b>${o.opts[mine]}</b>. I say <b>${o.opts[B]}</b> ${o.because}.`;
   if(meOk&&bOk)return api.say('happy',`${line} We agree!`,[['Tell me why',()=>why('Pick the best reason.'),'go']]);
-  if(meOk)return api.say('proud',`${line} Who is right?`,[['Me',()=>why(`Tell me why I'm wrong.`),'iopt'],['Blot',()=>api.no('Are you sure? Check his reason with the picture.'),'iopt']]);
+  if(meOk)return api.say('proud',`${line} Who is right?`,[['Me',()=>why(`Tell me why I'm wrong.`),'iopt'],['Blot',()=>{api.fool(o.code);api.no('Are you sure? Check his reason with the picture.')},'iopt']]);
   if(bOk)return api.say('think',`${line} Who is right?`,[['Me',()=>api.no('Check again with the picture.'),'iopt'],['Blot',()=>{first=false;why('Smart change of mind. Why is Blot right?')},'iopt']]);
   api.say('oops',mine===B?`We both said <b>${o.opts[B]}</b> ${o.because}. Hmm, are we right?`:`${line} Hmm, maybe we are both wrong.`,[['Look again',()=>{api.say('think',o.hint,o.opts.map((x,q)=>[x,()=>q===o.ok?why('Good. Now, why?'):api.no('Not yet.'),'iopt']))},'go']])};
  this.auto=()=>{const c=t=>{const b=[...root.querySelectorAll('#ibs button')].find(x=>x.innerHTML===t);b&&b.click()};c(o.opts[o.ok]);c('Tell me why');c('Me');c(o.reasons[0])};
@@ -329,19 +343,19 @@ function learn(cards){return cards.map(c=>typeof c==='function'?c:{fmt:c.ask?'pr
 /* ---------- content: island 1 ---------- */
 const N3=()=>any([2,3,4,6]);
 const fairQ=d=>{const n=d===1?any([2,3,4]):any([3,4,6]),eq=Math.random()<.5,piz=Math.random()<.5,w=eq?even(n):uneven(n,d);const sh=piz?pizza(w,{pep:false}):bar(w,{choc:1});
- return choice({pic:sh,q:`Is this ${piz?'pizza':'chocolate'} cut into <b>${n} equal parts</b>?`,big:1,opts:[{t:'Yes, equal',ok:eq,m:'Look at the biggest and the smallest part. Are they the same size?'},{t:'No, not equal',ok:!eq,m:'Look carefully: every part is the same size.'}],why:eq?'All parts are the same size.':'Some parts are bigger than others.',answer:eq?'They are equal.':'They are not equal.'})};
+ return choice({pic:sh,q:`Is this ${piz?'pizza':'chocolate'} cut into <b>${n} equal parts</b>?`,big:1,opts:[{t:'Yes, equal',ok:eq,m:'@M1 Look at the biggest and the smallest part. Are they the same size?'},{t:'No, not equal',ok:!eq,m:'Look carefully: every part is the same size.'}],why:eq?'All parts are the same size.':'Some parts are bigger than others.',answer:eq?'They are equal.':'They are not equal.'})};
 const pickQ=d=>{const n=d===1?any([2,4]):any([3,4,6]),piz=Math.random()<.5,draw=w=>piz?pizza(w,{pep:false}):bar(w,{choc:1});
- return choice({q:`Which one is cut into <b>${n} equal parts</b>?`,opts:shuf([{t:draw(even(n)),ok:1},{t:draw(uneven(n,d)),m:'That one has the right number of parts, but they are not the same size.'},{t:draw(even(n===2?3:n-1)),m:'Count the parts. Is it the right number?'}]),why:'Right number of parts, and all the same size.',answer:'Here it is.'})};
-const quartersQ=d=>{const ks=shuf(d>2?['grid','rows','diag','cross','steps']:['grid','rows','cross','half']);return pickAll({q:'Tap <b>every</b> cake cut into <b>4 equal parts</b>. Then press Check.',opts:ks.map(k=>({t:cake(k),ok:!!CAKE[k].eq,m:'That cake has 4 parts, but they are not all the same size.'})),why:'Equal parts can be different shapes, like triangles, as long as they are the same size.',answer:'These are the equal ones.'})};
-const blotFair=()=>think({pic:pizza(uneven(4,1),{pep:false}),q:'Is each slice <b>one quarter</b> of the pizza?',opts:['Yes','No'],ok:1,blot:0,because:'because there are 4 slices',hint:'Quarters must be 4 <b>equal</b> slices. Compare the biggest and the smallest.',reasons:['Quarters need 4 equal slices, and these are not equal.','There should be 3 slices.','Pizza can never be cut into quarters.'],why:'4 slices are only quarters when they are equal.'});
+ return choice({q:`Which one is cut into <b>${n} equal parts</b>?`,opts:shuf([{t:draw(even(n)),ok:1},{t:draw(uneven(n,d)),m:'@M1 That one has the right number of parts, but they are not the same size.'},{t:draw(even(n===2?3:n-1)),m:'Count the parts. Is it the right number?'}]),why:'Right number of parts, and all the same size.',answer:'Here it is.'})};
+const quartersQ=d=>{const ks=shuf(d>2?['grid','rows','diag','cross','steps']:['grid','rows','cross','half']);return pickAll({q:'Tap <b>every</b> cake cut into <b>4 equal parts</b>. Then press Check.',opts:ks.map(k=>({t:cake(k),ok:!!CAKE[k].eq,m:'@M1 That cake has 4 parts, but they are not all the same size.'})),why:'Equal parts can be different shapes, like triangles, as long as they are the same size.',answer:'These are the equal ones.'})};
+const blotFair=()=>think({code:'M1',pic:pizza(uneven(4,1),{pep:false}),q:'Is each slice <b>one quarter</b> of the pizza?',opts:['Yes','No'],ok:1,blot:0,because:'because there are 4 slices',hint:'Quarters must be 4 <b>equal</b> slices. Compare the biggest and the smallest.',reasons:['Quarters need 4 equal slices, and these are not equal.','There should be 3 slices.','Pizza can never be cut into quarters.'],why:'4 slices are only quarters when they are equal.'});
 const nameQ=d=>{const n=d===1?any([2,3,4]):any([4,5,6,8]),piz=Math.random()<.5,sel=new Set([ri(0,n-1)]);const pic=piz?pizza(even(n),{sel}):bar(even(n),{sel,choc:1});
- return choice({pic,q:'What fraction is <b>red</b>?',opts:shuf([{t:F(1,n),ok:1},{t:F(1,n-1),m:'Count <b>all</b> the parts for the bottom number, the red one too.',see:piz?pizza(even(n),{sel,num:1}):bar(even(n),{sel,num:1})},{t:F(n,1),m:'The bottom number tells how many equal parts the whole has.'}]),why:`1 of ${n} equal parts is ${F(1,n)}.`,answer:`It is ${F(1,n)}.`})};
+ return choice({pic,q:'What fraction is <b>red</b>?',opts:shuf([{t:F(1,n),ok:1},{t:F(1,n-1),m:'@M4 Count <b>all</b> the parts for the bottom number, the red one too.',see:piz?pizza(even(n),{sel,num:1}):bar(even(n),{sel,num:1})},{t:F(n,1),m:'The bottom number tells how many equal parts the whole has.'}]),why:`1 of ${n} equal parts is ${F(1,n)}.`,answer:`It is ${F(1,n)}.`})};
 const colourQ=d=>{const n=any([3,4,5,6]),m=d>2?2:1,parts=n*m,piz=m===1&&Math.random()<.5;
  return colour({kind:piz?'pizza':'bar',w:even(parts),q:`Colour <b>${F(1,n)}</b> of the ${piz?'pizza':'chocolate'}.${m>1?' Careful: count the parts first!':''}`,test:s=>s.size===m?true:s.size===0?'Tap the parts you want to colour.':m>1&&s.size===1?`There are ${parts} parts. ${F(1,n)} means 1 of every ${n} equal groups. How many parts is that?`:`${F(1,n)} means ${m===1?'1 part out of '+n:m+' parts here'}. You coloured ${s.size}.`,show:[...Array(m).keys()],why:m>1?`${parts} parts in ${n} equal groups: each group has ${m} parts.`:`1 of ${n} equal parts.`,answer:`Colour ${m} part${m>1?'s':''}.`})};
 const whichQ=d=>{const n=any([3,4,5,6]),piz=Math.random()<.5,dr=(w,s)=>piz?pizza(w,{sel:new Set([s])}):bar(w,{sel:new Set([s]),choc:1});
- return choice({q:`Which picture shows <b>${F(1,n)}</b> in red?`,opts:shuf([{t:dr(even(n),0),ok:1},{t:dr(uneven(n,d),ri(0,n-1)),m:'That whole is not cut into equal parts, so the red part is not '+F(1,n)+'.'},{t:dr(even(n+1),0),m:'Count the parts: the bottom number must match.'}]),why:`1 of ${n} equal parts.`,answer:'This one.'})};
-const blotUnit=()=>{const n=any([5,6,8]);return think({pic:pizza(even(n),{sel:new Set([0])}),q:'What fraction of the pizza is red?',opts:[`1/${n}`,`1/${n-1}`].map(x=>x.replace(/(\d+)\/(\d+)/,(m,a,b)=>F(a,b))),ok:0,blot:1,because:`because 1 slice is red and ${n-1} are not`,hint:'The bottom number counts <b>all</b> the equal slices.',reasons:[`The whole pizza has ${n} equal slices, so the bottom is ${n}.`,`The red slice is the biggest.`,`We only count the slices that are not red.`],why:`1 of ${n} slices.`})};
-const thirdsBlot=()=>think({pic:bar(uneven(3,2),{sel:new Set([0]),choc:1}),q:'Is the red piece <b>one third</b> of the chocolate?',opts:['Yes','No'],ok:1,blot:0,because:'because there are 3 pieces and 1 is red',hint:'Thirds need 3 <b>equal</b> pieces. Are these equal?',reasons:['The 3 pieces are not equal, so it is not a third.','A third must be red.','There should be 4 pieces.'],why:'Equal parts first, then we can name the fraction.'});
+ return choice({q:`Which picture shows <b>${F(1,n)}</b> in red?`,opts:shuf([{t:dr(even(n),0),ok:1},{t:dr(uneven(n,d),ri(0,n-1)),m:'@M1 That whole is not cut into equal parts, so the red part is not '+F(1,n)+'.'},{t:dr(even(n+1),0),m:'Count the parts: the bottom number must match.'}]),why:`1 of ${n} equal parts.`,answer:'This one.'})};
+const blotUnit=()=>{const n=any([5,6,8]);return think({code:'M4',pic:pizza(even(n),{sel:new Set([0])}),q:'What fraction of the pizza is red?',opts:[`1/${n}`,`1/${n-1}`].map(x=>x.replace(/(\d+)\/(\d+)/,(m,a,b)=>F(a,b))),ok:0,blot:1,because:`because 1 slice is red and ${n-1} are not`,hint:'The bottom number counts <b>all</b> the equal slices.',reasons:[`The whole pizza has ${n} equal slices, so the bottom is ${n}.`,`The red slice is the biggest.`,`We only count the slices that are not red.`],why:`1 of ${n} slices.`})};
+const thirdsBlot=()=>think({code:'M1',pic:bar(uneven(3,2),{sel:new Set([0]),choc:1}),q:'Is the red piece <b>one third</b> of the chocolate?',opts:['Yes','No'],ok:1,blot:0,because:'because there are 3 pieces and 1 is red',hint:'Thirds need 3 <b>equal</b> pieces. Are these equal?',reasons:['The 3 pieces are not equal, so it is not a third.','A third must be red.','There should be 4 pieces.'],why:'Equal parts first, then we can name the fraction.'});
 /* ---------- content: island 2, Sweet Shop Isle ---------- */
 /* chapter 3: counting parts (k of n parts), chapter 4: a fraction of a group */
 function ISLAND2(){
@@ -350,7 +364,7 @@ function ISLAND2(){
  /* what fraction is coloured, with numbered parts when wrong */
  const nameK=d=>{const n=any(d>1?[5,6,8]:[4,5,6]),k=ri(2,n-1),piz=Math.random()<.5,sel=pickParts(n,k,d>1),see=draw(n,sel,piz,1);
   return choice({pic:draw(n,sel,piz),q:'What fraction is <b>red</b>?',opts:pick({t:F(k,n),ok:1},[
-   n-k!==k&&{t:F(k,n-k),m:`The bottom counts <b>all</b> the parts: red and not red. Count them all: ${n}.`,see},
+   n-k!==k&&{t:F(k,n-k),m:`@M4 The bottom counts <b>all</b> the parts: red and not red. Count them all: ${n}.`,see},
    n-k!==k&&{t:F(n-k,n),m:`The top counts the <b>red</b> parts. You counted the others. Red parts: ${k}.`,see},
    {t:F(k,n+1),m:`Count all the parts again: there are ${n}.`,see},
    {t:F(n,k),m:`Upside down! The top counts the red parts, the bottom counts all ${n} parts.`,see}]),
@@ -368,14 +382,14 @@ function ISLAND2(){
  /* how much more to make a whole */
  const missQ=()=>{const n=any([5,6,7,8]),k=ri(2,n-2),sel=pickParts(n,k);
   return choice({pic:bar(even(n),{sel,choc:1}),q:`${F(k,n)} of the bar is red. How much <b>more</b> red makes the whole bar?`,opts:pick({t:F(n-k,n),ok:1},[{t:F(k,n),m:'That is the red part. Count the parts that are not red yet.',see:bar(even(n),{sel,choc:1,num:1})},{t:F(1,n),m:`One more part is not enough. Count all the parts that are left.`,see:bar(even(n),{sel,choc:1,num:1})},{t:F(n,n),m:`That's the whole bar, but ${k} parts are already red. How many are left?`,see:bar(even(n),{sel,choc:1,num:1})}]),why:`${n-k} more parts: ${F(k,n)} + ${F(n-k,n)} = ${F(n,n)}, the whole bar.`,answer:`${F(n-k,n)} more.`})};
- const blotK=()=>{const n=5,k=3;return think({pic:bar(even(n),{sel:pickParts(n,k),choc:1}),q:'What fraction of the chocolate is red?',opts:[F(3,5),F(3,2)],ok:0,blot:1,because:'because 3 parts are red and 2 are not',hint:'The bottom counts <b>all</b> the parts in the whole bar.',reasons:['The whole bar has 5 equal parts, so the bottom is 5.','Red parts go on the bottom.','The bar is 3 parts long.'],why:'3 of 5 parts.'})};
+ const blotK=()=>{const n=5,k=3;return think({code:'M4',pic:bar(even(n),{sel:pickParts(n,k),choc:1}),q:'What fraction of the chocolate is red?',opts:[F(3,5),F(3,2)],ok:0,blot:1,because:'because 3 parts are red and 2 are not',hint:'The bottom counts <b>all</b> the parts in the whole bar.',reasons:['The whole bar has 5 equal parts, so the bottom is 5.','Red parts go on the bottom.','The bar is 3 parts long.'],why:'3 of 5 parts.'})};
  /* fraction of a group of sweets */
  const setNums=d=>{const b=any(d>1?[3,4,5,6]:[2,3,4]),u=ri(2,d>2?5:4);return[b,u,b*u]};
  const unitSet=d=>{const[b,u,N]=setNums(d);const see=sweets(N,{g:b,hi:1,jarNum:1});
-  return choice({pic:sweets(N,{g:d<2?b:0}),q:`What is <b>${F(1,b)}</b> of ${N} sweets?`,big:1,opts:pick({t:String(u),ok:1},[{t:String(b),m:`${b} is the number of equal groups. How many sweets are in <b>one</b> group?`,see},{t:String(N-u),m:`${F(1,b)} is just <b>one</b> of the ${b} groups.`,see},{t:String(N),m:`That's all the sweets. ${F(1,b)} is one of ${b} equal groups.`,see},{t:String(u+1),m:`Share ${N} into ${b} equal groups and count one group again.`,see}]),why:`${N} shared into ${b} equal groups is ${u} each. ${F(1,b)} is one group: ${u}.`,answer:`${u} sweets.`})};
+  return choice({pic:sweets(N,{g:d<2?b:0}),q:`What is <b>${F(1,b)}</b> of ${N} sweets?`,big:1,opts:pick({t:String(u),ok:1},[{t:String(b),m:`@F1 ${b} is the number of equal groups. How many sweets are in <b>one</b> group?`,see},{t:String(N-u),m:`${F(1,b)} is just <b>one</b> of the ${b} groups.`,see},{t:String(N),m:`That's all the sweets. ${F(1,b)} is one of ${b} equal groups.`,see},{t:String(u+1),m:`Share ${N} into ${b} equal groups and count one group again.`,see}]),why:`${N} shared into ${b} equal groups is ${u} each. ${F(1,b)} is one group: ${u}.`,answer:`${u} sweets.`})};
  const partSet=d=>{const[b,u,N]=setNums(d),a=ri(2,b-1>1?b-1:2);if(a>=b)return unitSet(d);const see=sweets(N,{g:b,hi:a,jarNum:1});
-  return choice({pic:sweets(N,{g:d<2?b:0}),q:`What is <b>${F(a,b)}</b> of ${N} sweets?`,big:1,opts:pick({t:String(a*u),ok:1},[{t:String(u),m:`That's one group. ${F(a,b)} means <b>${a}</b> groups.`,see},N%a===0&&{t:String(N/a),m:`Share into <b>${b}</b> groups (the bottom number), then take ${a} of them.`,see},{t:String(N-a*u),m:`That's the sweets left over. ${F(a,b)} means take <b>${a}</b> of the ${b} groups.`,see},{t:String(a*u+u),m:`One group too many. Take exactly <b>${a}</b> groups.`,see}]),why:`${N} into ${b} groups is ${u} each. ${a} groups: ${a} × ${u} = ${a*u}.`,answer:`${a*u} sweets.`})};
- const blotSet=()=>think({pic:sweets(12,{g:3}),q:`What is <b>${F(2,3)}</b> of 12 sweets?`,opts:['4','8','6'],ok:1,blot:0,because:'because 12 ÷ 3 = 4',hint:'Find one group first, then take <b>2</b> groups.',reasons:['12 ÷ 3 = 4 is only one group. Two groups make 8.','You should add 2 and 3.','Two thirds of anything is 6.'],why:'One third is 4, so two thirds is 8.'});
+  return choice({pic:sweets(N,{g:d<2?b:0}),q:`What is <b>${F(a,b)}</b> of ${N} sweets?`,big:1,opts:pick({t:String(a*u),ok:1},[{t:String(u),m:`@M6 That's one group. ${F(a,b)} means <b>${a}</b> groups.`,see},N%a===0&&{t:String(N/a),m:`@M5 Share into <b>${b}</b> groups (the bottom number), then take ${a} of them.`,see},{t:String(N-a*u),m:`That's the sweets left over. ${F(a,b)} means take <b>${a}</b> of the ${b} groups.`,see},{t:String(a*u+u),m:`One group too many. Take exactly <b>${a}</b> groups.`,see}]),why:`${N} into ${b} groups is ${u} each. ${a} groups: ${a} × ${u} = ${a*u}.`,answer:`${a*u} sweets.`})};
+ const blotSet=()=>think({code:'M6',pic:sweets(12,{g:3}),q:`What is <b>${F(2,3)}</b> of 12 sweets?`,opts:['4','8','6'],ok:1,blot:0,because:'because 12 ÷ 3 = 4',hint:'Find one group first, then take <b>2</b> groups.',reasons:['12 ÷ 3 = 4 is only one group. Two groups make 8.','You should add 2 and 3.','Two thirds of anything is 6.'],why:'One third is 4, so two thirds is 8.'});
  const whoMore=()=>{const N=12,[p,q]=shuf([3,4]);return choice({pic:sweets(N,{}),q:`Ali eats ${F(1,p)} of 12 sweets. Zoe eats ${F(1,q)} of 12 sweets. Who eats <b>more</b>?`,big:1,opts:[{t:'Ali',ok:N/p>N/q,m:`Work it out: ${F(1,p)} of 12 is ${N/p}, and ${F(1,q)} of 12 is ${N/q}.`,see:`<div class="irow">${sweets(N,{g:p,hi:1})}${sweets(N,{g:q,hi:1})}</div>`},{t:'Zoe',ok:N/q>N/p,m:`Work it out: ${F(1,p)} of 12 is ${N/p}, and ${F(1,q)} of 12 is ${N/q}.`,see:`<div class="irow">${sweets(N,{g:p,hi:1})}${sweets(N,{g:q,hi:1})}</div>`}],why:`${F(1,3)} of 12 is 4, ${F(1,4)} of 12 is 3. Fewer groups means more in each.`,answer:`${N/p>N/q?'Ali':'Zoe'} eats more.`})};
  const reverse=(a=1)=>{const b=any([3,4,5]),u=ri(2,5),N=b*u,have=a*u;const see=sweets(N,{g:b,hi:a,jarNum:1});
   return choice({q:`<b>${F(a,b)}</b> of a jar is <b>${have}</b> sweets. How many sweets are in the <b>whole</b> jar?`,big:1,opts:pick({t:String(N),ok:1},[{t:String(have+b),m:`${F(a,b)} means ${a} of ${b} equal groups. The whole is all ${b} groups.`,see},a>1&&{t:String(have*b),m:`${have} sweets are ${a} groups, not one. Find one group first: ${have} ÷ ${a} = ${u}.`,see},{t:String(have),m:`That's only the part you were told about. The whole jar has ${b} groups.`,see},{t:String(N+u),m:`One group too many. The whole is exactly ${b} groups.`,see}]),why:`${a>1?`${a} groups are ${have}, so one group is ${u}. `:`One group is ${u}. `}${b} groups: ${b} × ${u} = ${N}.`,answer:`${N} sweets.`})};
@@ -413,19 +427,19 @@ function nline(D,max=1,o={}){const W=640,L=40,R=600,Y=118,n=D*max,step=(R-L)/n;l
  if(o.frog!=null){const x=L+o.frog*step;s+=`<g transform="translate(${x} ${Y-30})">${FROG}</g>`}
  return`<svg viewBox="0 0 ${W} 190" class="ipic nline" role="img" aria-label="A number line from 0 to ${max}, cut into ${D} equal jumps${max>1?' per whole':''}">${s}</svg>`}
 /* tap the mark where the frog should land */
-function landQ(p,D,max=1,o={}){return{fmt:'landQ',why:`Each jump is ${F(1,D)}. ${p} jumps from 0 is ${F(p,D)}.`,answer:`${p} jumps from 0.`,mount(api){const w=api.work();let sel=-1,lk=0;
+function landQ(p,D,max=1,o={}){return{fmt:'landQ',codes:p<D*max?['M7']:[],why:`Each jump is ${F(1,D)}. ${p} jumps from 0 is ${F(p,D)}.`,answer:`${p} jumps from 0.`,mount(api){const w=api.work();let sel=-1,lk=0;
  const draw=()=>{w.innerHTML=nline(D,max,{tap:!lk,sel,frog:lk?p:0,jumps:lk,num:lk})};draw();
  api.say('happy',o.q||`Help the frog land on <b>${F(p,D)}</b>. Tap the spot.`,[]);
- const chk=()=>{if(sel<0)return api.no('Tap a spot on the line first.');if(sel===p)return api.ok();
-  api.no(sel===p+1&&!o.noHint?'Count the <b>jumps</b> from 0, not the marks.':`Each jump is ${F(1,D)}. You picked ${F(sel,D)}: that is ${sel} jump${sel>1?'s':''}. ${F(p,D)} needs ${p} jumps.`)};
+ const chk=()=>{if(sel<0)return api.nudge('Tap a spot on the line first.');if(sel===p)return api.ok();
+  api.no(sel===p+1&&!o.noHint?'@M7 Count the <b>jumps</b> from 0, not the marks.':`Each jump is ${F(1,D)}. You picked ${F(sel,D)}: that is ${sel} jump${sel>1?'s':''}. ${F(p,D)} needs ${p} jumps.`)};
  api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];this.lock=()=>{lk=1;draw()};this.reveal=()=>{sel=p;lk=1;draw()};
  this.auto=()=>{sel=p;chk()};
  w.onclick=e=>{const g=e.target.closest('[data-p]');if(!g||lk)return;SFX.tap();sel=+g.dataset.p;draw()}}}}
 /* tap items in order, smallest first */
-function order(list,o={}){return{fmt:'order',list,why:o.why,answer:o.answer,mount(api){const w=api.work(),picked=[];let lk=0;
+function order(list,o={}){return{fmt:'order',codes:o.code?[o.code]:[],list,why:o.why,answer:o.answer,mount(api){const w=api.work(),picked=[];let lk=0;
  const draw=()=>{w.innerHTML=`${o.pic||''}<div class="iorder" aria-label="Your order">${list.map((_,q)=>`<span class="${picked[q]!=null?'on':''}">${picked[q]!=null?list[picked[q]].t:q+1}</span>`).join('<i>&lt;</i>')}</div><div class="ichoices">${list.map((x,q)=>`<button class="ich" data-c="${q}" ${picked.includes(q)||lk?'disabled':''}>${x.t}</button>`).join('')}</div>`};draw();
  api.say('happy',o.q||'Tap them in order, <b>smallest first</b>.',[]);
- const chk=()=>{const ok=picked.every((x,q)=>q===0||list[picked[q-1]].v<=list[x].v);if(ok)return api.ok();const at=picked.findIndex((x,q)=>q>0&&list[picked[q-1]].v>list[x].v);api.no(o.m?o.m(list[picked[at-1]],list[picked[at]]):'Not quite. Look at the order again.')};
+ const chk=()=>{const ok=picked.every((x,q)=>q===0||list[picked[q-1]].v<=list[x].v);if(ok)return api.ok();const at=picked.findIndex((x,q)=>q>0&&list[picked[q-1]].v>list[x].v);api.no((o.code?`@${o.code} `:'')+(o.m?o.m(list[picked[at-1]],list[picked[at]]):'Not quite. Look at the order again.'))};
  const reset=()=>{picked.length=0;lk=0;draw();api.say('think','Try again: smallest first.',[])};
  this.again=[['Start again',reset,'go']];this.lock=()=>{lk=1;draw()};this.reveal=()=>{picked.length=0;[...list.keys()].sort((a,b)=>list[a].v-list[b].v).forEach(q=>picked.push(q));lk=1;draw()};
  this.auto=()=>{picked.length=0;[...list.keys()].sort((a,b)=>list[a].v-list[b].v).forEach(q=>picked.push(q));draw();chk()};
@@ -434,22 +448,22 @@ function ISLAND3(){
  const unitBars=ns=>`<div class="ibars">${ns.map(n=>`<div><span>${F(1,n)}</span>${bar(even(n).map((x,q)=>x),{sel:new Set([0]),choc:1,h:44})}</div>`).join('')}</div>`;
  /* where is the frog? */
  const whereQ=d=>{const D=any(d>1?[5,6,8]:[3,4]),p=ri(1,D-1);const see=nline(D,1,{frog:p,jumps:1,num:1});
-  return choice({pic:nline(D,1,{frog:p}),q:'Where is the frog? Each whole is cut into equal jumps.',opts:shuf([{t:F(p,D),ok:1},{t:F(p+1,D),m:'Count the <b>jumps</b> from 0, not the marks.',see},{t:F(p,D+1),m:`Count the jumps from 0 to 1: there are ${D}, so the bottom is ${D}.`,see}]),why:`${D} equal jumps make 1. The frog made ${p}: ${F(p,D)}.`,answer:`${F(p,D)}.`})};
+  return choice({pic:nline(D,1,{frog:p}),q:'Where is the frog? Each whole is cut into equal jumps.',opts:shuf([{t:F(p,D),ok:1},{t:F(p+1,D),m:'@M7 Count the <b>jumps</b> from 0, not the marks.',see},{t:F(p,D+1),m:`Count the jumps from 0 to 1: there are ${D}, so the bottom is ${D}.`,see}]),why:`${D} equal jumps make 1. The frog made ${p}: ${F(p,D)}.`,answer:`${F(p,D)}.`})};
  const landE=d=>{const D=any(d>1?[5,6,8]:[3,4]);return landQ(ri(1,D-1),D)};
- const jumpsQ=()=>{const D=any([3,4,5,6]);return choice({pic:nline(D,1,{frog:1,jumps:1}),q:`The frog jumps <b>${F(1,D)}</b> each time. How many jumps to reach <b>1</b>?`,big:1,opts:shuf([{t:String(D),ok:1},{t:String(D+1),m:'Count the jumps, not the marks.',see:nline(D,1,{frog:D,jumps:1,num:1})},{t:'1',m:`One jump only gets to ${F(1,D)}.`,see:nline(D,1,{frog:D,jumps:1,num:1})}]),why:`${D} jumps of ${F(1,D)} make 1 whole.`,answer:`${D} jumps.`})};
+ const jumpsQ=()=>{const D=any([3,4,5,6]);return choice({pic:nline(D,1,{frog:1,jumps:1}),q:`The frog jumps <b>${F(1,D)}</b> each time. How many jumps to reach <b>1</b>?`,big:1,opts:shuf([{t:String(D),ok:1},{t:String(D+1),m:'@M7 Count the jumps, not the marks.',see:nline(D,1,{frog:D,jumps:1,num:1})},{t:'1',m:`One jump only gets to ${F(1,D)}.`,see:nline(D,1,{frog:D,jumps:1,num:1})}]),why:`${D} jumps of ${F(1,D)} make 1 whole.`,answer:`${D} jumps.`})};
  const pastOne=()=>{const D=any([3,4]),p=D+ri(1,D-1);return landQ(p,D,2,{q:`Land the frog on <b>${F(p,D)}</b>. It's past 1!`})};
  const evenQ=()=>{const good=nline(4,1,{}),bad=`<svg viewBox="0 0 640 190" class="ipic nline" role="img" aria-label="A number line with unequal jumps"><path d="M26 118H614" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>${[40,120,330,430,600].map((x,q)=>`<path d="M${x} ${q%4?106:100}V${q%4?130:136}" stroke="${INK}" stroke-width="${q%4?3.500:5}" stroke-linecap="round"/>`).join('')}<text x="40" y="170" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="30" fill="${INK}">0</text><text x="600" y="170" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="30" fill="${INK}">1</text></svg>`;
-  return choice({wide:1,q:'Which number line shows <b>quarters</b>?',opts:shuf([{t:good,ok:1},{t:bad,m:'That line has 4 jumps, but they are not the same length. Quarters need equal jumps.'}]),why:'Quarters: 4 equal jumps from 0 to 1.',answer:'The one with equal jumps.'})};
- const blotLine=()=>{const D=4,p=3;return think({pic:nline(D,1,{frog:p}),q:'Where is the frog?',opts:[F(3,4),F(4,5)],ok:0,blot:1,because:'because I counted 5 marks and the frog is on the 4th',hint:'Count the <b>jumps</b> from 0 to 1, not the marks.',reasons:['There are 4 equal jumps from 0 to 1, and the frog made 3.','Marks and jumps are the same thing.','The frog is on 4.'],why:'3 of 4 jumps.'})};
+  return choice({wide:1,q:'Which number line shows <b>quarters</b>?',opts:shuf([{t:good,ok:1},{t:bad,m:'@M1 That line has 4 jumps, but they are not the same length. Quarters need equal jumps.'}]),why:'Quarters: 4 equal jumps from 0 to 1.',answer:'The one with equal jumps.'})};
+ const blotLine=()=>{const D=4,p=3;return think({code:'M7',pic:nline(D,1,{frog:p}),q:'Where is the frog?',opts:[F(3,4),F(4,5)],ok:0,blot:1,because:'because I counted 5 marks and the frog is on the 4th',hint:'Count the <b>jumps</b> from 0 to 1, not the marks.',reasons:['There are 4 equal jumps from 0 to 1, and the frog made 3.','Marks and jumps are the same thing.','The frog is on 4.'],why:'3 of 4 jumps.'})};
  /* comparing unit fractions */
  const cmpQ=d=>{const a=ri(2,5),b=a+ri(1,d>1?6:3),[x,y]=shuf([a,b]);const see=unitBars([x,y]);
-  return choice({pic:d<2?unitBars([x,y]):'',q:`Which is bigger: <b>${F(1,x)}</b> or <b>${F(1,y)}</b>?`,big:1,opts:[{t:F(1,x),ok:x<y,m:`Cut a bar into ${Math.max(x,y)} and each piece is smaller than cutting it into ${Math.min(x,y)}.`,see},{t:F(1,y),ok:y<x,m:`Cut a bar into ${Math.max(x,y)} and each piece is smaller than cutting it into ${Math.min(x,y)}.`,see}],why:`More pieces means smaller pieces, so ${F(1,Math.min(x,y))} is bigger.`,answer:`${F(1,Math.min(x,y))} is bigger.`})};
+  return choice({pic:d<2?unitBars([x,y]):'',q:`Which is bigger: <b>${F(1,x)}</b> or <b>${F(1,y)}</b>?`,big:1,opts:[{t:F(1,x),ok:x<y,m:`@M2 Cut a bar into ${Math.max(x,y)} and each piece is smaller than cutting it into ${Math.min(x,y)}.`,see},{t:F(1,y),ok:y<x,m:`@M2 Cut a bar into ${Math.max(x,y)} and each piece is smaller than cutting it into ${Math.min(x,y)}.`,see}],why:`More pieces means smaller pieces, so ${F(1,Math.min(x,y))} is bigger.`,answer:`${F(1,Math.min(x,y))} is bigger.`})};
  const signQ=()=>{const a=ri(2,6),b=a+ri(1,5),[x,y]=shuf([a,b]),big=x<y?'>':'<';return choice({q:`Choose the sign: <b>${F(1,x)}</b> ? <b>${F(1,y)}</b>`,big:1,opts:[{t:'&gt;',ok:big==='>',m:'The open side faces the bigger number. Which fraction is bigger?',see:unitBars([x,y])},{t:'&lt;',ok:big==='<',m:'The open side faces the bigger number. Which fraction is bigger?',see:unitBars([x,y])},{t:'=',m:`They are different sizes. Look at the bars.`,see:unitBars([x,y])}],why:`${F(1,Math.min(x,y))} is bigger, so ${F(1,x)} ${big==='>'?'&gt;':'&lt;'} ${F(1,y)}.`,answer:`${F(1,x)} ${big==='>'?'&gt;':'&lt;'} ${F(1,y)}`})};
- const orderQ=(k=3)=>{const ns=shuf([2,3,4,5,6,8,10]).slice(0,k);return order(shuf(ns.map(n=>({t:F(1,n),v:1/n}))),{why:'More pieces means smaller pieces: the biggest bottom number is the smallest fraction.',answer:'Biggest bottom number first.',m:(a,b)=>`${b.t} is smaller than ${a.t}: it has more, smaller pieces. Start with the biggest bottom number.`})};
- const raceQ=()=>{const a=any([2,3]),b=any([5,6,8]);return choice({pic:`<div class="ibars">${[a,b].map((n,q)=>`<div><span>Frog ${'AB'[q]}</span>${nline(n,1,{frog:1,jumps:1})}</div>`).join('')}</div>`,q:`Frog A jumps <b>${F(1,a)}</b>. Frog B jumps <b>${F(1,b)}</b>. Who goes further in one jump?`,big:1,opts:[{t:'Frog A',ok:1},{t:'Frog B',m:`Frog B's jumps are small: it needs ${b} of them to reach 1. Frog A needs only ${a}.`}],why:`${F(1,a)} is bigger than ${F(1,b)}: fewer jumps fill the same distance.`,answer:'Frog A.'})};
- const blotCmp=()=>think({pic:unitBars([4,8]),q:`Which is bigger: ${F(1,8)} or ${F(1,4)}?`,opts:[F(1,8),F(1,4)],ok:1,blot:0,because:'because 8 is bigger than 4',hint:'Look at the size of one piece in each bar.',reasons:['Cutting into 8 makes smaller pieces than cutting into 4.','8 is a bigger number, so it wins.','They are the same.'],why:'More pieces, smaller pieces.'});
+ const orderQ=(k=3)=>{const ns=shuf([2,3,4,5,6,8,10]).slice(0,k);return order(shuf(ns.map(n=>({t:F(1,n),v:1/n}))),{code:'M2',why:'More pieces means smaller pieces: the biggest bottom number is the smallest fraction.',answer:'Biggest bottom number first.',m:(a,b)=>`${b.t} is smaller than ${a.t}: it has more, smaller pieces. Start with the biggest bottom number.`})};
+ const raceQ=()=>{const a=any([2,3]),b=any([5,6,8]);return choice({pic:`<div class="ibars">${[a,b].map((n,q)=>`<div><span>Frog ${'AB'[q]}</span>${nline(n,1,{frog:1,jumps:1})}</div>`).join('')}</div>`,q:`Frog A jumps <b>${F(1,a)}</b>. Frog B jumps <b>${F(1,b)}</b>. Who goes further in one jump?`,big:1,opts:[{t:'Frog A',ok:1},{t:'Frog B',m:`@M2 Frog B's jumps are small: it needs ${b} of them to reach 1. Frog A needs only ${a}.`}],why:`${F(1,a)} is bigger than ${F(1,b)}: fewer jumps fill the same distance.`,answer:'Frog A.'})};
+ const blotCmp=()=>think({code:'M2',pic:unitBars([4,8]),q:`Which is bigger: ${F(1,8)} or ${F(1,4)}?`,opts:[F(1,8),F(1,4)],ok:1,blot:0,because:'because 8 is bigger than 4',hint:'Look at the size of one piece in each bar.',reasons:['Cutting into 8 makes smaller pieces than cutting into 4.','8 is a bigger number, so it wins.','They are the same.'],why:'More pieces, smaller pieces.'});
  /* puzzles */
- const closeQ=()=>{const a=any([7,8,9]),b=a+ri(2,4);return choice({pic:nline(1,1,{}),q:`Which is closer to <b>0</b>: ${F(1,a)} or ${F(1,b)}?`,big:1,opts:shuf([{t:F(1,b),ok:1,},{t:F(1,a),m:`${F(1,b)} is a smaller piece, so it sits nearer to 0.`,see:unitBars([a,b])}]),why:`The smaller fraction is nearer to 0: ${F(1,b)} is smaller.`,answer:`${F(1,b)}.`})};
+ const closeQ=()=>{const a=any([7,8,9]),b=a+ri(2,4);return choice({pic:nline(1,1,{}),q:`Which is closer to <b>0</b>: ${F(1,a)} or ${F(1,b)}?`,big:1,opts:shuf([{t:F(1,b),ok:1,},{t:F(1,a),m:`@M2 ${F(1,b)} is a smaller piece, so it sits nearer to 0.`,see:unitBars([a,b])}]),why:`The smaller fraction is nearer to 0: ${F(1,b)} is smaller.`,answer:`${F(1,b)}.`})};
  const twoJumps=()=>choice({pic:nline(6,1,{labels:1}),q:'The frog makes <b>two jumps</b> and lands exactly on <b>1</b>. Which two jumps?',opts:shuf([{t:`${F(1,2)} and ${F(1,2)}`,ok:1},{t:`${F(1,3)} and ${F(1,2)}`,m:`${F(1,3)} + ${F(1,2)} is ${F(5,6)}: one sixth short of 1.`,see:nline(6,1,{frog:5,jumps:1,num:1,labels:1})},{t:`${F(1,4)} and ${F(1,4)}`,m:`Two quarters only reach ${F(1,2)}.`,see:nline(4,1,{frog:2,jumps:1,num:1})}]),why:`Two halves make a whole: ${F(1,2)} + ${F(1,2)} = 1.`,answer:'Two halves.'});
  return{
   c1l:{items:()=>learn([
@@ -490,8 +504,8 @@ const CONTENT={1:{
  boss:{items:()=>[cuts(any([3,6])),colourQ(3),thirdsBlot(),fits(any([5,6]))]}},
  2:ISLAND2(),
  3:ISLAND3()};
-const TIMES=createTimes({F,any,ri,shuf,SFX,INK,RED,choice,pick,think,learn});for(const i of [11,12,13])CONTENT[i]=TIMES[i];
-const DEC=createDecimals({F,any,ri,shuf,SFX,INK,RED,choice,pick,think,learn,order,type:TIMES.types.type,wrong:TIMES.types.wrong,pad:TIMES.pad});for(const i of [21,22,23])CONTENT[i]=DEC[i];
+const TIMES=createTimes({F,any,ri,shuf,SFX,INK,RED,choice,pick,think,learn,codesIn});for(const i of [11,12,13])CONTENT[i]=TIMES[i];
+const DEC=createDecimals({F,any,ri,shuf,SFX,INK,RED,choice,pick,think,learn,codesIn,order,type:TIMES.types.type,wrong:TIMES.types.wrong,pad:TIMES.pad});for(const i of [21,22,23])CONTENT[i]=DEC[i];
 
 /* ---------- the week, for the parent report ---------- */
 const AT_HOME={
@@ -514,15 +528,16 @@ const AT_HOME={
  '23.0':'Pick a number, like 60. Find 10% of it. Then use that to find 20% and 5%.',
  '23.1':'Look for a sale sign. Work out what comes off and what you pay.'};
 const chapName=k=>{const[i,c]=k.split('.').map(Number),x=byId(i);return c<2?`${CHAP[i]?.[c]?.replace(/^./,m=>m.toUpperCase())||''} (${x?.name})`:`Puzzles and boss (${x?.name})`};
-function weekly(){const days=[...Array(7)].map((_,k)=>{const t=new Date();t.setDate(t.getDate()-k);return t.toISOString().slice(0,10)});
+function weekly(){const days=[...Array(7)].map((_,k)=>{const t=new Date();t.setDate(t.getDate()-k);return today(t)});
  const W=new Set(days),A=S.isl.att||{},by={};let r=0,t=0;
  Object.entries(A).forEach(([d,m])=>{if(!W.has(d))return;Object.entries(m).forEach(([k,[a,b]])=>{(by[k]=by[k]||[0,0]);by[k][0]+=a;by[k][1]+=b;r+=a;t+=b})});
  const steps=(S.isl.log||[]).filter(x=>W.has(x.d)),played=new Set([...(S.dates||[]).filter(d=>W.has(d)),...Object.keys(A).filter(d=>W.has(d))]).size;
  const rows=Object.entries(by).map(([k,[a,b]])=>({k,name:chapName(k),r:a,t:b,p:b?a/b:0}));
- const strong=rows.filter(x=>x.t>=4&&x.p>=.8).sort((a,b)=>b.t-a.t),weak=rows.filter(x=>x.t>=3&&x.p<.7).sort((a,b)=>a.p-b.p);
+ const strong=rows.filter(x=>x.t>=4&&x.p>=.8).sort((a,b)=>b.t-a.t),weak=rows.filter(x=>x.t>=3&&x.p<.7&&skill(x.k)!=='understood').sort((a,b)=>a.p-b.p);
  const home=weak[0]&&AT_HOME[weak[0].k]?AT_HOME[weak[0].k]:rows[0]&&AT_HOME[rows.sort((a,b)=>a.p-b.p)[0].k]||'';
+ const habits=Object.entries(S.isl.mis).filter(([c,m])=>MISTAKES[c]&&habitOf(m)==='back').map(([c,m])=>({c,t:MISTAKES[c].t,n:m.n,d:m.d})).sort((a,b)=>b.d.localeCompare(a.d)||b.n-a.n);
  const nu=nextUp(),next=nu?`${title(nu.x.id,NODES[nu.k])} on ${nu.x.name}`:'';
- return{days:played,right:r,total:t,steps:steps.length,stepNames:steps.slice(-4).map(x=>`${title(x.i,NODES.find(m=>m.id===x.n)||{t:x.n,ch:2})} (${byId(x.i)?.name})`),strong,weak,home,next,stars:total()}}
+ return{days:played,right:r,total:t,steps:steps.length,stepNames:steps.slice(-4).map(x=>`${title(x.i,NODES.find(m=>m.id===x.n)||{t:x.n,ch:2})} (${byId(x.i)?.name})`),strong,weak,home:habits.length?MISTAKES[habits[0].c].home:home,next,habits,fixed:Object.keys(S.isl.mis).filter(c=>MISTAKES[c]&&habitOf(S.isl.mis[c])==='fixed').map(c=>({c,t:MISTAKES[c].t})),stars:total()}}
 /* ---------- public ---------- */
 const islandsSide=()=>[IC.frac,'Islands',()=>hub()];
 return{map:hub,world:w=>{setW(w);mapScreen()},side:islandsSide,stars:total,done,leave,weekly,skills,report:()=>ISLANDS.filter(x=>x.built).map(x=>{const n=NODES.filter(m=>st(x.id,m.id)).length;return n?`${x.name}: ${n} of ${NODES.length} steps, ${stars(x.id)} of 24 stars${done(x.id)?', complete':''}`:''}).filter(Boolean).join('<br>'),_:{CONTENT,NODES,st,run,islandScreen}};

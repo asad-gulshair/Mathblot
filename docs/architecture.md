@@ -54,3 +54,11 @@ Progress is saved in the browser first, then copied to Supabase (`progress.state
 - `python3 tests/sync.py` plays on two devices with lost connections. `node tests/merge.mjs` checks the merge on thousands of random pairs.
 
 One limit: if the same skill is practised on two devices on the same day, that day's answer count keeps the larger of the two, not the sum.
+
+## Understood, and Blot's mistakes
+
+- `src/game/mastery.js` is the only place that decides how well a skill is understood. The rule is at the top (`RULE`). Each skill keeps its last 12 first answers in `S.isl.ev[skill].h`.
+- `src/game/mistakes.js` lists Blot's mistakes: a code, the words parents see, and an activity for home. The M codes are shared with the fraction check.
+- To link a wrong answer to a mistake, start its message with the code: `m: '@M4 Count all the parts'`. Give `think`, `wrong` and `order` questions `code: 'M4'`. The code is recorded and never shown.
+- A mistake is reported only after it is made twice, and counts as fixed after it is avoided three times running. Records are in `S.isl.mis`.
+- `node tests/mastery.mjs` checks the rule against guessers and steady learners. `python3 tests/mistakes.py` tries wrong answers in every topic.

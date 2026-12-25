@@ -36,13 +36,28 @@ function attempts(a, b) {
   return out;
 }
 
+/* the latest answers of both copies in the order they were given; u = the day a skill was first understood */
+function recent(x, y, keep) {
+  const h = entries(x.h, y.h, JSON.stringify).sort((p, q) => num(p.at(-1)) - num(q.at(-1))).slice(-keep), u = [x.u, y.u].filter(Boolean).sort()[0];
+  return { ...(h.length ? { h } : {}), ...(u ? { u } : {}) };
+}
+/* Blot's mistakes the learner fell for */
+function mistakes(a, b) {
+  const A = obj(a), B = obj(b);
+  return Object.fromEntries(keys(A, B).map(k => {
+    if (!A[k] || !B[k]) return [k, A[k] || B[k]];
+    const r = recent(A[k], B[k], 8), d = [A[k].d, B[k].d].filter(Boolean).sort().pop();
+    return [k, { n: Math.max(num(A[k].n), num(B[k].n), arr(r.h).filter(x => !x[1]).length), ...r, ...(d ? { d } : {}) }];
+  }));
+}
+
 /* evidence per skill; a is the copy saved last */
 function evidence(a, b) {
   const A = obj(a), B = obj(b);
   return Object.fromEntries(keys(A, B).map(k => {
     if (!A[k] || !B[k]) return [k, A[k] || B[k]];
     const x = A[k], y = B[k], last = String(y.d || '') > String(x.d || '') ? y : x;
-    return [k, { ...y, ...x, r: union(x.r, y.r).sort().slice(-20), f: union(x.f, y.f).sort(), n: Math.max(num(x.n), num(y.n)), l: last.l, d: last.d }];
+    return [k, { ...y, ...x, r: union(x.r, y.r).sort().slice(-20), f: union(x.f, y.f).sort(), n: Math.max(num(x.n), num(y.n)), l: last.l, d: last.d, ...recent(x, y, 12) }];
   }));
 }
 
@@ -53,6 +68,7 @@ function islands(a, b) {
   out.att = attempts(A.att, B.att);
   out.ev = evidence(A.ev, B.ev);
   out.log = byDay(entries(A.log, B.log, JSON.stringify)).slice(-200);
+  if (A.mis || B.mis) out.mis = mistakes(A.mis, B.mis);
   if (A.mix || B.mix) out.mix = maxOf(A.mix, B.mix);
   if (A.pizza || B.pizza) {
     const p = obj(A.pizza), q = obj(B.pizza);
