@@ -70,6 +70,7 @@ function islands(a, b) {
   out.log = byDay(entries(A.log, B.log, JSON.stringify)).slice(-200);
   if (A.mis || B.mis) out.mis = mistakes(A.mis, B.mis);
   if (A.mix || B.mix) out.mix = maxOf(A.mix, B.mix);
+  if (A.logic || B.logic) out.logic = Object.fromEntries(keys(obj(A.logic), obj(B.logic)).map(k => [k, maxOf(obj(A.logic)[k], obj(B.logic)[k])]));
   if (A.pizza || B.pizza) {
     const p = obj(A.pizza), q = obj(B.pizza);
     out.pizza = { ...q, ...p, deco: union(p.deco, q.deco), rules: union(p.rules, q.rules) };

@@ -70,11 +70,23 @@ One limit: if the same skill is practised on two devices on the same day, that d
 - Nothing says right or wrong during the voyage. Up to three missed questions come back at the end as "Blot's tricks". Trying them does not change the result.
 - `python3 tests/voyage.py` sails it and checks the Back buttons.
 
-## Blot's voice
+## Sound, no voice yet
 
-- Sentences are recorded in `public/voice`, one small file each, named by `lineId()` in `src/lib/voice.js`. `src/lib/voice-lines.json` lists what exists.
-- A sentence with no recording gets a short cartoon babble. If the learner taps to hear it, the device reads it in its lightest local voice.
-- To add lines: add sentences to `tools/voice/lines.txt`, then run `python tools/voice/make.py <model folder>`. Only new lines are recorded.
+- The game has short sounds only (`SFX` in `src/game/game.js`). `muteBtn()` draws the same mute button on every game screen.
+- Blot's voice is parked in `tools/voice` (player, recordings, recording tool) until its style is decided. Nothing there is part of the website. Every line still passes through `speak()`, so it can be connected again in one place.
+
+## Logic Lab and hints
+
+- `src/game/logic.js`: four kinds of reasoning puzzle, four levels each. Each puzzle is generated and solved by code before it is shown, so it has exactly one answer. Blot gives his own answer first and the learner tests it.
+- Levels are kept in `S.isl.logic` and joined across devices in `src/lib/merge.js`.
+- `src/game/hints.js`: what Blot says when the learner presses Hint. A hint costs no stars, but that answer is not counted as done alone.
+- `python3 tests/logic.py` checks thousands of puzzles with a separate solver and plays each kind by hand.
+
+## Fraction Islands puzzles
+
+- `src/game/fractions.js` holds the build-it puzzles (`label`, `make`, `deal`, `hop`, `duel`) and `catchBlot(chapter)`: his working with one false line, then a new problem on the same idea. Every fraction chapter's Challenge uses it.
+- He is right about one time in five, so tapping a line without reading does not work.
+- `python3 tests/fractions.py` recalculates the answers, plays each kind by hand, and keeps pick-an-answer questions under 35% on each island.
 
 ## Homepage
 

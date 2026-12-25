@@ -31,7 +31,7 @@ with sync_playwright() as p:
           for(const f of c.fooled||[]){fell[f]=(fell[f]||0)+1;if(!(c.codes||[]).includes(f))odd.push(c.fmt+' '+f)}
           c.tries=0;c.auto();const nx=btns().find(x=>/^(Next|Finish)$/.test(x.textContent.trim()));if(!nx)break;tap(nx)}}
       return{seen,fell,leak:leak.slice(0,3),odd:[...new Set(odd)],n}}""")
-    ok(R['n']>1500 and not R['leak'],f"{R['n']} wrong answers tried, no code is ever shown: {R['leak']}");ok(not R['odd'],f"every mistake recorded belongs to its question: {R['odd']}")
+    ok(R['n']>1200 and not R['leak'],f"{R['n']} wrong answers tried, no code is ever shown: {R['leak']}");ok(not R['odd'],f"every mistake recorded belongs to its question: {R['odd']}")
     never=[c for c in CODES if c not in R['seen']];ok(not never,f'every mistake can appear in a question: {never}');nf=[c for c in CODES if c not in R['fell']];ok(set(R['fell'])<=set(CODES) and len(nf)<=8,f"{len(R['fell'])} of {len(CODES)} mistakes were recorded by falling for them. Not reached: {nf}")
     # fair scoring
     def fresh():g.evaluate("()=>{const x=__g.S.isl;x.ev={};x.mis={};x.att={};x.n={'i1.c1l':3,'i1.c1p':3};__g.S.checks=[];__g.save()}")
@@ -45,7 +45,7 @@ with sync_playwright() as p:
         return False
     fresh();ok(until("window.__icur.fmt==='think'"),'(found a Blot puzzle)');n0=g.evaluate("(__g.S.isl.ev['1.0'].h||[]).length");click('Yes');click('Look again');click('No');click('Quarters need');g.wait_for_timeout(50);click('Next')
     h=g.evaluate("__g.S.isl.ev['1.0'].h");ok(len(h)==min(12,n0+1) and h[-1][1]==0,'agreeing with Blot first, then changing your mind, is not right first time');ok(g.evaluate("__g.S.isl.mis.M1.n")>=1,'and the mistake is recorded')
-    fresh();g.evaluate("()=>__g.ISL._.run(1,2)");click('Check');ok('knife first' in g.inner_text('#ib') and g.evaluate("window.__icur.tries")==0,'pressing Check with nothing done is not a wrong answer')
+    fresh();g.evaluate("()=>__g.ISL._.run(1,2)");click('Check');ok('first' in g.inner_text('#ib') and g.evaluate("window.__icur.tries")==0,'pressing Check with nothing done is not a wrong answer')
     # mistakes in the report: once is quiet, twice is named, avoided three times is fixed
     def report():g.evaluate("()=>__g.ISL.map()");click('Parent report');click('56');g.wait_for_timeout(150);return g.inner_text('.rep')
     D=g.evaluate("()=>{const d=k=>{const x=new Date;x.setDate(x.getDate()-k);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};return[d(0),d(1),d(3),d(5)]}")

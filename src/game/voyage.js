@@ -4,11 +4,11 @@ import * as T from 'three';
 import '../styles/voyage.css';
 
 const INK = '#2a1f5c';
-export function startVoyage({ root, SFX, speak, blot, backIcon, check, leave, open }) {
+export function startVoyage({ root, SFX, speak, blot, muteBtn, backIcon, check, leave, open }) {
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, rnd = (a, b) => a + Math.random() * (b - a), lin = c => new T.Color(c).convertSRGBToLinear();
   root.hidden = false; root.className = 'iv-voy'; root.onclick = null; root.scrollTop = 0; window.__pause3d = 1;
   root.innerHTML = `<div class="vy-stage"></div><div class="vy-over"></div>
-   <div class="vy-head"><button class="backb" data-v="x">${backIcon}<span>Back</span></button><div class="vy-map" role="img" aria-label="Voyage progress"><i></i></div><div class="vy-shells" aria-label="Shells collected"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 21C5 18 2 12 3 7c2-4 16-4 18 0 1 5-2 11-9 14Z" fill="#ff9fb9" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M12 21L7 5M12 21V4M12 21l5-16" stroke="${INK}" stroke-width="1.500"/></svg><b>0</b></div></div>
+   <div class="vy-head"><button class="backb" data-v="x">${backIcon}<span>Back</span></button><div class="vy-map" role="img" aria-label="Voyage progress"><i></i></div><div class="vy-shells" aria-label="Shells collected"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 21C5 18 2 12 3 7c2-4 16-4 18 0 1 5-2 11-9 14Z" fill="#ff9fb9" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><path d="M12 21L7 5M12 21V4M12 21l5-16" stroke="${INK}" stroke-width="1.500"/></svg><b>0</b></div>${muteBtn()}</div>
    <div class="vy-card"><div class="vy-face"></div><div class="vy-say"><p aria-live="polite"></p><div class="vy-pic"></div></div></div><div class="vy-foot"></div>`;
   const q = s => root.querySelector(s), stage = q('.vy-stage'), over = q('.vy-over');
   const ren = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); ren.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); ren.outputEncoding = T.sRGBEncoding; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
@@ -50,7 +50,7 @@ export function startVoyage({ root, SFX, speak, blot, backIcon, check, leave, op
   /* ---------- state ---------- */
   let lane = 1, bx = 0, mode = 'intro', cur = null, tags = [], shells = 0, busy = false, isle = null, tubX = 3, tubSpin = 0, look = 0;
   const V = new T.Vector3, pin = () => { tags.forEach((e, i) => { const g = gates[i]; if (!g) return; V.set(g.x, portrait ? 3.7 : 3.55, gateG.position.z).project(cam); e.style.transform = `translate(-50%,-50%) translate(${((V.x + 1) / 2 * stage.clientWidth).toFixed(1)}px,${((1 - V.y) / 2 * stage.clientHeight).toFixed(1)}px)` }) };
-  const say = (t, face = 'happy', pic = '') => { q('.vy-face').innerHTML = blot(face); const b = q('.vy-say'); b.title = 'Tap to hear it again'; b.onclick = () => speak(t, { again: true }); q('.vy-say p').innerHTML = t; q('.vy-pic').innerHTML = pic; q('.vy-card').classList.toggle('haspic', !!pic); speak(t) };
+  const say = (t, face = 'happy', pic = '') => { q('.vy-face').innerHTML = blot(face); const b = q('.vy-say'); b.scrollTop = 0; q('.vy-say p').innerHTML = t; q('.vy-pic').innerHTML = pic; q('.vy-card').classList.toggle('haspic', !!pic); speak(t) };
   const btns = list => { const f = q('.vy-foot'); f.innerHTML = list.map((b, i) => `<button data-b="${i}" class="${b[2] || ''}"${b[3] ? ` aria-label="${b[3]}"` : ''}>${b[0]}</button>`).join(''); f.querySelectorAll('button').forEach((e, i) => { e.onclick = () => { if (!dead) list[i][1](e) } }) };
   const steer = i => { if (busy || mode !== 'pick') return; i = Math.max(0, Math.min(gates.length - 1, i)); if (i === lane && tags[i].classList.contains('on')) return; lane = i; SFX.tick(2 + i * 2); tags.forEach((e, k) => { e.classList.toggle('on', k === i); e.setAttribute('aria-pressed', k === i) }); const go = q('.vy-foot .go'); if (go) go.disabled = false };
   const AR = d => `<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="${d < 0 ? 'M15 5l-8 7 8 7Z' : 'M9 5l8 7-8 7Z'}" fill="currentColor"/></svg>`;

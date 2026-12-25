@@ -22,7 +22,7 @@ with sync_playwright() as p:
     isl,pl=start('kid','beg');ok(isl and pl==1 and 'Pizza Island' in g.inner_text('.hnext'),'Beginner starts at Pizza Island');ok('Your check said' not in g.inner_text('#isl'),'no talk of a check that was never taken')
     isl,pl=start('me','int');ok(isl and pl==3,'Intermediate opens the islands at Sweet Shop Isle')
     ok('Sweet Shop Isle' in g.inner_text('.hnext'),'the next step is on their level, not back at the start')
-    g.click('.hcard >> nth=0');g.wait_for_timeout(200)
+    g.click('.hcard >> nth=2');g.wait_for_timeout(200)
     ok(g.evaluate("!document.querySelectorAll('#isl .iland')[1].classList.contains('off')"),'Sweet Shop Isle is open for Intermediate')
     def voy():
         for _ in range(60):

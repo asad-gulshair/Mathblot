@@ -3,10 +3,13 @@
 import {ART} from '../landing/art.js';
 import {addAnswer,levelOf,describe,addChance,habitOf} from './mastery.js';
 import {MISTAKES,untag,codesIn} from './mistakes.js';
+import {createFractions} from './fractions.js';
 import {createTimes} from './times.js';
 import {createDecimals} from './decimals.js';
+import {createLogic,KINDS,TOP,ROUND} from './logic.js';
+import {HINTS,KIND_HINTS} from './hints.js';
 
-export function createIslands({S,save,SFX,blot,speak,mark,today,ri,rnd,shuf,map,mathPlay,fracCheck,parentGate,IC}){
+export function createIslands({S,save,SFX,blot,speak,mark,today,ri,rnd,shuf,map,mathPlay,fracCheck,parentGate,IC,muteBtn}){
 const any=a=>a[ri(0,a.length-1)];
 const root=document.createElement('div');root.id='isl';root.hidden=true;document.body.append(root);
 /* ---------- saved progress ---------- */
@@ -102,11 +105,13 @@ function sweets(N,o={}){const g=o.g||0,sel=o.sel||new Set;let s='',W,H;
  return`<svg viewBox="0 0 ${W} ${H+(o.jarNum?14:0)}" class="ipic sweets" style="max-width:${Math.min(560,W*1.5)}px" role="img" aria-label="${N} sweets${g?` in ${g} jars`:''}">${s}</svg>`}
 /* square cakes: 4 equal parts in different ways, or 4 unequal parts */
 const CAKE={grid:{eq:1,p:['M10 10h60v60H10Z','M70 10h60v60H70Z','M10 70h60v60H10Z','M70 70h60v60H70Z']},rows:{eq:1,p:['M10 10h120v30H10Z','M10 40h120v30H10Z','M10 70h120v30H10Z','M10 100h120v30H10Z']},diag:{eq:1,p:['M10 10L130 10L70 70Z','M130 10L130 130L70 70Z','M130 130L10 130L70 70Z','M10 130L10 10L70 70Z']},
- cross:{eq:0,p:['M10 10h40v80H10Z','M50 10h80v80H50Z','M10 90h40v40H10Z','M50 90h80v40H50Z']},steps:{eq:0,p:['M10 10h120v18H10Z','M10 28h120v40H10Z','M10 68h120v26H10Z','M10 94h120v36H10Z']},half:{eq:0,p:['M10 10h60v120H10Z','M70 10h60v40H70Z','M70 50h60v40H70Z','M70 90h60v40H70Z']}};
+ cross:{eq:0,p:['M10 10h40v80H10Z','M50 10h80v80H50Z','M10 90h40v40H10Z','M50 90h80v40H50Z']},cols:{eq:1,p:['M10 10h30v120H10Z','M40 10h30v120H40Z','M70 10h30v120H70Z','M100 10h30v120H100Z']},bricks:{eq:1,p:['M10 10h120v30H10Z','M10 40h60v60H10Z','M70 40h60v60H70Z','M10 100h120v30H10Z']},
+ slant:{eq:0,p:['M10 10L130 10L95 70Z','M130 10L130 130L95 70Z','M130 130L10 130L95 70Z','M10 130L10 10L95 70Z']},fan:{eq:0,p:['M10 10h45v120H10Z','M55 10h25v120H55Z','M80 10h25v120H80Z','M105 10h25v120H105Z']},
+ steps:{eq:0,p:['M10 10h120v18H10Z','M10 28h120v40H10Z','M10 68h120v26H10Z','M10 94h120v36H10Z']},half:{eq:0,p:['M10 10h60v120H10Z','M70 10h60v40H70Z','M70 50h60v40H70Z','M70 90h60v40H70Z']}};
 const cake=(k,o={})=>`<svg viewBox="0 0 140 140" class="ipic cake" role="img" aria-label="${o.label||'A cake'}">${CAKE[k].p.map(d=>`<path d="${d}" fill="#ffb3c7" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"/>`).join('')}</svg>`;
 /* ---------- screens ---------- */
 let back=()=>{};let paused=false;
-function show(html,a,cls=''){root.hidden=false;root.className=cls;root.innerHTML=html;bind(a||[]);window.__pause3d=1;root.scrollTop=0}
+function show(html,a,cls=''){root.hidden=false;root.className=cls;root.innerHTML=html;root.querySelector('.ihead')?.insertAdjacentHTML('beforeend',muteBtn());bind(a||[]);window.__pause3d=1;root.scrollTop=0}
 function leave(){root.hidden=true;root.innerHTML='';window.__pause3d=0;speak('')}
 /* the map of all islands */
 const POS={wide:[[8,64],[21,30],[34,66],[47,30],[60,66],[73,30],[86,66],[94,26]],tall:[[28,6],[70,18],[28,30],[70,42],[28,54],[70,66],[28,78],[70,90]]};
@@ -119,23 +124,25 @@ const toReport=b=>()=>{leave();parentGate(()=>{const f=document.getElementById('
 /* what to do next: the first unfinished island in the world you were in, then the other world */
 function nextUp(){for(const w of [curW,...Object.keys(WORLDS).filter(k=>k!==curW)])for(const x of inW(w)){if(!isOpen(artOf(x))||needsPlus(x.id)||(w==='frac'&&(S.place|0)>x.ch[1]&&!stars(x.id)&&inW(w).some(y=>y.built&&y.ch[0]>x.ch[0])))continue;const k=nextStep(x.id);if(k>=0)return{x,k}}return null}
 /* the learning home: next step, review, then every topic by level */
+const labSum=()=>{const L=S.isl.logic||{},p=Object.keys(KINDS).filter(k=>L[k]);return p.length?`${p.length} of 4 kinds tried, best level ${Math.max(...p.map(k=>L[k].lv||1))}`:'4 kinds, 4 levels each'};
 function hub(){const rv=due(),nx=nextUp(),fresh=!total(),m=S.isl.mix;back=goHome;
  const card=(w,n)=>{const L=inW(w).filter(x=>x.built),got=L.reduce((a,x)=>a+stars(x.id),0),mx=L.length*24;return`<button class="hcard" data-a="${n}"><span class="hart">${L.map(x=>ART.island(artOf(x),true)).join('')}</span><span class="htx"><b>${WORLDS[w].topic}</b><small>${WORLDS[w].sub}</small><span class="hbar"><i style="width:${got/mx*100}%"></i></span><small>${got?`${got} of ${mx} stars`:`${L.length} islands, ${L.length*8} steps`}</small></span></button>`};
  show(`<div class="ihead"><button data-a="0" class="backb" aria-label="Back to the MathBlot home page">${HOME}<span>Home</span></button><h1>${S.name?`Hi ${String(S.name).replace(/[<>&"]/g,'')}`:'What to learn'}</h1><span class="ipill">${star(1,22)} ${total()}</span>${acct(1)}</div>
  <div class="hub">
  ${nx?`<section class="hnext"><span class="hblot">${blot('happy')}</span><div><small>${fresh?'Start here':'Next for you'}</small><h2>${title(nx.x.id,NODES[nx.k])}</h2><p>${nx.x.name}, step ${nx.k+1} of 8</p></div><button class="hgo" data-a="2">${fresh?'Start':'Continue'}</button></section>`:''}
  ${rv?`<div class="irevbar"><span>${blot('think')}</span><p>${rv.s==='improving'?`You nearly have <b>${CHAP[rv.i][rv.c]}</b>. Show Blot once more?`:`Blot thinks you may have forgotten <b>${CHAP[rv.i][rv.c]}</b>. Prove him wrong?`}</p><button data-a="3" class="irev">Quick review: 3 questions</button></div>`:''}
- <h3>Foundations</h3><div class="hgrid">${card('frac',4)}${card('mul',5)}${card('dec',10)}</div>
- <h3>Reasoning</h3><div class="hgrid"><button class="hcard" data-a="6"><span class="hart one">${blot('oops')}</span><span class="htx"><b>Catch Blot</b><small>5 mixed puzzles. Blot shows his thinking: find the flaw. Careful, sometimes he is right!</small><small>${m?`Best: ${m.best} of 5 first time`:'New every time'}</small></span></button></div>
+ <h3>Reasoning</h3><div class="hgrid"><button class="hcard" data-a="11"><span class="hart one lab">${LOGIC.art.seats()}</span><span class="htx"><b>Logic Lab</b><small>Clues, secret rules, true and false labels, and balance puzzles. Blot tries them too.</small><small>${labSum()}</small></span></button><button class="hcard" data-a="6"><span class="hart one">${blot('oops')}</span><span class="htx"><b>Catch Blot</b><small>Blot shows his working. Find the line where it breaks. Careful, sometimes he is right!</small><small>${m?`Best: ${m.best} of 5 first time`:'New every time'}</small></span></button></div>
+ <h3>Maths</h3><div class="hgrid">${card('frac',4)}${card('mul',5)}${card('dec',10)}</div>
  <p class="hsoon">Being built next: <b>patterns and sequences</b>, then algebra, graphs and probability.</p>
- <div class="ifootbar"><button data-a="7" class="ilink">Parent report</button><button data-a="8" class="ilink">2-minute fraction check</button><button data-a="9" class="ilink">My town</button></div></div>`,
- [goHome,()=>window.__account?.open(),()=>{setW(wOf(nx.x));run(nx.x.id,nx.k)},()=>rv&&run(rv.i,rv.c===0?1:4,1),()=>{setW('frac');mapScreen()},()=>{setW('mul');mapScreen()},()=>run(0,0,0,1),toReport(hub),()=>{leave();fracCheck()},()=>{leave();map()},()=>{setW('dec');mapScreen()}],'iv-hub');speak(fresh?'Start here':'What to learn')}
-function mapScreen(){const W=WORLDS[curW],L=inW(curW),few=L.length<5,tall=innerWidth<innerHeight,P=few?(tall?[[30,16],[68,48],[32,80]]:[[20,60],[50,34],[80,60]]):tall?POS.tall:POS.wide,cur=L.findIndex(x=>isOpen(artOf(x))&&!done(x.id));back=hub;
+ <div class="ifootbar"><button data-a="7" class="ilink">Parent report</button><button data-a="8" class="ilink">2-minute fraction check</button>${S.done?'<button data-a="9" class="ilink">My town</button>':''}</div></div>`,
+ [goHome,()=>window.__account?.open(),()=>{setW(wOf(nx.x));run(nx.x.id,nx.k)},()=>rv&&run(rv.i,rv.c===0?1:4,1),()=>{setW('frac');mapScreen()},()=>{setW('mul');mapScreen()},()=>run(0,0,0,1),toReport(hub),()=>{leave();fracCheck()},()=>{leave();map()},()=>{setW('dec');mapScreen()},labScreen],'iv-hub');speak(fresh?'Start here':'What to learn')}
+/* what is open and the next one being built, not a row of empty islands */
+function mapScreen(){const W=WORLDS[curW],every=inW(curW),nb=every.filter(x=>x.built).length,L=every.slice(0,nb+1),later=every.length-L.length,few=L.length<5,tall=innerWidth<innerHeight,P=few?(L.length===4?(tall?[[28,17],[70,39],[30,61],[70,83]]:[[14,60],[38,32],[62,62],[86,34]]):tall?[[30,16],[68,48],[32,80]]:[[20,60],[50,34],[80,60]]):tall?POS.tall:POS.wide,cur=L.findIndex(x=>isOpen(artOf(x))&&!done(x.id));back=hub;
  const path=P.map(([x,y])=>`${x},${y}`).join(' ');const place=curW==='frac'&&(S.checks||[]).length?S.place||0:0,pl=place?L.findIndex(x=>place>=x.ch[0]&&place<=x.ch[1]):-1;
  show(`<div class="ihead"><button data-a="0" class="backb" aria-label="Back to all topics">${BACK}<span>Back</span></button><h1>${W.name}</h1><span class="ipill">${star(1,22)} ${L.reduce((a,x)=>a+stars(x.id),0)}</span></div>
  <div class="imap${tall?' tall':''}${few?' few':''}"><svg class="iroute" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${path}" fill="none" stroke="#fff" stroke-width="${tall?.9:.6}" stroke-dasharray="1.400 1.400" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:6px"/></svg>
- ${L.map((x,i)=>{const on=isOpen(artOf(x)),[l,t]=P[i];return`<button class="iland${on?'':' off'}${i===cur?' cur':''}" style="left:${l}%;top:${t}%" data-a="${i+1}" ${on?'':'aria-disabled="true"'} aria-label="${x.name}${on?`, ${stars(x.id)} of 24 stars`:x.built?', locked':', coming soon'}">${ART.island(artOf(x),on)}<b>${x.name}</b><span>${on?`${star(1,16)} ${stars(x.id)}/24`:x.built?LOCK:'Coming soon'}</span>${x.built&&needsPlus(x.id)?'<em class="iplus-tag">Plus</em>':''}${i===pl?'<em>Your level</em>':''}</button>`}).join('')}</div>
- <div class="ifootbar">${place?`<p>Your check said: start at chapter ${place}.${place>Math.max(...L.filter(x=>x.built).map(x=>x.ch[1]))?' That island is being built. Until then, try the Challenges on the open ones.':''}</p>`:''}${curW==='frac'?`<button data-a="20" class="ilink">${place?'Retake the check':'Find my level (2 minutes)'}</button>`:''}<button data-a="13" class="ilink">Parent report</button></div>`,
+ ${L.map((x,i)=>{const on=isOpen(artOf(x)),[l,t]=P[i];return`<button class="iland${on?'':' off'}${i===cur?' cur':''}" style="left:${l}%;top:${t}%" data-a="${i+1}" ${on?'':'aria-disabled="true"'} aria-label="${x.name}${on?`, ${stars(x.id)} of 24 stars`:x.built?', locked':', coming soon'}">${ART.island(artOf(x),on)}<b>${x.name}</b><span>${on?`${star(1,16)} ${stars(x.id)}/24`:x.built?LOCK:'Being built'}</span>${x.built&&needsPlus(x.id)?'<em class="iplus-tag">Plus</em>':''}${i===pl?'<em>Your level</em>':''}</button>`}).join('')}</div>
+ <div class="ifootbar">${later>0?`<p>${later} more islands are planned after ${L.at(-1).name}.</p>`:''}${place?`<p>Your check said: start at chapter ${place}.${place>Math.max(...L.filter(x=>x.built).map(x=>x.ch[1]))?' That island is being built. Until then, try the Challenges on the open ones.':''}</p>`:''}${curW==='frac'?`<button data-a="20" class="ilink">${place?'Retake the check':'Find my level (2 minutes)'}</button>`:''}<button data-a="13" class="ilink">Parent report</button></div>`,
  Object.assign([hub,...L.map((x,i)=>()=>{const on=isOpen(artOf(x));if(on&&needsPlus(x.id))plusScreen(x.id);else if(on)islandScreen(x.id);else bubble(x.built?`Finish ${L[i-1].name} to sail here.`:`${x.name} is being built. It opens in a coming update.`)})],{13:toReport(mapScreen),20:()=>{leave();fracCheck()}}),'iv-map');speak(W.name)}
 function bubble(t){const e=document.createElement('div');e.className='itoast';e.textContent=t;root.append(e);setTimeout(()=>e.remove(),2600)}
 /* one island: a trail of 8 steps */
@@ -184,30 +191,36 @@ function scene(i){const B=BUILD[i]||[],b=B.map(([n,id])=>st(i,id)>0),x=byId(i),a
 function pizzaNight(i,k){const P=S.isl.pizza&&typeof S.isl.pizza==='object'?S.isl.pizza:(S.isl.pizza={}),n=NODES[k];if(!Array.isArray(P.deco))P.deco=[];if(!Array.isArray(P.rules))P.rules=[];
  const old=()=>run(i,k,0,0,1);if(document.body.classList.contains('no3d'))return old();
  let left=0,first=0;back=()=>{left=1;islandScreen(i)};show(`<div class="iload"><div class="iface">${blot('happy')}</div><p>Heating the oven...</p></div>`,[],'iv-act');
- import('./pizza.js').then(m=>{if(left)return;first=!done(i);m.startPizza({root,SFX,speak,blot,frac:F,backIcon:BACK,saved:{lv:P.lv||(S.lvl==='beg'||S.lvl==='ns'||!S.lvl?'easy':S.lvl==='adv'?'hard':'mid'),deco:[...P.deco],rule:r=>{if(!P.rules.includes(r)){P.rules.push(r);save()}}},
+ import('./pizza.js').then(m=>{if(left)return;first=!done(i);m.startPizza({root,SFX,speak,blot,muteBtn,frac:F,backIcon:BACK,saved:{lv:P.lv||(S.lvl==='beg'||S.lvl==='ns'||!S.lvl?'easy':S.lvl==='adv'?'hard':'mid'),deco:[...P.deco],rule:r=>{if(!P.rules.includes(r)){P.rules.push(r);save()}}},
   onOrder:right=>record(i,1,right,'cut',1),
   done:r=>{P.n=(P.n|0)+1;P.lv=r.alone?r.lv==='easy'?'mid':'hard':r.lv;if(r.alone)P.alone=(P.alone|0)+1;if(r.two)P.two=(P.two|0)+1;if(r.deco&&!P.deco.includes(r.deco))P.deco.push(r.deco);setSt(i,n.id,r.stars);S.isl.log=[...S.isl.log,{d:today(),i,n:n.id,s:r.stars}].slice(-200);mark();if(typeof S.ms==='number')S.ms+=r.stars;save()},
   close:won=>won&&first?reward(i):islandScreen(i)})}).catch(e=>{console.warn('Pizza Night could not start, using the Boss Hunt.',e);if(!left)old()})}
-function run(i,k,rev=0,mix=0,plain=0){if(i===1&&!rev&&!mix&&!plain&&NODES[k].id==='boss')return pizzaNight(i,k);const n=mix?{id:'mix',k:'puzzle',ch:2,t:'Catch Blot'}:NODES[k],set=mix?{items:mixSet}:CONTENT[i][n.id];let idx=0,miss=0,clean=0,d=rev?2:n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=rev?Math.min(3,set.count||items.length):set.count||items.length;
- back=()=>rev||mix?hub():islandScreen(i);
- const frame=()=>show(`<div class="ihead act"><button data-x="close" class="backb" aria-label="Stop and go back">${BACK}<span>Back</span></button><div class="iprog" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${idx}"><i style="width:${idx/N*100}%"></i></div><span class="ikind">${rev?'Review':mix?'Catch Blot':KIND[n.k][0]}</span></div>
+function run(i,k,rev=0,mix=0,plain=0){if(i===1&&!rev&&!mix&&!plain&&NODES[k].id==='boss')return pizzaNight(i,k);const lab=typeof mix==='string'?mix:'',n=lab?{id:'logic',k:'puzzle',ch:2,t:KINDS[lab].t}:mix?{id:'mix',k:'puzzle',ch:2,t:'Catch Blot'}:NODES[k],set=lab?{items:()=>LOGIC.items(lab,labLv(lab))}:mix?{items:mixSet}:CONTENT[i][n.id];let idx=0,miss=0,clean=0,d=rev?2:n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=rev?Math.min(3,set.count||items.length):set.count||items.length;
+ back=()=>lab?labScreen():rev||mix?hub():islandScreen(i);
+ const frame=()=>show(`<div class="ihead act"><button data-x="close" class="backb" aria-label="Stop and go back">${BACK}<span>Back</span></button><div class="iprog" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${idx}"><i style="width:${idx/N*100}%"></i></div><span class="ikind">${rev?'Review':mix?n.t:KIND[n.k][0]}</span></div>
  ${boss?`<div class="ihunt" aria-label="Footprints found: ${idx} of ${N}">${[...Array(N)].map((_,q)=>`<i class="${q<idx?'on':''}"></i>`).join('')}<span class="irun" style="left:${8+(idx+1)/(N+1)*84}%">${blot(idx>=N?'oops':'happy')}</span></div>`:''}
- <div class="iwork" id="iw"></div><div class="ifoot"><div class="iface">${blot('happy')}</div><div class="italk"><p class="ibub" id="ib" aria-live="polite"></p><div class="ibtns" id="ibs"></div></div></div>`,[],`iv-act k-${n.k}`);
+ <div class="iwork" id="iw"></div><div class="ifoot"><div class="iside"><div class="iface">${blot('happy')}</div>${n.k==='learn'?'':'<button class="ihint" data-hint>Hint</button>'}</div><div class="italk"><p class="ibub" id="ib" aria-live="polite"></p><div class="ibtns" id="ibs"></div></div></div>`,[],`iv-act k-${n.k}`);
  root.onclick=null;
- const say_=(f,t,btns=[])=>{root.querySelector('.iface').innerHTML=blot(f);const b=root.querySelector('#ib');b.innerHTML=t;b.title='Tap to hear it again';b.onclick=()=>speak(t,{again:true});b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');root.querySelector('#ibs').innerHTML=btns.map((x,q)=>`<button data-a="${q}" class="${x[2]||''}">${x[0]}</button>`).join('');bind(btns.map(x=>x[1]));speak(t)};
+ const say_=(f,t,btns=[])=>{root.querySelector('.iface').innerHTML=blot(f);const b=root.querySelector('#ib');b.innerHTML=t;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');root.querySelector('#ibs').innerHTML=btns.map((x,q)=>`<button data-a="${q}" class="${x[2]||''}">${x[0]}</button>`).join('');bind(btns.map(x=>x[1]));cbtn=btns;speak(t)};
+ let cbtn=[],hints=0;
+ /* a way to think, never the answer. It costs no stars, but an answer after a hint is not counted as done alone */
+ const hint=()=>{const own=cur.hint||KIND_HINTS[cur.fmt]||HINTS[`${i}.${n.ch}`]||KIND_HINTS.other;SFX.clue();cur.slip=1;say_('happy',`<b class="ihl">Hint</b> ${own[hints++%own.length]}${asked?`<small class="iasked">${asked}</small>`:''}`,cbtn)};
+ const over=()=>{const h=root.querySelector('.ihint');if(h)h.hidden=true};
  /* the last thing asked stays on screen under a hint, so nobody has to remember the question */
  let asked='';const api={say:(f,t,b)=>{asked=t.replace(/<br><small>.*?<\/small>/,'');say_(f,t,b)},next:()=>next(),
-  ok:(praise)=>{SFX.win();const p=praise||any(['Yes! Well thought.','Exactly right.','You got it.','Great thinking!']);say_('proud',p+(cur&&cur.why?' '+cur.why:''),[[idx+1<N?'Next':'Finish',next,'go']]);cur&&cur.lock&&cur.lock()},
+  ok:(praise)=>{SFX.win();over();const p=praise||any(['Yes! Well thought.','Exactly right.','You got it.','Great thinking!']);say_('proud',p+(cur&&cur.why?' '+cur.why:''),[[idx+1<N?'Next':'Finish',next,'go']]);cur&&cur.lock&&cur.lock()},
   /* nothing was answered yet, so it is not a wrong answer */
   nudge:t=>say_('think',t+(asked?`<small class="iasked">${asked}</small>`:''),cur.again||[]),
   /* the learner fell for this mistake of Blot's */
   fool:c=>{c&&cur.fooled.add(c)},
-  no:(tagged,face='think')=>{const[code,msg]=untag(tagged);api.fool(code);miss++;cur.tries=(cur.tries||0)+1;d=Math.max(1,d-1);if(cur.tries>=2&&cur.reveal){SFX.sad();cur.reveal();say_('think',(msg?msg+' ':'')+(cur.answer||'Here is the answer.'),[[idx+1<N?'Next':'Finish',next,'go']]);cur.lock&&cur.lock();return}say_(face,(msg||'Not quite. Look again.')+(asked?`<small class="iasked">${asked}</small>`:''),cur.again||[])},
-  btns:b=>{root.querySelector('#ibs').innerHTML=b.map((x,q)=>`<button data-a="${q}" class="${x[2]||''}">${x[0]}</button>`).join('');bind(b.map(x=>x[1]))},
+  no:(tagged,face='think')=>{const[code,msg]=untag(tagged);api.fool(code);miss++;cur.tries=(cur.tries||0)+1;d=Math.max(1,d-1);if(cur.tries>=(cur.max||2)&&cur.reveal){SFX.sad();over();cur.reveal();say_('think',(msg?msg+' ':'')+(cur.answer||'Here is the answer.'),[[idx+1<N?'Next':'Finish',next,'go']]);cur.lock&&cur.lock();return}say_(face,(msg||'Not quite. Look again.')+(asked?`<small class="iasked">${asked}</small>`:''),cur.again||[])},
+  btns:b=>{cbtn=b;root.querySelector('#ibs').innerHTML=b.map((x,q)=>`<button data-a="${q}" class="${x[2]||''}">${x[0]}</button>`).join('');bind(b.map(x=>x[1]))},
   work:()=>root.querySelector('#iw')};
  const next=()=>{const first=!cur.tries&&!cur.slip;if(n.k!=='learn'){mistakes(cur.codes||[],cur.fooled,first);if(!mix)record(i,n.ch,first,cur.fmt,rev||n.k==='challenge')}if(mix&&first)clean++;if(first&&n.k!=='learn')d=Math.min(3,d+1);idx++;if(idx>=N)return finish();if(set.count){items=set.items(d)}mount()};
- const mount=()=>{frame();root.querySelector('[data-x=close]').onclick=()=>{SFX.tap();back()};cur=(set.count?items[idx%items.length]:items[idx]);if(typeof cur==='function')cur=cur(d);cur.tries=0;cur.slip=0;cur.fooled=new Set;cur.mount(api);window.__icur=cur};
- const finish=()=>{if(mix){mark();SFX.win();const o=S.isl.mix||{n:0,best:0};S.isl.mix={n:o.n+1,best:Math.max(o.best,clean)};save();show(`<div class="idone"><div class="ibig">${blot(clean>=4?'oops':'happy')}</div><h2>${clean} of 5 first time</h2><p>${clean===5?'Perfect. Blot could not trick you once!':clean>=3?'Sharp eyes. He only got away with a few.':'Blot was tricky today. Reading every line slowly is the secret.'}</p><div class="irow"><button data-a="0" class="go">Another 5</button><button data-a="1">All topics</button></div></div>`,[()=>run(0,0,0,1),hub],'iv-done');return}
+ const mount=()=>{frame();root.querySelector('[data-x=close]').onclick=()=>{SFX.tap();back()};{const h=root.querySelector('[data-hint]');if(h)h.onclick=hint;hints=0}cur=(set.count?items[idx%items.length]:items[idx]);if(typeof cur==='function')cur=cur(d);cur.tries=0;cur.slip=0;cur.fooled=new Set;cur.mount(api);window.__icur=cur};
+ const finish=()=>{if(lab){const lv=labLv(lab),o=S.isl.logic[lab]||{lv:1,n:0,best:0},up=clean>=2&&lv<TOP&&(o.lv||1)===lv;S.isl.logic[lab]={lv:Math.max(o.lv||1,up?lv+1:lv),n:(o.n|0)+1,best:Math.max(o.best|0,(lv-1)*10+clean)};mark();save();SFX.win();
+  show(`<div class="idone"><div class="ibig">${blot(clean>=2?'oops':'happy')}</div><h2>${up?`Level ${lv+1} unlocked!`:`${clean} of ${N} without help`}</h2><p>${up?`You solved ${clean} of ${N} without help. The next ones are trickier.`:clean===N?'Perfect thinking. Blot is taking notes!':clean>=2?'Strong thinking!':'Hard ones! Solve 2 without help to move up. Going slowly is not a mistake.'}</p><div class="irow"><button data-a="0" class="go">${up?`Play level ${lv+1}`:'Another round'}</button><button data-a="1">Logic Lab</button></div></div>`,[()=>{if(up)labPick[lab]=lv+1;run(0,0,0,lab)},labScreen],'iv-done');return}
+  if(mix){mark();SFX.win();const o=S.isl.mix||{n:0,best:0};S.isl.mix={n:o.n+1,best:Math.max(o.best,clean)};save();show(`<div class="idone"><div class="ibig">${blot(clean>=4?'oops':'happy')}</div><h2>${clean} of 5 first time</h2><p>${clean===5?'Perfect. Blot could not trick you once!':clean>=3?'Sharp eyes. He only got away with a few.':'Blot was tricky today. Reading every line slowly is the secret.'}</p><div class="irow"><button data-a="0" class="go">Another 5</button><button data-a="1">All topics</button></div></div>`,[()=>run(0,0,0,1),hub],'iv-done');return}
   if(rev){mark();SFX.win();const sk=skill(`${i}.${n.ch}`);show(`<div class="idone"><div class="ibig">${blot('proud')}</div><h2>Review done</h2><p>${CHAP[i][n.ch].replace(/^./,m=>m.toUpperCase())}: ${sk==='review'?'a few slips. Blot will bring it back in a day or two.':miss?'good refresh.':'all right first time!'}</p>${meter(`${i}.${n.ch}`)}<div class="irow"><button data-a="0" class="go">Continue</button></div></div>`,[hub],'iv-done');return}
   const s=n.k==='learn'?3:miss===0?3:miss<=2?2:1;const was=stars(i);setSt(i,n.id,s);S.isl.log=[...S.isl.log,{d:today(),i,n:n.id,s}].slice(-200);mark();if(typeof S.ms==='number'){S.ms+=s;save()}
   if(boss)return reward(i);
@@ -222,6 +235,15 @@ function meter(k){const x=describe(S.isl.ev[k]),at=x.level==='review'?2:LEVELS.i
 function mixSet(){const got=[],seen=new Set;const from=x=>{for(const id of ['c1c','c2c','boss','pz'])for(const it of CONTENT[x.id][id].items(2))if(it&&(it.fmt==='think'||it.fmt==='wrong')){const k=it.fmt+(it.lines?it.lines.join('|'):it.why);if(!seen.has(k)){seen.add(k);got.push(it)}}};
  const L=ISLANDS.filter(x=>x.built);L.filter(x=>isOpen(artOf(x))).forEach(from);if(got.length<7)L.filter(x=>!isOpen(artOf(x))).forEach(from);
  const w=shuf(got.filter(x=>x.fmt==='wrong')),t=shuf(got.filter(x=>x.fmt==='think'));return shuf([...w.slice(0,3),...t.slice(0,2),...w.slice(3),...t.slice(2)].slice(0,5))}
+/* ---------- the Logic Lab ---------- */
+if(!S.isl.logic||typeof S.isl.logic!=='object')S.isl.logic={};
+const labPick={},labLv=k=>{const top=Math.min(TOP,S.isl.logic[k]?.lv||1);return Math.min(labPick[k]||top,top)};
+function labScreen(){back=hub;const K=Object.keys(KINDS);
+ show(`<div class="ihead"><button data-a="0" class="backb" aria-label="Back to all topics">${BACK}<span>Back</span></button><h1>Logic Lab</h1></div>
+ <div class="hub lab"><div class="labtop"><span class="hblot">${blot('proud')}</span><p>Nothing to remember here, only thinking. I have a go at every puzzle too. <b>Check my thinking!</b></p></div>
+ <div class="labgrid">${K.map((k,q)=>{const top=Math.min(TOP,S.isl.logic[k]?.lv||1),now=labLv(k);return`<section class="labcard" style="--c:${KINDS[k].col}"><button class="labgo" data-a="${q+1}"><span class="labart">${LOGIC.art[k]()}</span><b>${KINDS[k].t}</b><small>${KINDS[k].sub}</small></button><div class="lablv" role="group" aria-label="${KINDS[k].t} level">${[...Array(TOP)].map((_,l)=>`<button data-lv="${k}.${l+1}" class="${now===l+1?'on':''}" ${l+1>top?'disabled':''} aria-label="Level ${l+1}${l+1>top?', locked':''}" aria-pressed="${now===l+1}">${l+1>top?LOCK:l+1}</button>`).join('')}</div></section>`}).join('')}</div>
+ <p class="hsoon">${ROUND} puzzles a round, always new. Solve 2 without help to open the next level.</p></div>`,[back,...K.map(k=>()=>run(0,0,0,k))],'iv-hub iv-lab');
+ root.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{const[k,l]=b.dataset.lv.split('.');SFX.tap();labPick[k]=+l;run(0,0,0,k)})}
 const PET={
  seal:{name:'Penny the seal',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Penny the seal"><path d="M34 104q-8-60 26-78 34 18 26 78Z" fill="#8fa3b8" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M36 84L14 96M84 84l22 12" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><circle cx="48" cy="52" r="5" fill="${INK}"/><circle cx="72" cy="52" r="5" fill="${INK}"/><ellipse cx="60" cy="66" rx="15" ry="10" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="60" cy="61" r="4" fill="${INK}"/></svg>`},
  owl:{name:'Tag the owl',svg:`<svg viewBox="0 0 120 120" width="120" height="120" aria-label="Tag the owl"><path d="M26 30l14 10h40l14-10v48q0 28-34 28t-34-28Z" fill="#b57a4c" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="45" cy="56" r="14" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="75" cy="56" r="14" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="45" cy="56" r="5" fill="${INK}"/><circle cx="75" cy="56" r="5" fill="${INK}"/><path d="M54 68h12l-6 10Z" fill="#ffcf33" stroke="${INK}" stroke-width="3.500" stroke-linejoin="round"/></svg>`},
@@ -278,11 +300,11 @@ function colour(o){return{fmt:'colour',why:o.why,answer:o.answer,mount(api){cons
  this.auto=()=>{sel.clear();o.show.forEach(q=>sel.add(q));draw();chk()};
  w.onclick=e=>{const p=e.target.closest('[data-p]');if(!p||lk)return;SFX.tap();const q=+p.dataset.p;sel.has(q)?sel.delete(q):sel.add(q);draw()}}}}
 /* place knife cuts on a 12-unit chocolate bar */
-function cuts(n){return{fmt:'cuts',why:`Every piece is ${12/n} squares long, so all ${n} pieces are equal.`,answer:`Cut every ${12/n} squares.`,mount(api){const w=api.work(),cut=new Set;let lk=0;
+function cuts(n,ask){return{fmt:'cuts',why:`Every piece is ${12/n} squares long, so all ${n} pieces are equal.`,answer:`Cut every ${12/n} squares.`,mount(api){const w=api.work(),cut=new Set;let lk=0;
  const draw=()=>{let s='';for(let q=0;q<12;q++)s+=`<rect x="${10+q*50}" y="20" width="50" height="80" fill="${CHOC2}" stroke="${CHOC}" stroke-width="2"/>`;s+=`<rect x="10" y="20" width="600" height="80" fill="none" stroke="${INK}" stroke-width="4"/>`;
   for(let q=1;q<12;q++){const x=10+q*50,on=cut.has(q);s+=`<g data-k="${q}" class="tp"><rect x="${x-18}" y="0" width="36" height="120" fill="transparent"/><path d="M${x} 8v104" stroke="${on?RED:'#fff'}" stroke-width="${on?7:3}" stroke-dasharray="${on?'none':'6 6'}" stroke-linecap="round"/></g>`}
   const pcs=cut.size+1;w.innerHTML=`<svg viewBox="0 0 620 120" class="ipic" role="img" aria-label="Chocolate bar with 12 squares and ${cut.size} cuts">${s}</svg><p class="icount">${pcs} piece${pcs>1?'s':''}</p>`};draw();
- api.say('happy',`Cut the chocolate into <b>${n} equal pieces</b>. Tap the lines to place your knife.`,[]);
+ api.say('happy',ask||`Cut the chocolate into <b>${n} equal pieces</b>. Tap the lines to place your knife.`,[]);
  const chk=()=>{const pcs=cut.size+1;if(!cut.size)return api.nudge('Tap the dotted lines to place your knife first.');if(pcs!==n)return api.no(`You made ${pcs} piece${pcs>1?'s':''}. We need ${n}.`);const ok=[...cut].every(q=>q%(12/n)===0);ok?api.ok():api.no('You have the right number, but some pieces are bigger. Count the squares in each piece.')};
  api.btns([['Check',chk,'go']]);this.again=[['Check',chk,'go']];this.lock=()=>{lk=1};this.reveal=()=>{cut.clear();for(let q=12/n;q<12;q+=12/n)cut.add(q);lk=1;draw()};
  this.auto=()=>{cut.clear();for(let q=12/n;q<12;q+=12/n)cut.add(q);draw();chk()};
@@ -322,14 +344,16 @@ function think(o){return{fmt:'think',codes:o.code?[o.code]:[],answer:o.answer,wh
   api.say('oops',mine===B?`We both said <b>${o.opts[B]}</b> ${o.because}. Hmm, are we right?`:`${line} Hmm, maybe we are both wrong.`,[['Look again',()=>{api.say('think',o.hint,o.opts.map((x,q)=>[x,()=>q===o.ok?why('Good. Now, why?'):api.no('Not yet.'),'iopt']))},'go']])};
  this.auto=()=>{const c=t=>{const b=[...root.querySelectorAll('#ibs button')].find(x=>x.innerHTML===t);b&&b.click()};c(o.opts[o.ok]);c('Tell me why');c('Me');c(o.reasons[0])};
  this.lock=()=>{};this.reveal=()=>{w.innerHTML=o.pic+(o.after||'')}}}}
-/* the shared-pizza puzzle: cut two pizzas so 4 friends get equal shares */
-function share(){return{fmt:'share',why:'Each friend gets 1 half, or 2 quarters, which is the same amount.',answer:'Cut both pizzas into halves or quarters: each friend gets half a pizza.',mount(api){const w=api.work(),C=[1,2,3,4,6];let a=0,b=0,lk=0;
- const draw=()=>{const na=C[a],nb=C[b];w.innerHTML=`<div class="ipair"><button class="ipz" data-z="0" aria-label="Pizza 1, ${na} slices">${pizza(even(na))}<small>${na} slice${na>1?'s':''}</small></button><button class="ipz" data-z="1" aria-label="Pizza 2, ${nb} slices">${pizza(even(nb))}<small>${nb} slice${nb>1?'s':''}</small></button></div><p class="icount">Tap a pizza to cut it. 4 friends are hungry!</p>`};
- draw();api.say('happy','Share <b>2 pizzas</b> fairly between <b>4 friends</b>. Tap the pizzas to cut them, then press Share.',[]);
- const go=()=>{const na=C[a],nb=C[b];if(na!==nb)return api.no('Some slices are bigger than others, so the shares will not be fair. Cut both pizzas the same way.');if((na+nb)%4)return api.no(`${na+nb} slices can't be shared equally by 4 friends. Try different cuts.`);lk=1;
-  api.say('happy',`Fair! Each friend gets ${(na+nb)/4} slice${(na+nb)/4>1?'s':''}. How much pizza is that for each friend?`,shuf([['Half a pizza',()=>api.ok(),'iopt'],['A quarter of a pizza',()=>api.no('Each friend gets as much as half of one pizza. Look at the slices.'),'iopt'],['A whole pizza',()=>api.no('There are only 2 pizzas for 4 friends.'),'iopt']]))};
- api.btns([['Share!',go,'go']]);this.again=[['Share!',go,'go']];this.lock=()=>{lk=1};this.reveal=()=>{a=b=1;lk=1;draw()};
- this.auto=()=>{a=b=1;draw();go();[...root.querySelectorAll('#ibs button')].find(x=>x.textContent==='Half a pizza').click()};
+/* the shared-pizza puzzle: cut two pizzas so everyone gets an equal share */
+const SHARE={3:[3,F(2,3),'2 thirds'],4:[2,'Half','1 half'],6:[3,F(1,3),'1 third'],8:[4,F(1,4),'1 quarter']};
+function share(f=4){const[cut,part]=SHARE[f],each=2*cut/f;return{fmt:'share',friends:f,why:`Cut both pizzas into ${cut}: ${2*cut} slices for ${f} friends is ${each} each. ${part} of a pizza.`,answer:`Cut both pizzas into ${cut}. Each friend gets ${each} slice${each>1?'s':''}.`,mount(api){const w=api.work(),C=[1,2,3,4,6];let a=0,b=0,lk=0;
+ const draw=()=>{const na=C[a],nb=C[b];w.innerHTML=`<div class="ipair"><button class="ipz" data-z="0" aria-label="Pizza 1, ${na} slices">${pizza(even(na))}<small>${na} slice${na>1?'s':''}</small></button><button class="ipz" data-z="1" aria-label="Pizza 2, ${nb} slices">${pizza(even(nb))}<small>${nb} slice${nb>1?'s':''}</small></button></div><p class="icount">Tap a pizza to cut it. ${f} friends are hungry!</p>`};
+ draw();api.say('happy',`Share <b>2 pizzas</b> fairly between <b>${f} friends</b>. Tap the pizzas to cut them, then press Share.`,[]);
+ const opts=shuf([[3,F(2,3)],[4,'Half'],[6,F(1,3)],[8,F(1,4)]]).filter((x,q,A)=>x[0]===f||A.filter(y=>y[0]!==f).indexOf(x)<2);
+ const go=()=>{const na=C[a],nb=C[b];if(na!==nb)return api.no('Some slices are bigger than others, so the shares will not be fair. Cut both pizzas the same way.');if((na+nb)%f)return api.no(`${na+nb} slice${na+nb>1?'s':''} can't be shared equally by ${f} friends. Try different cuts.`);lk=1;const n=(na+nb)/f;
+  api.say('happy',`Fair! Each friend gets ${n} slice${n>1?'s':''}, and each pizza has ${na}. How much of a pizza is that?`,opts.map(([k,t])=>[t,()=>k===f?api.ok():api.no(`Each friend gets ${n} of the ${na} slices in a pizza. Look at the slices.`),'iopt']))};
+ api.btns([['Share!',go,'go']]);this.again=[['Share!',go,'go']];this.lock=()=>{lk=1};this.reveal=()=>{a=b=C.indexOf(cut);lk=1;draw()};
+ this.auto=()=>{a=b=C.indexOf(cut);draw();go();[...root.querySelectorAll('#ibs button')].find(x=>x.innerHTML===opts.find(o=>o[0]===f)[1]).click()};
  w.onclick=e=>{const z=e.target.closest('[data-z]');if(!z||lk)return;SFX.tap();z.dataset.z==='0'?a=(a+1)%C.length:b=(b+1)%C.length;draw()}}}}
 /* learn cards: see it, picture it, words and numbers, then your turn */
 /* a learn card: Blot asks first (predict), then the idea is explained. Cards without `ask` just explain. */
@@ -346,7 +370,7 @@ const fairQ=d=>{const n=d===1?any([2,3,4]):any([3,4,6]),eq=Math.random()<.5,piz=
  return choice({pic:sh,q:`Is this ${piz?'pizza':'chocolate'} cut into <b>${n} equal parts</b>?`,big:1,opts:[{t:'Yes, equal',ok:eq,m:'@M1 Look at the biggest and the smallest part. Are they the same size?'},{t:'No, not equal',ok:!eq,m:'Look carefully: every part is the same size.'}],why:eq?'All parts are the same size.':'Some parts are bigger than others.',answer:eq?'They are equal.':'They are not equal.'})};
 const pickQ=d=>{const n=d===1?any([2,4]):any([3,4,6]),piz=Math.random()<.5,draw=w=>piz?pizza(w,{pep:false}):bar(w,{choc:1});
  return choice({q:`Which one is cut into <b>${n} equal parts</b>?`,opts:shuf([{t:draw(even(n)),ok:1},{t:draw(uneven(n,d)),m:'@M1 That one has the right number of parts, but they are not the same size.'},{t:draw(even(n===2?3:n-1)),m:'Count the parts. Is it the right number?'}]),why:'Right number of parts, and all the same size.',answer:'Here it is.'})};
-const quartersQ=d=>{const ks=shuf(d>2?['grid','rows','diag','cross','steps']:['grid','rows','cross','half']);return pickAll({q:'Tap <b>every</b> cake cut into <b>4 equal parts</b>. Then press Check.',opts:ks.map(k=>({t:cake(k),ok:!!CAKE[k].eq,m:'@M1 That cake has 4 parts, but they are not all the same size.'})),why:'Equal parts can be different shapes, like triangles, as long as they are the same size.',answer:'These are the equal ones.'})};
+const quartersQ=d=>{const ks=shuf(d>2?[...shuf(['grid','rows','diag','cols','bricks']).slice(0,ri(2,3)),...shuf(['cross','steps','half','slant','fan']).slice(0,2)]:[...shuf(['grid','rows','cols']).slice(0,2),...shuf(['cross','half','fan']).slice(0,2)]);return pickAll({q:'Tap <b>every</b> cake cut into <b>4 equal parts</b>. Then press Check.',opts:ks.map(k=>({t:cake(k),ok:!!CAKE[k].eq,m:'@M1 That cake has 4 parts, but they are not all the same size.'})),why:'Equal parts can be different shapes, like triangles, as long as they are the same size.',answer:'These are the equal ones.'})};
 const blotFair=()=>think({code:'M1',pic:pizza(uneven(4,1),{pep:false}),q:'Is each slice <b>one quarter</b> of the pizza?',opts:['Yes','No'],ok:1,blot:0,because:'because there are 4 slices',hint:'Quarters must be 4 <b>equal</b> slices. Compare the biggest and the smallest.',reasons:['Quarters need 4 equal slices, and these are not equal.','There should be 3 slices.','Pizza can never be cut into quarters.'],why:'4 slices are only quarters when they are equal.'});
 const nameQ=d=>{const n=d===1?any([2,3,4]):any([4,5,6,8]),piz=Math.random()<.5,sel=new Set([ri(0,n-1)]);const pic=piz?pizza(even(n),{sel}):bar(even(n),{sel,choc:1});
  return choice({pic,q:'What fraction is <b>red</b>?',opts:shuf([{t:F(1,n),ok:1},{t:F(1,n-1),m:'@M4 Count <b>all</b> the parts for the bottom number, the red one too.',see:piz?pizza(even(n),{sel,num:1}):bar(even(n),{sel,num:1})},{t:F(n,1),m:'The bottom number tells how many equal parts the whole has.'}]),why:`1 of ${n} equal parts is ${F(1,n)}.`,answer:`It is ${F(1,n)}.`})};
@@ -400,19 +424,19 @@ function ISLAND2(){
    {pic:`<div class="ilab">${F(3,4)}<p><b>Top:</b> how many parts we take<br><b>Bottom:</b> how many equal parts make the whole</p></div>`,t:'The top number counts the parts we take. It can be more than 1!',ask:{q:`In ${F(3,4)}, what does the <b>top</b> number count?`,o:['The parts we take','The parts in the whole','How big the pizza is'],ok:0}},
    {pic:`<div class="irow">${[1,2,3,4].map(k=>`<figure>${bar(even(4),{sel:pickParts(4,k),choc:1,h:50,cls:'sm2'})}<figcaption>${F(k,4)}</figcaption></figure>`).join('')}</div>`,t:`Take 1, 2, 3, then all 4 parts. ${F(4,4)} is the whole bar: one whole.`,ask:{q:'Which bar is <b>one whole</b>?',o:[F(4,4),F(1,4),F(3,4)],ok:0}},
    {pic:bar(even(5),{sel:pickParts(5,2),choc:1,num:1}),t:`Careful! The bottom counts <b>all</b> the parts: 5. Two are red, so it's ${F(2,5)}, not ${F(2,3)}.`,f:'oops',ask:{q:'What fraction of this bar is <b>red</b>?',o:[F(2,5),F(2,3),F(3,5)],ok:0}},
-   ()=>nameK(1),()=>colourK(1)])},
-  c1p:{count:6,items:d=>[nameK(d),colourK(d),wholeQ(d),nameK(d)]},
-  c1c:{items:()=>[moreQ(2),missQ(),blotK(),colourK(3)]},
+   ()=>FRC.labelK(1),()=>colourK(1)])},
+  c1p:{count:6,items:d=>[FRC.labelK(d),colourK(d),FRC.makeQ(d),any([nameK,wholeQ])(d)]},
+  c1c:{items:()=>[FRC.labelK(3),...FRC.catchBlot('2.0'),any([moreQ,missQ])(2),colourK(3)]},
   c2l:{items:()=>learn([
    {pic:sweets(12,{}),t:'The sweet shop has <b>12 sweets</b>. How can we find a third of them?',f:'think',ask:{q:`Blot wants <b>${F(1,3)}</b> of these 12 sweets. Into how many equal jars should we share them?`,o:['3','12','4'],ok:0},r:`<b>3</b> equal jars: the bottom number of ${F(1,3)} says how many equal groups.`},
    {pic:sweets(12,{g:3,jarNum:1}),t:`Share them into <b>3 equal jars</b>: 4 sweets in each. The bottom number, 3, tells how many jars.`,ask:{q:'12 sweets shared into 3 equal jars. How many in <b>each</b> jar?',o:['4','3','9'],ok:0}},
    {pic:sweets(12,{g:3,hi:1,jarNum:1}),t:`One jar is <b>${F(1,3)}</b> of the sweets: ${F(1,3)} of 12 = 4.`,ask:{q:`So what is <b>${F(1,3)}</b> of 12?`,o:['4','3','8'],ok:0}},
    {pic:sweets(12,{g:3,hi:2,jarNum:1}),t:`Two jars are <b>${F(2,3)}</b>: ${F(2,3)} of 12 = 4 + 4 = 8. The top number tells how many jars you take.`,ask:{q:`And <b>${F(2,3)}</b> of 12?`,o:['8','4','6'],ok:0}},
-   ()=>unitSet(1),()=>tapQ(1)])},
-  c2p:{count:6,items:d=>[unitSet(d),partSet(d),tapQ(d),partSet(d)]},
-  c2c:{items:()=>[partSet(3),blotSet(),tapQ(3),reverse(1)]},
+   ()=>unitSet(1),()=>FRC.dealQ(1)])},
+  c2p:{count:6,items:d=>[FRC.dealQ(d),tapQ(d),any([unitSet,partSet])(d),FRC.dealQ(d)]},
+  c2c:{items:()=>[tapQ(3),...FRC.catchBlot('2.1'),partSet(3),reverse(1)]},
   pz:{items:()=>[whoMore(),reverse(2),tapSet(5,6,3,{})]},
-  boss:{items:()=>[partSet(3),missQ(),blotSet(),reverse(2)]}}}
+  boss:{items:()=>[FRC.dealQ(3),FRC.labelK(3),any([blotSet,blotK])(),reverse(2)]}}}
 /* ---------- content: island 3, Frog Path ---------- */
 /* chapter 5: fractions on a number line, chapter 6: comparing unit fractions */
 /* number line from 0 to max wholes, cut into D equal jumps per whole.
@@ -471,18 +495,18 @@ function ISLAND3(){
    {pic:nline(4,1,{frog:4,jumps:1,num:1}),t:`The path is cut into <b>4 equal jumps</b>. Each jump is ${F(1,4)}.`,ask:{q:'4 equal jumps make 1. How big is <b>one</b> jump?',o:[F(1,4),F(1,5),F(4,1)],ok:0}},
    {pic:nline(4,1,{frog:3,jumps:1,num:1}),t:`After 3 jumps Hop is at <b>${F(3,4)}</b>. Count the <b>jumps</b>, not the marks.`,ask:{q:'Where is Hop <b>now</b>?',o:[F(3,4),F(4,4),F(3,5)],ok:0}},
    {pic:nline(4,2,{frog:6,jumps:1,num:1}),t:`He can keep going past 1! 6 jumps of ${F(1,4)} is ${F(6,4)}.`,ask:{q:`Hop keeps going past 1. Where is he after <b>6</b> jumps of ${F(1,4)}?`,o:[F(6,4),F(6,8),F(1,4)],ok:0}},
-   ()=>whereQ(1),()=>landE(1)])},
-  c1p:{count:6,items:d=>[whereQ(d),landE(d),jumpsQ(),whereQ(d)]},
-  c1c:{items:()=>[evenQ(),blotLine(),pastOne(),landE(3)]},
+   ()=>FRC.labelFrog(1),()=>landE(1)])},
+  c1p:{count:6,items:d=>[FRC.labelFrog(d),landE(d),FRC.hopQ(d),any([whereQ,jumpsQ])(d)]},
+  c1c:{items:()=>[evenQ(),...FRC.catchBlot('3.0'),pastOne(),landE(3)]},
   c2l:{items:()=>learn([
    {pic:unitBars([2,4,8]),t:'Three bars, all the same length. One is cut into 2, one into 4, one into 8.',ask:{q:'Three bars, the same length, cut into 2, 4 and 8. Which has the <b>smallest</b> pieces?',o:['Cut into 8','Cut into 2','Cut into 4'],ok:0},r:'The bar cut into <b>8</b>. The more pieces you cut, the smaller each piece.'},
    {pic:unitBars([2,4,8]),t:`The more pieces you cut, the <b>smaller</b> each piece. So ${F(1,8)} is smaller than ${F(1,2)}.`,f:'think',ask:{q:`Which is <b>smaller</b>: ${F(1,8)} or ${F(1,2)}?`,o:[F(1,8),F(1,2)],ok:0}},
    {pic:`<div class="ilab"><span class="if-row">${F(1,3)} <b>?</b> ${F(1,6)}</span><p>Which way does the sign point?</p></div>`,t:'We write it with a sign. Bigger number on the bottom means a smaller fraction!',ask:{q:`Which sign goes between ${F(1,3)} and ${F(1,6)}?`,o:['&gt;','&lt;','='],ok:0},pic2:`<div class="ilab"><span class="if-row">${F(1,3)} <b>&gt;</b> ${F(1,6)}</span><p>The open side of the sign faces the bigger one.</p></div>`},
    ()=>cmpQ(1),()=>signQ()])},
-  c2p:{count:6,items:d=>[cmpQ(d),signQ(),raceQ(),orderQ(3)]},
-  c2c:{items:()=>[blotCmp(),orderQ(4),cmpQ(3),closeQ()]},
+  c2p:{count:6,items:d=>[FRC.duelQ(d),orderQ(3),any([signQ,raceQ,cmpQ])(d),orderQ(d>1?4:3)]},
+  c2c:{items:()=>[orderQ(4),...FRC.catchBlot('3.1'),cmpQ(3),closeQ()]},
   pz:{items:()=>[twoJumps(),raceQ(),orderQ(5)]},
-  boss:{items:()=>[pastOne(),blotCmp(),orderQ(4),blotLine()]}}}
+  boss:{items:()=>[FRC.hopFar(),blotCmp(),orderQ(4),blotLine()]}}}
 const CONTENT={1:{
  c1l:{items:()=>learn([
   {pic:bar([.68,.32],{choc:1}),t:'Ali and Zoe share a chocolate bar. Ali gets the big piece, Zoe the small one. <b>Is that fair?</b>',f:'think',ask:{q:'Ali gets the big piece, Zoe the small one. <b>Is that fair?</b>',o:['Yes, fair','No, not fair'],ok:1},r:'Ali\'s piece is much bigger, so it is <b>not fair</b>. Fair means equal.'},
@@ -491,20 +515,23 @@ const CONTENT={1:{
   {pic:pizza(uneven(4,1),{pep:false}),t:'Careful! This pizza has 4 slices, but they are <b>not equal</b>. So they are not quarters.',f:'oops',ask:{q:'This pizza has 4 slices. Is each slice <b>a quarter</b>?',o:['Yes','No'],ok:1}},
   ()=>fairQ(1),()=>pickQ(1)])},
  c1p:{count:6,items:d=>[fairQ(d),pickQ(d),cuts(d>1?any([3,4,6]):any([2,3,4])),pickQ(d),fairQ(d),cuts(d>1?6:4)]},
- c1c:{items:()=>[cuts(any([3,4])),quartersQ(2),blotFair(),cuts(6)]},
+ c1c:{items:()=>[quartersQ(2),...FRC.catchBlot('1.0'),blotFair(),cuts(6)]},
  c2l:{items:()=>learn([
   {pic:pizza(even(3),{sel:new Set([0])}),t:`Cut a pizza into <b>3 equal slices</b>. One slice is <b>one third</b>: ${F(1,3)}.`,ask:{q:`3 equal slices. What fraction is the <b>red</b> slice?`,o:[F(1,3),F(1,2),F(3,1)],ok:0}},
   {pic:`<div class="ilab">${F(1,4)}<p><b>Top:</b> how many parts we take<br><b>Bottom:</b> how many equal parts make the whole</p></div>`,t:'The <b>bottom number</b> counts the equal parts. The <b>top number</b> counts the parts we take.',ask:{q:`In ${F(1,4)}, what does the <b>bottom</b> number count?`,o:['The equal parts in the whole','The parts we take','How big the pizza is'],ok:0}},
   {pic:`<div class="irow">${[2,3,4,8].map(n=>`<figure>${pizza(even(n),{sel:new Set([0]),cls:'sm'})}<figcaption>${F(1,n)}</figcaption></figure>`).join('')}</div>`,t:'One part each time: one half, one third, one quarter, one eighth.',ask:{q:'Which red slice is the <b>biggest</b>?',o:[F(1,2),F(1,8),F(1,4)],ok:0},r:`${F(1,2)} is biggest: the fewer the equal parts, the bigger each part. One half, one third, one quarter, one eighth.`},
   {pic:pizza(uneven(3,1),{sel:new Set([0]),pep:false}),t:`Remember: the parts must be <b>equal</b>. This red slice is not ${F(1,3)}.`,f:'oops',ask:{q:`Blot says the red slice is ${F(1,3)}. Is he right?`,o:['Yes','No'],ok:1}},
   ()=>nameQ(1),()=>colourQ(1)])},
- c2p:{count:6,items:d=>[nameQ(d),colourQ(d),whichQ(d),nameQ(d)]},
- c2c:{items:()=>[colourQ(3),fits(any([3,4])),blotUnit(),whichQ(3)]},
- pz:{items:()=>[quartersQ(3),share(),fits(any([5,6]),{q:'Puzzle: the red piece is a part of the bar. <b>What fraction</b> is it? Lay copies to find out.'})]},
- boss:{items:()=>[cuts(any([3,6])),colourQ(3),thirdsBlot(),fits(any([5,6]))]}},
+ c2p:{count:6,items:d=>[nameQ(d),colourQ(d),whichQ(d),FRC.makeQ(d)]},
+ c2c:{items:()=>[colourQ(3),...FRC.catchBlot('1.1'),fits(any([3,4,5])),whichQ(3)]},
+ pz:{items:()=>[quartersQ(3),share(any([3,4,6,8])),fits(any([5,6,7,8]),{q:'Puzzle: the red piece is a part of the bar. <b>What fraction</b> is it? Lay copies to find out.'})]},
+ boss:{items:()=>[cuts(any([3,6])),colourQ(3),thirdsBlot(),blotUnit()]}},
  2:ISLAND2(),
  3:ISLAND3()};
 const TIMES=createTimes({F,any,ri,shuf,SFX,INK,RED,choice,pick,think,learn,codesIn});for(const i of [11,12,13])CONTENT[i]=TIMES[i];
+/* build-it puzzles and Blot's working for Fraction Islands (used by the islands above when they are played) */
+const FRC=createFractions({F,any,ri,shuf,SFX,INK,RED,bar,pizza,sweets,sweet,nline,even,uneven,cuts,colour,wrong:TIMES.types.wrong});
+const LOGIC=createLogic({SFX,INK,pad:TIMES.pad});
 const DEC=createDecimals({F,any,ri,shuf,SFX,INK,RED,choice,pick,think,learn,codesIn,order,type:TIMES.types.type,wrong:TIMES.types.wrong,pad:TIMES.pad});for(const i of [21,22,23])CONTENT[i]=DEC[i];
 
 /* ---------- the week, for the parent report ---------- */
@@ -540,5 +567,5 @@ function weekly(){const days=[...Array(7)].map((_,k)=>{const t=new Date();t.setD
  return{days:played,right:r,total:t,steps:steps.length,stepNames:steps.slice(-4).map(x=>`${title(x.i,NODES.find(m=>m.id===x.n)||{t:x.n,ch:2})} (${byId(x.i)?.name})`),strong,weak,home:habits.length?MISTAKES[habits[0].c].home:home,next,habits,fixed:Object.keys(S.isl.mis).filter(c=>MISTAKES[c]&&habitOf(S.isl.mis[c])==='fixed').map(c=>({c,t:MISTAKES[c].t})),stars:total()}}
 /* ---------- public ---------- */
 const islandsSide=()=>[IC.frac,'Islands',()=>hub()];
-return{map:hub,leave,backIcon:BACK,built:id=>!!byId(id)?.built,world:w=>{setW(w);mapScreen()},side:islandsSide,stars:total,done,weekly,skills,report:()=>ISLANDS.filter(x=>x.built).map(x=>{const n=NODES.filter(m=>st(x.id,m.id)).length;return n?`${x.name}: ${n} of ${NODES.length} steps, ${stars(x.id)} of 24 stars${done(x.id)?', complete':''}`:''}).filter(Boolean).join('<br>'),_:{CONTENT,NODES,st,run,islandScreen}};
+return{map:hub,lab:labScreen,logic:()=>Object.entries(S.isl.logic).filter(([k,v])=>KINDS[k]&&v.n).map(([k,v])=>`${KINDS[k].t}: level ${v.lv} of ${TOP}`),leave,backIcon:BACK,built:id=>!!byId(id)?.built,world:w=>{setW(w);mapScreen()},side:islandsSide,stars:total,done,weekly,skills,report:()=>ISLANDS.filter(x=>x.built).map(x=>{const n=NODES.filter(m=>st(x.id,m.id)).length;return n?`${x.name}: ${n} of ${NODES.length} steps, ${stars(x.id)} of 24 stars${done(x.id)?', complete':''}`:''}).filter(Boolean).join('<br>'),_:{LOGIC,CONTENT,NODES,st,run,islandScreen}};
 }

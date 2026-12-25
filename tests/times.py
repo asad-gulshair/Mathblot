@@ -71,8 +71,8 @@ with sync_playwright() as p:
     ok(not bad,f'{len(questions)} questions recomputed, all correct {kinds} {bad[:4]}')
     # play it like a learner
     g.evaluate("()=>{document.getElementById('home').hidden=true;document.getElementById('title').hidden=true;__g.S.who='me';__g.ISL.map()}");g.wait_for_timeout(250)
-    ok(g.is_visible('.hnext') and g.locator('.hcard').count()==4,'learning home shows the next step and 4 choices');g.screenshot(path=str(SH/f'hub_{P}.png'))
-    g.click(f'.hcard >> nth={2 if DEC else 1}');g.wait_for_timeout(250);ok(g.locator('.iland').count()==3,'the map has 3 islands');g.screenshot(path=str(SH/f'{W}_map_{P}.png'))
+    ok(g.is_visible('.hnext') and g.locator('.hcard').count()==5,'learning home shows the next step and 5 choices');g.screenshot(path=str(SH/f'hub_{P}.png'))
+    g.click(f'.hcard >> nth={4 if DEC else 3}');g.wait_for_timeout(250);ok(g.locator('.iland').count()==3,'the map has 3 islands');g.screenshot(path=str(SH/f'{W}_map_{P}.png'))
     def btn(t):return g.evaluate('t=>{const b=[...document.querySelectorAll("#isl button")].find(b=>b.offsetParent&&!b.disabled&&b.textContent.trim()===t);if(b){b.click();return 1}return 0}',t)
     seen={};steps=0;over=[]
     for i in IDS:
@@ -103,7 +103,7 @@ with sync_playwright() as p:
         for c in str(ans):g.click(f'[data-n="{c}"]')
         g.click('[data-n="ok"]');g.wait_for_timeout(80);ok(g.is_visible('#ibs .go'),'the right typed answer moves on')
     # Catch Blot
-    g.evaluate("()=>__g.ISL.map()");g.wait_for_timeout(80);g.click('.hcard >> nth=3')
+    g.evaluate("()=>__g.ISL.map()");g.wait_for_timeout(80);g.click('.hcard >> nth=1')
     for _ in range(6):
         if g.evaluate("!!document.querySelector('.idone')"):break
         g.evaluate("()=>window.__icur.auto()");g.wait_for_timeout(30);btn('Next') or btn('Finish')

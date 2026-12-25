@@ -94,3 +94,6 @@ body.no3d>canvas{opacity:0}
 /* top bar: Back on the left; For parents and sound on the right */
 #hud{grid-template-columns:auto 1fr auto auto;gap:0 12px}#homeb{grid-column:1}#gu{grid-column:3;min-height:52px}#snd{grid-column:4}
 @media(max-width:760px){#hud{gap:0 8px}#gu{font-size:16px;padding:4px 12px;min-height:46px}}
+
+/* parent report: one left edge */
+.sheet.rep{justify-items:stretch}.sheet.rep .wk-empty,.sheet.rep .wk-next,.sheet.rep p.tiny{justify-self:stretch;max-width:none}

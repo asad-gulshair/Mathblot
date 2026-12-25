@@ -16,4 +16,6 @@ ok(pl.split(/, | and /).every(n => plus.some(x => x.name === n.trim())), 'the Pl
 const price = s => [...s.matchAll(/\$(\d+(?:\.\d+)?)(?:<\/b>)? (?:a year|a month)/g)].map(m => m[1]).sort().join();
 ok(price(page) && price(page) === price(game), `the same prices on the page and in the game: ${price(page)}`);
 for (const n of [1, 2, 3, 4]) ok(page.includes(`/img/step${n}.webp`), `step ${n} has its picture`);
+const head = read('public/_headers');
+ok(/Content-Security-Policy: default-src 'self'/.test(head) && /X-Frame-Options: DENY/.test(head) && /nosniff/.test(head), 'the security headers are in place');
 process.exit(bad ? 1 : 0);
