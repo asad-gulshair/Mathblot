@@ -9,12 +9,16 @@
 | `src/main.js` | Entry point: loads styles, front page, game, cloud sync |
 | `src/styles/` | `base` (shared), `landing` (front page), `game` (town screens), `islands` |
 | `src/landing/` | `art.js` island drawings shared with the game, `landing.js` front page, `setup.js` try-it demo and level picker |
-| `src/game/game.js` | 3D town, maths games, 2-minute check, parent report |
+| `src/game/game.js` | Puts the islands, the level check and the parent report together. No 3D |
+| `src/game/shared.js` | What every part shares: saved progress, sounds, mute button, number pictures, simple screen parts |
+| `src/game/check.js`, `report.js`, `icons.js` | The 2-minute check, the parent report, the small pictures |
+| `src/game/town.js` | The old 3D town and its maths games. Loads only from "My town" |
+| `src/game/keys.js` | Keyboard use and focus for every activity screen |
 | `src/game/islands.js` | Fraction Islands: map, Island 1 content, activity runner |
 | `src/lib/storage.js` | Saving progress (browser now; `onSave` lets cloud sync listen) |
 | `src/lib/supabase.js` | Supabase client, `null` when no keys are set |
 | `src/lib/sync.js` | Copies each save to Supabase for the chosen learner: `progress`, `island_progress`, `check_results` |
-| `src/account/account.js` | Sign in, create account, reset password, "Who's playing?" (up to 4 learners) |
+| `src/account/account.js` | Sign in, create account, reset password, "Who's playing?" (up to 4 learners), rename or remove one learner |
 | `supabase/migrations/` | Database tables and security rules |
 | `tests/` | Browser tests that play the real game. `account.py` uses `supabase_mock.js`, a stand-in database |
 
@@ -65,14 +69,14 @@ One limit: if the same skill is practised on two devices on the same day, that d
 
 ## The level check (sea voyage)
 
-- `checkEngine()` in `src/game/game.js` asks, scores and places. It knows nothing about how questions look.
+- `checkEngine()` in `src/game/check.js` asks, scores and places. It knows nothing about how questions look.
 - `src/game/voyage.js` plays it as a 3D voyage. Without 3D, or if it cannot start, `plainCheck()` asks the same questions simply.
 - Nothing says right or wrong during the voyage. Up to three missed questions come back at the end as "Blot's tricks". Trying them does not change the result.
 - `python3 tests/voyage.py` sails it and checks the Back buttons.
 
 ## Sound, no voice yet
 
-- The game has short sounds only (`SFX` in `src/game/game.js`). `muteBtn()` draws the same mute button on every game screen.
+- The game has short sounds only (`SFX` in `src/game/shared.js`). `muteBtn()` draws the same mute button on every game screen.
 - Blot's voice is parked in `tools/voice` (player, recordings, recording tool) until its style is decided. Nothing there is part of the website. Every line still passes through `speak()`, so it can be connected again in one place.
 
 ## Logic Lab and hints
@@ -92,3 +96,27 @@ One limit: if the same skill is practised on two devices on the same day, that d
 
 - The four "How MathBlot works" pictures are taken from the real puzzle: `python tools/homepage-steps.py`.
 - `node tests/claims.mjs` fails if the page's island counts, free list or prices differ from the game.
+
+## What loads when
+
+The homepage and the islands never download three.js. `pizza.js`, `voyage.js` and `town.js` are the only files that import it, and each loads when it is opened. `APP` in `shared.js` holds what changes while playing (`tk`, the Back button, the islands, the town once loaded).
+
+Tests that need the town set `window.__TEST_TOWN = 1`, or call `__g.loadTown()`.
+
+## Keyboard and screen readers
+
+- Give a tappable part of a picture the class `tp` and a `data-` attribute. `keys.js` then makes it reachable (Tab, arrows, Enter) and names it.
+- After a redraw, `keys.js` puts the focus back on the same control, or on what comes next. It does nothing for touch or mouse.
+- `python3 tests/keys.py` solves activities with real key presses, and checks that nothing is covered on nine screen sizes.
+
+## Short laptop screens
+
+Below 820 pixels of height on a wide screen, the puzzle sits on the left and Blot on the right (end of `islands.css`). Taller screens and phones keep Blot below the puzzle.
+
+## A level the islands do not reach yet
+
+The check covers 16 chapters, but only chapters 1 to 6 have islands. `placedOn()` in `islands.js` sends a stronger learner to the last island that is built, and `beyond()` adds a note that says so. When an island is built, both adjust by themselves.
+
+## Changing or removing a learner
+
+`sync.js` checks once per visit that the learner is still on the account, and takes over a new name. If the learner is gone, it stops saving and keeps the copy on that device. A lost connection or an ended session never counts as "gone". Removing a learner, or all data, asks for the account password.

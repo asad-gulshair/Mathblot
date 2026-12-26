@@ -70,7 +70,7 @@ with sync_playwright() as p:
     for q in questions:kinds[q['fmt']]=kinds.get(q['fmt'],0)+1
     ok(not bad,f'{len(questions)} questions recomputed, all correct {kinds} {bad[:4]}')
     # play it like a learner
-    g.evaluate("()=>{document.getElementById('home').hidden=true;document.getElementById('title').hidden=true;__g.S.who='me';__g.ISL.map()}");g.wait_for_timeout(250)
+    g.evaluate("()=>{document.getElementById('home').hidden=true;__g.S.who='me';__g.ISL.map()}");g.wait_for_timeout(250)
     ok(g.is_visible('.hnext') and g.locator('.hcard').count()==5,'learning home shows the next step and 5 choices');g.screenshot(path=str(SH/f'hub_{P}.png'))
     g.click(f'.hcard >> nth={4 if DEC else 3}');g.wait_for_timeout(250);ok(g.locator('.iland').count()==3,'the map has 3 islands');g.screenshot(path=str(SH/f'{W}_map_{P}.png'))
     def btn(t):return g.evaluate('t=>{const b=[...document.querySelectorAll("#isl button")].find(b=>b.offsetParent&&!b.disabled&&b.textContent.trim()===t);if(b){b.click();return 1}return 0}',t)
@@ -111,7 +111,7 @@ with sync_playwright() as p:
     # jump ahead on a fresh island
     g.evaluate("()=>{__g.S.isl.n={};__g.ISL._.islandScreen(%d)}"%IDS[0]);g.wait_for_timeout(120)
     lk=g.evaluate("[...document.querySelectorAll('.inode')].map(b=>b.classList.contains('lock'))");ok(lk==[False,True,False,True,True,True,True,True],f'the first Challenge is open early, the rest wait {lk}')
-    t=g.evaluate("()=>{__g.S.plus=0;__g.S.isl.n={'i%d.boss':3};__g.ISL.world('%s');document.querySelectorAll('.iland')[1].click();return document.querySelector('.iplus').innerText}"%(IDS[0],W))
-    ok('trial' not in t.replace('no trial','') and 'free right now' in t,'Plus page is honest: free now, nothing to cancel')
+    t=g.evaluate("()=>{__g.S.plus=0;__g.S.isl.n={'i%d.boss':3};__g.ISL.world('%s');document.querySelectorAll('.iland')[1].click();return document.querySelector('#isl').innerText+(document.querySelector('.inode')?' STEPS':'')}"%(IDS[0],W))
+    ok('Plus' not in t and '$' not in t and 'STEPS' in t,'the second island opens straight away, with no paid plan')
     print('ERR',er);ok(not er,'no page errors');b.close()
 sys.exit(1 if fails else 0)

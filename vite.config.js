@@ -11,7 +11,6 @@ export default defineConfig(({ command, mode }) => {
   base: process.env.RELATIVE_BASE ? './' : '/',
   build: {
     target: 'es2020',
-    sourcemap: true,
     chunkSizeWarningLimit: 900,
     rollupOptions: {
       input: {

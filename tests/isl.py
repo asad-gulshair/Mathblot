@@ -33,10 +33,7 @@ with sync_playwright() as p:
     shot('map')
     g.evaluate(f"()=>document.querySelectorAll('#isl .iland')[{ISL}].click()");shot('lock');g.wait_for_timeout(2700)
     g.evaluate(f"()=>document.querySelectorAll('#isl .iland')[{ISL-1}].click()")
-    if ISL>2:
-        shot('plus');print('plus screen:',g.evaluate("!!document.querySelector('.iplus')"))
-        g.evaluate("()=>document.querySelector('.iplus-go').click()");shot('early')
-        btn('Sail on');g.wait_for_timeout(150)
+    ok_=g.evaluate("!document.querySelector('.iplus')&&!/Plus|\\$/.test(document.querySelector('#isl').innerText)");print('no paid plan:',ok_);assert ok_
     shot('isl')
     nodes=json.loads(g.evaluate("JSON.stringify(__g.ISL._.NODES.map(n=>n.id))"))
     for k,nid in enumerate(nodes):
@@ -66,5 +63,5 @@ with sync_playwright() as p:
     print(g.evaluate("JSON.stringify(__g.S.isl)"),g.evaluate("__g.ISL.stars()"))
     [(g.evaluate("()=>document.querySelector('#isl .backb').click()"),g.wait_for_timeout(120)) for _ in range(3)]
     print('isl hidden after back:',g.evaluate("document.getElementById('isl').hidden"),'pause',g.evaluate('window.__pause3d'))
-    g.evaluate("()=>{for(let i=0;i<20;i++)__g.step(.05);__g.R.render(__g.sc,__g.cam)}");shot('town')
+    g.evaluate("async()=>{const t=(await __g.loadTown()).test;for(let i=0;i<20;i++)t.step(.05);t.R.render(t.sc,t.cam)}");shot('town')
     print('ERR',er)

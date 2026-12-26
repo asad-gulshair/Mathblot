@@ -22,7 +22,7 @@ W,H,P=(1280,800,'F') if len(sys.argv)<2 else (390,844,'G')
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']);g=b.new_page(viewport={'width':W,'height':H});g.set_default_timeout(15000);er=[]
     g.on('pageerror',lambda e:er.append(str(e)))
-    g.add_init_script('window.__TEST_NO_LOOP=1;window.__TEST_PLAIN_CHECK=1')
+    g.add_init_script('window.__TEST_NO_LOOP=1;window.__TEST_PLAIN_CHECK=1;window.__TEST_TOWN=1')
     g.route('**/fonts.g*/**',lambda r:r.abort())
     g.goto(f'http://127.0.0.1:{PORT}/');g.wait_for_timeout(800)
     def ff():g.evaluate('()=>{for(let i=0;i<30;i++)__g.step(.05);__g.R.render(__g.sc,__g.cam)}');g.wait_for_timeout(150)

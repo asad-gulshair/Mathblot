@@ -31,7 +31,7 @@ with sync_playwright() as p:
     g.goto(f'http://127.0.0.1:{PORT}/');g.wait_for_timeout(800)
     def shot(n):g.wait_for_timeout(150);g.screenshot(path=f'{OUT}/{P}{n}.png',full_page=False)
     # empty report first
-    g.evaluate("()=>{document.getElementById('home').hidden=true;document.getElementById('title').hidden=true;__g.S.name='Ali';__g.S.who='kid';__g.ISL.map()}");g.wait_for_timeout(100)
+    g.evaluate("()=>{document.getElementById('home').hidden=true;__g.S.name='Ali';__g.S.who='kid';__g.ISL.map()}");g.wait_for_timeout(100)
     g.evaluate("()=>[...document.querySelectorAll('#isl button')].find(b=>b.textContent==='Parent report').click()");g.wait_for_timeout(150)
     g.evaluate("()=>[...document.querySelectorAll('#full button')].find(b=>b.textContent==='56').click()");g.wait_for_timeout(150);shot('empty')
     ok('No practice yet' in g.inner_text('#full'),'empty week says so')

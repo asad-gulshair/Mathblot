@@ -67,3 +67,4 @@
 .ac-fine a{color:#5b3fd6}
 
 .ac-sync{margin:14px 0 0;text-align:center;font-size:15px;font-weight:600;color:#136b45;min-height:1.4em}.ac-sync[data-s=offline]{color:#a3341f}.ac-sync[data-s=saving]{color:#5a4f86}
+.ac-one{display:grid;gap:2px;min-width:0}.ac-one .ac-kid{height:100%}#acct .ac-edit{padding:9px;font-size:14px;color:#4b4378;justify-self:center}.ac-grid>.ac-add{align-self:start}

@@ -1,13 +1,15 @@
 /* Accounts: sign in, create an account, reset a password, and choose who is playing.
    Only shown when Supabase is set up. Playing without an account always works. */
 import { supabase } from '../lib/supabase.js';
-import { loadState, saveState, clearState } from '../lib/storage.js';
+import { loadState, saveState, adoptState, clearState } from '../lib/storage.js';
 import { fetchProgress, saveBeforeLeaving, selectedLearner, setSelectedLearner, stopSync, onSyncStatus } from '../lib/sync.js';
 import { mergeStates } from '../lib/merge.js';
 
 const MAX_LEARNERS = 4;
 const COLORS = ['#ff8a3c', '#36a9e1', '#22b08a', '#7a5cf0', '#ff6fa5', '#d99a00'];
-const WHO = [['kid', 'My child'], ['me', 'Me'], ['cls', 'My class']];
+const WHO = [['kid', 'My child'], ['me', 'Me']];
+// one shared record cannot follow a whole class, so new classes are not offered. Classes made earlier still work
+const whoFor = v => (v === 'cls' ? [...WHO, ['cls', 'My class']] : WHO);
 const LEVEL = [['beg', 'Beginner'], ['int', 'Intermediate'], ['adv', 'Advanced'], ['ns', 'Not sure']];
 const ICON = {
   close: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -16,7 +18,7 @@ const ICON = {
   mail: '<svg viewBox="0 0 64 64" width="84" height="84" aria-hidden="true"><rect x="6" y="14" width="52" height="38" rx="8" fill="#fff" stroke="#2a1f5c" stroke-width="4"/><path d="M8 18l24 18 24-18" fill="none" stroke="#2a1f5c" stroke-width="4" stroke-linejoin="round"/><circle cx="52" cy="16" r="9" fill="#ffcf33" stroke="#2a1f5c" stroke-width="3"/></svg>'
 };
 
-const SYNC = { saving: 'Saving progress…', saved: 'All progress saved', offline: 'Not saved online yet. We will keep trying.' };
+const SYNC = { saving: 'Saving progress…', saved: 'All progress saved', offline: 'Not saved online yet. We will keep trying.', gone: 'This learner was removed from the account. Choose who is playing.' };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const initial = n => esc((n || '?').trim().charAt(0).toUpperCase() || '?');
@@ -80,7 +82,7 @@ function authView(mode = 'signin', note = '') {
    ${note ? `<p class="ac-ok">${note}</p>` : ''}
    <p class="ac-err" role="alert" hidden></p>
    <button class="ac-go" type="submit" data-label="${up ? 'Create account' : 'Sign in'}">${up ? 'Create account' : 'Sign in'}</button>
-   ${up ? '<p class="ac-fine">By creating an account you agree to the <a href="terms.html" target="_blank" rel="noopener">terms</a> and <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>. For a child under 13, a parent or teacher should create the account.</p>' : '<button type="button" class="ac-link" data-x="forgot">Forgot your password?</button>'}
+   ${up ? '<p class="ac-fine">By creating an account you agree to the <a href="terms.html" target="_blank" rel="noopener">terms</a> and <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>. For a child under 13, a parent or guardian should create the account.</p>' : '<button type="button" class="ac-link" data-x="forgot">Forgot your password?</button>'}
   </form>
   <button class="ac-link ac-skip" data-x="close">Continue without an account</button>`, r => {
     r.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => authView(b.dataset.tab)));
@@ -181,17 +183,18 @@ async function learnersView(msg = '') {
   const cur = selectedLearner(), email = session?.user?.email || '';
   view(`${head("Who's playing?")}
   ${msg ? `<p class="ac-ok">${msg}</p>` : ''}
-  <div class="ac-grid">${learners.map(l => `<button class="ac-kid${l.id === cur ? ' on' : ''}" data-id="${l.id}"><span class="ac-av" style="--c:${colorOf(l.id)}">${initial(l.name)}</span><b>${esc(l.name)}</b><small>${l.id === cur ? 'Playing now' : esc(LEVEL.find(x => x[0] === l.level)?.[1] || '')}</small></button>`).join('')}
+  <div class="ac-grid">${learners.map(l => `<div class="ac-one"><button class="ac-kid${l.id === cur ? ' on' : ''}" data-id="${l.id}"><span class="ac-av" style="--c:${colorOf(l.id)}">${initial(l.name)}</span><b>${esc(l.name)}</b><small>${l.id === cur ? 'Playing now' : esc(LEVEL.find(x => x[0] === l.level)?.[1] || '')}</small></button><button class="ac-link ac-edit" data-edit="${l.id}" aria-label="Edit ${esc(l.name)}">Edit</button></div>`).join('')}
   ${learners.length < MAX_LEARNERS ? `<button class="ac-kid ac-add" data-x="add"><span class="ac-av">${ICON.plus}</span><b>Add learner</b><small>${MAX_LEARNERS - learners.length} more</small></button>` : ''}</div>
   <p class="ac-sync" role="status"></p>
   <div class="ac-foot"><span>Signed in as <b>${esc(email)}</b></span><button class="ac-link" data-x="signout">Sign out</button></div>
   <button class="ac-link ac-del" data-x="delete">Delete my data</button>`, r => {
     r.querySelector('[data-x=delete]').addEventListener('click', deleteView);
     r.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => choose(learners.find(l => l.id === b.dataset.id))));
+    r.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => editView(learners.find(l => l.id === b.dataset.edit))));
     r.querySelector('[data-x=add]')?.addEventListener('click', () => addLearnerView(false));
     r.querySelector('[data-x=signout]').addEventListener('click', () => signOut());
     const line = r.querySelector('.ac-sync');
-    const stop = onSyncStatus(s => { if (!line.isConnected) return stop?.(); line.textContent = cur ? SYNC[s] : ''; line.dataset.s = s; });
+    const stop = onSyncStatus(s => { if (!line.isConnected) return stop?.(); line.textContent = cur || s === 'gone' ? SYNC[s] : ''; line.dataset.s = s; });
   });
 }
 
@@ -202,8 +205,8 @@ function addLearnerView(first) {
   view(`${head(first ? 'Add your first learner' : 'Add a learner', !first)}
   <p class="ac-sub">Each learner gets their own islands, stars and report.</p>
   <form class="ac-form" novalidate>
-   <label>Name<input name="name" maxlength="40" required placeholder="e.g. Ali"></label>
-   <fieldset><legend>Who is it?</legend><div class="ac-pills">${WHO.map(([v, t], i) => `<label><input type="radio" name="who" value="${v}" ${(local?.who || 'kid') === v || (!local?.who && i === 0) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
+   <label>First name or nickname<input name="name" maxlength="40" autocomplete="off" required placeholder="e.g. Ali"></label>
+   <fieldset><legend>Who is it?</legend><div class="ac-pills">${whoFor(local?.who).map(([v, t], i) => `<label><input type="radio" name="who" value="${v}" ${(local?.who || 'kid') === v || (!local?.who && i === 0) ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
    <fieldset><legend>Level</legend><div class="ac-pills">${LEVEL.map(([v, t]) => `<label><input type="radio" name="level" value="${v}" ${(local?.lvl || 'ns') === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>
    ${mine ? `<label class="ac-check"><input type="checkbox" name="keep" checked><span>Keep the progress on this device${stars ? ` (${stars} stars)` : ''} for this learner</span></label>` : ''}
    <p class="ac-err" role="alert" hidden></p>
@@ -266,19 +269,84 @@ async function choose(l, keep) {
   location.reload();                                      // the new page merges and saves to the cloud
 }
 
+/* ---------- change or remove one learner ---------- */
+/* removing progress asks for the account password, so a child on a signed-in device cannot do it */
+async function passwordOk(password) {
+  const { error } = await supabase.auth.signInWithPassword({ email: session?.user?.email || '', password });
+  if (!error) return '';
+  return /invalid login/i.test(error.message || '') ? "That password isn't right. Try again." : friendly(error);
+}
+
+function editView(l) {
+  if (!l) return;
+  view(`${head(`Edit ${esc(l.name)}`, true)}
+  <form class="ac-form" novalidate><label>First name or nickname<input name="name" maxlength="40" autocomplete="off" required value="${esc(l.name)}"></label>
+  <p class="ac-err" role="alert" hidden></p><button class="ac-go" type="submit" data-label="Save name">Save name</button></form>
+  <button class="ac-link ac-del" data-x="remove">Remove ${esc(l.name)}</button>`, r => {
+    r.querySelector('[data-x=back]').addEventListener('click', () => learnersView());
+    r.querySelector('[data-x=remove]').addEventListener('click', () => removeView(l));
+    const form = r.querySelector('form');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (busy) return;
+      const name = String(new FormData(form).get('name') || '').trim();
+      if (!name) return showErr(form, 'Please add a name.');
+      setBusy(form, true, 'Saving…');
+      try {
+        const { error } = await supabase.from('learners').update({ name }).eq('id', l.id);
+        if (error) throw error;
+        if (selectedLearner() === l.id) { const s = { ...(loadState() || {}), name }; saveState(s); adoptState(s); relabel(); }
+        busy = false;
+        await learnersView(`Saved. Hello, ${esc(name)}!`);
+      } catch (err) { showErr(form, friendly(err)); setBusy(form, false, true); }
+    });
+  });
+}
+
+function removeView(l) {
+  view(`${head(`Remove ${esc(l.name)}?`, true)}
+  <p class="ac-sub">This deletes <b>${esc(l.name)}</b>'s stars, check results and report. Other learners are not changed. It can't be undone.</p>
+  <form class="ac-form" novalidate><label>Your account password<input name="password" type="password" autocomplete="current-password" required></label>
+  <p class="ac-err" role="alert" hidden></p><button class="ac-go ac-danger" type="submit" data-label="Remove ${esc(l.name)}">Remove ${esc(l.name)}</button></form>`, r => {
+    r.querySelector('[data-x=back]').addEventListener('click', () => editView(l));
+    const form = r.querySelector('form');
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (busy) return;
+      const password = String(new FormData(form).get('password') || '');
+      if (!password) return showErr(form, 'Please enter your password.');
+      setBusy(form, true, 'Removing…');
+      try {
+        const wrong = await passwordOk(password);
+        if (wrong) { showErr(form, wrong); setBusy(form, false, true); return; }
+        const { error } = await supabase.from('learners').delete().eq('id', l.id);
+        if (error) throw error;
+        busy = false;
+        if (selectedLearner() === l.id) { stopSync(); setSelectedLearner(null); clearState(); location.reload(); return; }
+        await learnersView(`${esc(l.name)} was removed.`);
+      } catch (err) { showErr(form, friendly(err)); setBusy(form, false, true); }
+    });
+  });
+}
+
 function deleteView() {
   view(`${head('Delete your data?', true)}
   <p class="ac-sub">This deletes <b>all learners</b> on this account, with their stars, check results and reports. It can't be undone.</p>
   <p class="ac-fine">To also remove your sign-in, email us after this; see the <a href="privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>
   <form class="ac-form" novalidate><label>Type DELETE to confirm<input name="confirm" autocomplete="off" placeholder="DELETE"></label>
+  <label>Your account password<input name="password" type="password" autocomplete="current-password" required></label>
   <p class="ac-err" role="alert" hidden></p><button class="ac-go ac-danger" type="submit" data-label="Delete everything">Delete everything</button></form>`, r => {
     r.querySelector('[data-x=back]').addEventListener('click', () => learnersView());
     const form = r.querySelector('form');
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (String(new FormData(form).get('confirm') || '').trim().toUpperCase() !== 'DELETE') return showErr(form, 'Type DELETE to confirm.');
+      const password = String(new FormData(form).get('password') || '');
+      if (!password) return showErr(form, 'Please enter your password.');
       setBusy(form, true, 'Deleting…');
       try {
+        const wrong = await passwordOk(password);
+        if (wrong) { showErr(form, wrong); setBusy(form, false, true); return; }
         const { error } = await supabase.from('learners').delete().eq('owner_id', session.user.id);
         if (error) throw error;
         await signOut(true);
@@ -323,6 +391,11 @@ export const account = {
     return s?.name || 'My account';
   }
 };
+
+async function relabel() {
+  const label = await account.label();
+  document.querySelectorAll('[data-account]').forEach(b => { b.querySelector('span').textContent = label; });
+}
 
 export async function initAccount() {
   if (!supabase) return;

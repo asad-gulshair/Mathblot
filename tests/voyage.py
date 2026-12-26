@@ -95,7 +95,7 @@ with sync_playwright() as p:
     # Back everywhere, and no code in the text
     def town(btn):g.evaluate("()=>{document.getElementById('isl').hidden=true;}")
     def text():return g.evaluate("()=>['full','isl','ui'].filter(i=>!document.getElementById(i).hidden).map(i=>document.getElementById(i).innerText).join(' ')")
-    g.evaluate("()=>{__g.ISL.leave();document.getElementById('title').hidden=true}");g.evaluate("()=>document.getElementById('gu').onclick()");ok('7 × 8' in text(),'the grown-ups page opens');ok(g.is_visible('#homeb') and 'Back' in g.inner_text('#homeb'),'it has a Back button');g.screenshot(path=f'{OUT}/{P}back-gate.png')
+    g.evaluate("async()=>{await __g.loadTown();__g.ISL.leave()}");g.evaluate("()=>document.getElementById('gu').onclick()");ok('7 × 8' in text(),'the grown-ups page opens');ok(g.is_visible('#homeb') and 'Back' in g.inner_text('#homeb'),'it has a Back button');g.screenshot(path=f'{OUT}/{P}back-gate.png')
     g.click('#homeb');t=text();ok('[object' not in t and 'Your town' in t,'Back goes to the town, with its proper name');ok(g.is_visible('#homeb') and g.is_visible('#gu'),'the town has Back and For parents');g.wait_for_timeout(200);g.screenshot(path=f'{OUT}/{P}back-town.png')
     g.click('#homeb');ok(g.evaluate("!document.getElementById('isl').hidden"),'Back from the town goes to the learning home');g.screenshot(path=f'{OUT}/{P}back-hub.png')
     ok(not er,f'no errors {er[:3]}')

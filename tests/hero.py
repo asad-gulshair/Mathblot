@@ -16,7 +16,7 @@ with sync_playwright() as p:
     g=b.new_page(viewport={'width':390,'height':844} if 'm' in sys.argv else {'width':1280,'height':800});g.on('pageerror',lambda e:er.append(str(e)));g.add_init_script('window.__TEST_NO_LOOP=1')
     g.goto(f'http://127.0.0.1:{PORT}/');g.wait_for_timeout(900)
     t=lambda:g.inner_text('#hpzt')
-    ok('Maths that makes you think' in g.inner_text('.lp-hero h1'),'headline is about maths, not one topic')
+    ok('your child really understands' in g.inner_text('.lp-hero h1') and '8 to 12' in g.inner_text('.lp-hero'),'the headline says who it is for and what a parent gets')
     line=lambda n:g.click(f'#hpz .hpz-ln[data-n="{n}"]')
     def coins(*a):
         for v in a:g.click(f'#hpz .hpz-coin[data-v="{v}"]')

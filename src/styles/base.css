@@ -1,5 +1,5 @@
 :root{color-scheme:light;--ink:#2a1f5c;--hot:#f2503f;--yes:#128a5c;--sun:#ffcf33;--vio:#5b45d6;--soft:#eeebff}
-*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden;background:#9fdcf8;color:var(--ink);font:700 22px/1.25 "Baloo 2","Trebuchet MS",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden;background:#9fdcf8 linear-gradient(#bfeefc,#5fc6e6) fixed;color:var(--ink);font:700 22px/1.25 "Baloo 2","Trebuchet MS",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
 h1,h2{font-weight:800;line-height:1;margin:0}p{margin:0}[hidden]{display:none!important}svg{display:block}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
 button,input{font:inherit;color:inherit}button{font-weight:800;font-size:26px;line-height:1.05;min-height:80px;padding:12px 30px;border:0;border-radius:28px;background:#fff;box-shadow:0 7px 0 #2a1f5c30;cursor:pointer;transition:transform .08s,box-shadow .08s;display:inline-flex;align-items:center;justify-content:center;gap:14px}button:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 #2a1f5c30}button:disabled{cursor:default}

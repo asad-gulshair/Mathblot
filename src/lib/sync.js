@@ -19,7 +19,7 @@ const status = new Set();
 let now = '';
 
 const setStatus = s => { now = s; status.forEach(fn => { try { fn(s); } catch { /* ignore */ } }); };
-/** Listen for 'saving' | 'saved' | 'offline'. */
+/** Listen for 'saving' | 'saved' | 'offline' | 'gone' (the learner was removed from the account). */
 export const onSyncStatus = fn => { status.add(fn); if (now) fn(now); return () => status.delete(fn); };
 
 export const selectedLearner = () => { try { return localStorage.getItem(LEARNER_KEY); } catch { return null; } };
@@ -62,10 +62,30 @@ async function sendChecks(id) {
 /* use a merged copy on this device; a loaded game takes it into its own state */
 function take(state) { adoptState(state); latest = loadState() || state; }
 
+/* Is this learner still on the account? Another device may have renamed or removed them.
+   Only a signed-in "no such learner" counts: a lost connection or an ended session never does. */
+async function checkLearner(id) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) return 'unknown';
+  const { data, error } = await supabase.from('learners').select('id,name').eq('id', id).maybeSingle();
+  if (error || learnerId !== id) return 'unknown';
+  if (!data) return 'gone';
+  const name = String(data.name || '').slice(0, 18);          // the game keeps short names
+  if (name && latest && latest.name !== name) take({ ...latest, name, at: Date.now() });
+  return 'here';
+}
+
 /* one full save: true when the cloud holds everything this device has */
 async function saveOnce(id) {
   for (let i = 0; i < TRIES; i++) {
     if (seen === undefined) {
+      const who = await checkLearner(id);
+      if (learnerId !== id) return false;
+      if (who === 'gone') {                // stop saving. The progress stays on this device
+        stopSync(); setSelectedLearner(null); setStatus('gone');
+        return false;
+      }
+      if (who === 'unknown') return false;
       const r = await fetchProgress(id);
       if (learnerId !== id || !r.ok) return false;
       seen = r.version;

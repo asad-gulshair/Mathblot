@@ -8,10 +8,11 @@ import {createTimes} from './times.js';
 import {createDecimals} from './decimals.js';
 import {createLogic,KINDS,TOP,ROUND} from './logic.js';
 import {HINTS,KIND_HINTS} from './hints.js';
+import {keyboard} from './keys.js';
 
 export function createIslands({S,save,SFX,blot,speak,mark,today,ri,rnd,shuf,map,mathPlay,fracCheck,parentGate,IC,muteBtn}){
 const any=a=>a[ri(0,a.length-1)];
-const root=document.createElement('div');root.id='isl';root.hidden=true;document.body.append(root);
+const root=document.createElement('div');root.id='isl';root.hidden=true;document.body.append(root);keyboard(root);
 /* ---------- saved progress ---------- */
 if(!S.isl||typeof S.isl!=='object')S.isl={};
 if(!S.isl.n||typeof S.isl.n!=='object')S.isl.n={};
@@ -121,21 +122,27 @@ const setW=w=>{curW=w;S.isl.world=w;save()};
 const acct=n=>window.__account?.enabled()?`<button data-a="${n}" class="iic iacct" aria-label="Account and learners">${S.name?`<b>${String(S.name).charAt(0).toUpperCase()}</b>`:'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.500-4 4.500-6 8-6s6.500 2 8 6"/></svg>'}</button>`:'';
 const goHome=()=>{leave();const h=document.getElementById('home');h.hidden=false;h.scrollTop=0};
 const toReport=b=>()=>{leave();parentGate(()=>{const f=document.getElementById('full');if(f)f.hidden=true;b()})};
+/* while payments are off, Plus is free, so a learner who was placed on a Plus island simply starts there */
+const FREE_NOW=1,PAID_PLAN=0;
+/* the island for the learner's level. If theirs is not built yet, the last one that is */
+const placedOn=x=>{const p=S.place|0,L=inW('frac').filter(y=>y.built);return p>=x.ch[0]&&(p<=x.ch[1]||x===L.at(-1))};
+/* a level the islands do not reach yet: say so plainly */
+const beyond=()=>(S.checks||[]).length&&(S.place|0)>Math.max(...inW('frac').filter(y=>y.built).map(y=>y.ch[1]))?S.place|0:0;
 /* what to do next: the first unfinished island in the world you were in, then the other world */
-function nextUp(){for(const w of [curW,...Object.keys(WORLDS).filter(k=>k!==curW)])for(const x of inW(w)){if(!isOpen(artOf(x))||needsPlus(x.id)||(w==='frac'&&(S.place|0)>x.ch[1]&&!stars(x.id)&&inW(w).some(y=>y.built&&y.ch[0]>x.ch[0])))continue;const k=nextStep(x.id);if(k>=0)return{x,k}}return null}
+function nextUp(){for(const w of [curW,...Object.keys(WORLDS).filter(k=>k!==curW)])for(const x of inW(w)){if(!isOpen(artOf(x))||(needsPlus(x.id)&&!(FREE_NOW&&w==='frac'&&placedOn(x)))||(w==='frac'&&(S.place|0)>x.ch[1]&&!stars(x.id)&&inW(w).some(y=>y.built&&y.ch[0]>x.ch[0])))continue;const k=nextStep(x.id);if(k>=0)return{x,k}}return null}
 /* the learning home: next step, review, then every topic by level */
 const labSum=()=>{const L=S.isl.logic||{},p=Object.keys(KINDS).filter(k=>L[k]);return p.length?`${p.length} of 4 kinds tried, best level ${Math.max(...p.map(k=>L[k].lv||1))}`:'4 kinds, 4 levels each'};
 function hub(){const rv=due(),nx=nextUp(),fresh=!total(),m=S.isl.mix;back=goHome;
  const card=(w,n)=>{const L=inW(w).filter(x=>x.built),got=L.reduce((a,x)=>a+stars(x.id),0),mx=L.length*24;return`<button class="hcard" data-a="${n}"><span class="hart">${L.map(x=>ART.island(artOf(x),true)).join('')}</span><span class="htx"><b>${WORLDS[w].topic}</b><small>${WORLDS[w].sub}</small><span class="hbar"><i style="width:${got/mx*100}%"></i></span><small>${got?`${got} of ${mx} stars`:`${L.length} islands, ${L.length*8} steps`}</small></span></button>`};
  show(`<div class="ihead"><button data-a="0" class="backb" aria-label="Back to the MathBlot home page">${HOME}<span>Home</span></button><h1>${S.name?`Hi ${String(S.name).replace(/[<>&"]/g,'')}`:'What to learn'}</h1><span class="ipill">${star(1,22)} ${total()}</span>${acct(1)}</div>
  <div class="hub">
- ${nx?`<section class="hnext"><span class="hblot">${blot('happy')}</span><div><small>${fresh?'Start here':'Next for you'}</small><h2>${title(nx.x.id,NODES[nx.k])}</h2><p>${nx.x.name}, step ${nx.k+1} of 8</p></div><button class="hgo" data-a="2">${fresh?'Start':'Continue'}</button></section>`:''}
+ ${nx?`<section class="hnext"><span class="hblot">${blot('happy')}</span><div><small>${fresh?'Start here':'Next for you'}</small><h2>${title(nx.x.id,NODES[nx.k])}</h2><p>${nx.x.name}, step ${nx.k+1} of 8</p>${beyond()&&wOf(nx.x)==='frac'?`<p class="hnote">Your check says chapter ${beyond()}. We are still building that island. This is the closest one, and you can jump straight to its Challenges.</p>`:''}</div><button class="hgo" data-a="2">${fresh?'Start':'Continue'}</button></section>`:''}
  ${rv?`<div class="irevbar"><span>${blot('think')}</span><p>${rv.s==='improving'?`You nearly have <b>${CHAP[rv.i][rv.c]}</b>. Show Blot once more?`:`Blot thinks you may have forgotten <b>${CHAP[rv.i][rv.c]}</b>. Prove him wrong?`}</p><button data-a="3" class="irev">Quick review: 3 questions</button></div>`:''}
  <h3>Reasoning</h3><div class="hgrid"><button class="hcard" data-a="11"><span class="hart one lab">${LOGIC.art.seats()}</span><span class="htx"><b>Logic Lab</b><small>Clues, secret rules, true and false labels, and balance puzzles. Blot tries them too.</small><small>${labSum()}</small></span></button><button class="hcard" data-a="6"><span class="hart one">${blot('oops')}</span><span class="htx"><b>Catch Blot</b><small>Blot shows his working. Find the line where it breaks. Careful, sometimes he is right!</small><small>${m?`Best: ${m.best} of 5 first time`:'New every time'}</small></span></button></div>
  <h3>Maths</h3><div class="hgrid">${card('frac',4)}${card('mul',5)}${card('dec',10)}</div>
  <p class="hsoon">Being built next: <b>patterns and sequences</b>, then algebra, graphs and probability.</p>
  <div class="ifootbar"><button data-a="7" class="ilink">Parent report</button><button data-a="8" class="ilink">2-minute fraction check</button>${S.done?'<button data-a="9" class="ilink">My town</button>':''}</div></div>`,
- [goHome,()=>window.__account?.open(),()=>{setW(wOf(nx.x));run(nx.x.id,nx.k)},()=>rv&&run(rv.i,rv.c===0?1:4,1),()=>{setW('frac');mapScreen()},()=>{setW('mul');mapScreen()},()=>run(0,0,0,1),toReport(hub),()=>{leave();fracCheck()},()=>{leave();map()},()=>{setW('dec');mapScreen()},labScreen],'iv-hub');speak(fresh?'Start here':'What to learn')}
+ [goHome,()=>window.__account?.open(),()=>{if(needsPlus(nx.x.id)){S.plus={early:1,since:today()};save()}setW(wOf(nx.x));run(nx.x.id,nx.k)},()=>rv&&run(rv.i,rv.c===0?1:4,1),()=>{setW('frac');mapScreen()},()=>{setW('mul');mapScreen()},()=>run(0,0,0,1),toReport(hub),()=>{leave();fracCheck()},()=>{leave();map()},()=>{setW('dec');mapScreen()},labScreen],'iv-hub');speak(fresh?'Start here':'What to learn')}
 /* what is open and the next one being built, not a row of empty islands */
 function mapScreen(){const W=WORLDS[curW],every=inW(curW),nb=every.filter(x=>x.built).length,L=every.slice(0,nb+1),later=every.length-L.length,few=L.length<5,tall=innerWidth<innerHeight,P=few?(L.length===4?(tall?[[28,17],[70,39],[30,61],[70,83]]:[[14,60],[38,32],[62,62],[86,34]]):tall?[[30,16],[68,48],[32,80]]:[[20,60],[50,34],[80,60]]):tall?POS.tall:POS.wide,cur=L.findIndex(x=>isOpen(artOf(x))&&!done(x.id));back=hub;
  const path=P.map(([x,y])=>`${x},${y}`).join(' ');const place=curW==='frac'&&(S.checks||[]).length?S.place||0:0,pl=place?L.findIndex(x=>place>=x.ch[0]&&place<=x.ch[1]):-1;
@@ -197,7 +204,7 @@ function pizzaNight(i,k){const P=S.isl.pizza&&typeof S.isl.pizza==='object'?S.is
   close:won=>won&&first?reward(i):islandScreen(i)})}).catch(e=>{console.warn('Pizza Night could not start, using the Boss Hunt.',e);if(!left)old()})}
 function run(i,k,rev=0,mix=0,plain=0){if(i===1&&!rev&&!mix&&!plain&&NODES[k].id==='boss')return pizzaNight(i,k);const lab=typeof mix==='string'?mix:'',n=lab?{id:'logic',k:'puzzle',ch:2,t:KINDS[lab].t}:mix?{id:'mix',k:'puzzle',ch:2,t:'Catch Blot'}:NODES[k],set=lab?{items:()=>LOGIC.items(lab,labLv(lab))}:mix?{items:mixSet}:CONTENT[i][n.id];let idx=0,miss=0,clean=0,d=rev?2:n.k==='challenge'||n.k==='boss'?2:1,items=set.items(d),cur=null,boss=n.k==='boss';const N=rev?Math.min(3,set.count||items.length):set.count||items.length;
  back=()=>lab?labScreen():rev||mix?hub():islandScreen(i);
- const frame=()=>show(`<div class="ihead act"><button data-x="close" class="backb" aria-label="Stop and go back">${BACK}<span>Back</span></button><div class="iprog" role="progressbar" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${idx}"><i style="width:${idx/N*100}%"></i></div><span class="ikind">${rev?'Review':mix?n.t:KIND[n.k][0]}</span></div>
+ const frame=()=>show(`<div class="ihead act"><button data-x="close" class="backb" aria-label="Stop and go back">${BACK}<span>Back</span></button><div class="iprog" role="progressbar" aria-label="Question ${idx+1} of ${N}" aria-valuemin="0" aria-valuemax="${N}" aria-valuenow="${idx}"><i style="width:${idx/N*100}%"></i></div><span class="ikind">${rev?'Review':mix?n.t:KIND[n.k][0]}</span></div>
  ${boss?`<div class="ihunt" aria-label="Footprints found: ${idx} of ${N}">${[...Array(N)].map((_,q)=>`<i class="${q<idx?'on':''}"></i>`).join('')}<span class="irun" style="left:${8+(idx+1)/(N+1)*84}%">${blot(idx>=N?'oops':'happy')}</span></div>`:''}
  <div class="iwork" id="iw"></div><div class="ifoot"><div class="iside"><div class="iface">${blot('happy')}</div>${n.k==='learn'?'':'<button class="ihint" data-hint>Hint</button>'}</div><div class="italk"><p class="ibub" id="ib" aria-live="polite"></p><div class="ibtns" id="ibs"></div></div></div>`,[],`iv-act k-${n.k}`);
  root.onclick=null;
@@ -216,7 +223,7 @@ function run(i,k,rev=0,mix=0,plain=0){if(i===1&&!rev&&!mix&&!plain&&NODES[k].id=
   no:(tagged,face='think')=>{const[code,msg]=untag(tagged);api.fool(code);miss++;cur.tries=(cur.tries||0)+1;d=Math.max(1,d-1);if(cur.tries>=(cur.max||2)&&cur.reveal){SFX.sad();over();cur.reveal();say_('think',(msg?msg+' ':'')+(cur.answer||'Here is the answer.'),[[idx+1<N?'Next':'Finish',next,'go']]);cur.lock&&cur.lock();return}say_(face,(msg||'Not quite. Look again.')+(asked?`<small class="iasked">${asked}</small>`:''),cur.again||[])},
   btns:b=>{cbtn=b;root.querySelector('#ibs').innerHTML=b.map((x,q)=>`<button data-a="${q}" class="${x[2]||''}">${x[0]}</button>`).join('');bind(b.map(x=>x[1]))},
   work:()=>root.querySelector('#iw')};
- const next=()=>{const first=!cur.tries&&!cur.slip;if(n.k!=='learn'){mistakes(cur.codes||[],cur.fooled,first);if(!mix)record(i,n.ch,first,cur.fmt,rev||n.k==='challenge')}if(mix&&first)clean++;if(first&&n.k!=='learn')d=Math.min(3,d+1);idx++;if(idx>=N)return finish();if(set.count){items=set.items(d)}mount()};
+ const next=()=>{const first=!cur.tries&&!cur.slip;if(n.k!=='learn'){mistakes(cur.codes||[],cur.fooled,first);if(!mix)record(i,n.ch,first,cur.fmt,rev||n.k==='challenge');else if(cur.sk)record(cur.sk[0],cur.sk[1],first,cur.fmt,1)}if(mix&&first)clean++;if(first&&n.k!=='learn')d=Math.min(3,d+1);idx++;if(idx>=N)return finish();if(set.count){items=set.items(d)}mount()};
  const mount=()=>{frame();root.querySelector('[data-x=close]').onclick=()=>{SFX.tap();back()};{const h=root.querySelector('[data-hint]');if(h)h.onclick=hint;hints=0}cur=(set.count?items[idx%items.length]:items[idx]);if(typeof cur==='function')cur=cur(d);cur.tries=0;cur.slip=0;cur.fooled=new Set;cur.mount(api);window.__icur=cur};
  const finish=()=>{if(lab){const lv=labLv(lab),o=S.isl.logic[lab]||{lv:1,n:0,best:0},up=clean>=2&&lv<TOP&&(o.lv||1)===lv;S.isl.logic[lab]={lv:Math.max(o.lv||1,up?lv+1:lv),n:(o.n|0)+1,best:Math.max(o.best|0,(lv-1)*10+clean)};mark();save();SFX.win();
   show(`<div class="idone"><div class="ibig">${blot(clean>=2?'oops':'happy')}</div><h2>${up?`Level ${lv+1} unlocked!`:`${clean} of ${N} without help`}</h2><p>${up?`You solved ${clean} of ${N} without help. The next ones are trickier.`:clean===N?'Perfect thinking. Blot is taking notes!':clean>=2?'Strong thinking!':'Hard ones! Solve 2 without help to move up. Going slowly is not a mistake.'}</p><div class="irow"><button data-a="0" class="go">${up?`Play level ${lv+1}`:'Another round'}</button><button data-a="1">Logic Lab</button></div></div>`,[()=>{if(up)labPick[lab]=lv+1;run(0,0,0,lab)},labScreen],'iv-done');return}
@@ -231,8 +238,10 @@ function run(i,k,rev=0,mix=0,plain=0){if(i===1&&!rev&&!mix&&!plain&&NODES[k].id=
 const LEVELS=['started','practising','improving','understood'],LEVEL_KID={started:'Just started',practising:'Practising',improving:'Getting stronger',understood:'Understood',review:'Needs another look'};
 const NEXT_KID={'more practice':'A bit more practice will do it.','the same again on another day':'Come back tomorrow and show it again.','a Challenge stop':'Try the Challenge stop next.','a different kind of puzzle':'Try it in a different kind of puzzle.','a short review':'Blot will ask you again soon.'};
 function meter(k){const x=describe(S.isl.ev[k]),at=x.level==='review'?2:LEVELS.indexOf(x.level);return at<0?'':`<div class="imeter"><b>${chapName(k).replace(/ \(.*/,'')}</b><span class="imbar" role="img" aria-label="${LEVEL_KID[x.level]}, step ${at+1} of 4">${LEVELS.map((_,q)=>`<i class="${q<=at?'on':''}"></i>`).join('')}</span><span>${LEVEL_KID[x.level]}${x.level==='understood'?'!':'. '+(NEXT_KID[x.next]||'')}</span></div>`}
+/* which chapter of an island each of Blot's mistakes belongs to, so a mixed round counts towards the right skill */
+const MIX_CH={1:{M1:0,M4:1},2:{M4:0,M5:1,M6:1},3:{M7:0,M2:1},11:{T3:0,T2:1},12:{T5:0,T7:1},13:{T6:0,M19:1},21:{D2:0,D1:1},22:{D3:0,D4:1,D5:1},23:{P2:1}};
 /* Catch Blot: only the puzzles where he shows his thinking, from islands that are open */
-function mixSet(){const got=[],seen=new Set;const from=x=>{for(const id of ['c1c','c2c','boss','pz'])for(const it of CONTENT[x.id][id].items(2))if(it&&(it.fmt==='think'||it.fmt==='wrong')){const k=it.fmt+(it.lines?it.lines.join('|'):it.why);if(!seen.has(k)){seen.add(k);got.push(it)}}};
+function mixSet(){const got=[],seen=new Set;const from=x=>{for(const id of ['c1c','c2c','boss','pz'])for(const it of CONTENT[x.id][id].items(2))if(it&&(it.fmt==='think'||it.fmt==='wrong')){const ch=id==='c1c'?0:id==='c2c'?1:MIX_CH[x.id]?.[it.codes?.[0]];if(ch===undefined)continue;it.sk=[x.id,ch];const k=it.fmt+(it.lines?it.lines.join('|'):it.why);if(!seen.has(k)){seen.add(k);got.push(it)}}};
  const L=ISLANDS.filter(x=>x.built);L.filter(x=>isOpen(artOf(x))).forEach(from);if(got.length<7)L.filter(x=>!isOpen(artOf(x))).forEach(from);
  const w=shuf(got.filter(x=>x.fmt==='wrong')),t=shuf(got.filter(x=>x.fmt==='think'));return shuf([...w.slice(0,3),...t.slice(0,2),...w.slice(3),...t.slice(2)].slice(0,5))}
 /* ---------- the Logic Lab ---------- */
@@ -266,7 +275,9 @@ function reward(i){const W_=inW(wOf(byId(i))),nx=W_[W_.indexOf(byId(i))+1],R=REW
  <div class="iprize">${pz.svg}${pet.svg}</div>
  <p class="inew">${pet.name} joined your crew.${S.isl.got.length>1?` Your crew: ${S.isl.got.map(k=>PET[k]?.name.split(' ')[0]).filter(Boolean).join(', ')}.`:''}</p>${nx?`<p class="ismall">${nx.built?needsPlus(nx.id)?`Next stop: <b>${nx.name}</b>, with MathBlot Plus.`:`Next stop: <b>${nx.name}</b>. Its boat is waiting.`:`Next stop: <b>${nx.name}</b>. It opens in a coming update, so you will be the first to sail there.`}</p>`:''}${nx&&nx.built&&needsPlus(nx.id)?'<button data-a="1" class="go">See MathBlot Plus</button><button data-a="0" class="ilink">Back to the map</button>':'<button data-a="0" class="go">Back to the map</button>'}</div>`,[mapScreen,()=>plusScreen(nx.id)],'iv-done');speak('You caught Blot! Island complete.')}
 /* ---------- MathBlot Plus: what a family pays for ---------- */
-const needsPlus=id=>!!byId(id)?.plus&&!S.plus;
+/* The paid plan is hidden for now: everything is open to everyone. Set PAID_PLAN to 1 to bring it back, with its screen below.
+   Before that: put the plans back on the homepage (docs/paid-plan.md) and update terms.html */
+const needsPlus=id=>!!PAID_PLAN&&!!byId(id)?.plus&&!S.plus;
 const TICK='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#22b08a"/><path d="M7 12.500l3.200 3.200L17 9" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function plusScreen(nextId){const nx=byId(nextId);back=mapScreen;
  show(`<div class="ihead"><button data-a="0" class="backb" aria-label="Back to the map">${BACK}<span>Back</span></button><h1>MathBlot Plus</h1></div>

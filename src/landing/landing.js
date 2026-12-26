@@ -89,7 +89,7 @@ draw();
 let open_=()=>{};window.__lpOpen=f=>open_=f;
 /* returning players */
 if(back){$h('newacts').hidden=true;$h('backacts').hidden=false;$h('cont').hidden=false;document.querySelector('#home .lp-nav [data-start]').hidden=true;/* one main button in the bar */
- const n=Object.values((saved.isl||{}).n||{}).reduce((a,b)=>a+(b|0),0);$h('prog').innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 1.500l3.200 6.800 7.300.9-5.400 5.100 1.400 7.300L12 18l-6.500 3.600 1.400-7.300L1.500 9.200l7.300-.9Z" fill="#ffcf33" stroke="${INK}" stroke-width="1.600"/></svg>${n} stars so far`}
+ const n=Object.values((saved.isl||{}).n||{}).reduce((a,b)=>a+(b|0),0);$h('prog').innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 1.500l3.200 6.800 7.300.9-5.400 5.100 1.400 7.300L12 18l-6.500 3.600 1.400-7.300L1.500 9.200l7.300-.9Z" fill="#ffcf33" stroke="${INK}" stroke-width="1.600"/></svg>${n} star${n===1?'':'s'} so far`;$h('prog').hidden=!n}
 const goOn=()=>{$h('home').hidden=true;if(window.__toIslands)window.__toIslands()};
 $h('cont').onclick=goOn;$h('cont2').onclick=goOn;
 /* nav shadow when scrolled */

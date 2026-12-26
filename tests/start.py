@@ -29,7 +29,7 @@ with sync_playwright() as p:
             if g.evaluate('!!window.__vy'):break
             g.wait_for_timeout(50)
         return g.inner_text('body')
-    isl,pl=start('cls','adv');ok('Ahoy, Captain' in voy(),'Advanced takes the check')
+    isl,pl=start('me','adv');ok('Ahoy, Captain' in voy(),'Advanced takes the check')
     isl,pl=start('me','ns');ok('Ahoy, Captain' in voy(),'Not sure takes the check')
     isl,pl=start('kid','beg',True);ok('Ahoy, Captain' in voy(),'"Take the check instead" takes the check')
     print('ERR',er);ok(not er,'no page errors')

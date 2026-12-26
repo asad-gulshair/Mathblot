@@ -2,13 +2,12 @@
 
 **Play it now: [mathblot.mathblotapp.workers.dev](https://mathblot.mathblotapp.workers.dev/)** (free, no sign-up)
 
-Maths that makes you think. Blot the robot is always sure of himself, and
-often wrong: you solve the puzzle first, then catch his mistake and explain
-why. Topic by topic, in the order schools teach it, for ages 7 to adult.
+Find out what your child really understands in maths. For ages 8 to 12, and
+anyone older who wants to play. Blot the robot is always sure of himself, and
+often wrong: you solve the puzzle first, then catch his mistake and explain why.
 
 What's open now: three topics (Fractions, Multiply and divide, Decimals and
-percentages) with 9 islands and 72 steps, Catch Blot reasoning puzzles, today's puzzle at 3 levels, a 2-minute
-level check, skill tracking with review, and a weekly parent report.
+percentages) with 9 islands and 72 steps, Catch Blot and the Logic Lab, a 2-minute level check for fractions, skill tracking with review, and a weekly parent report.
 
 ## Quick start
 Needs [Node.js 20+](https://nodejs.org).
@@ -61,5 +60,5 @@ To add Supabase, follow [`supabase/README.md`](supabase/README.md), then copy
 `public/_headers` sets long caching for built files and security headers, including a Content Security Policy that only allows this site and Supabase. The tests serve the site with the same headers. Pages serves `404.html` for unknown addresses and drops `.html` from links.
 
 ## Status
-- Done: privacy and terms pages, bundled fonts (no third-party requests), works without 3D graphics, front page, 2-minute fraction check with explained answers, Island 1 (Pizza Island), Island 2 (Sweet Shop Isle), Island 3 (Frog Path), MathBlot Plus screen (early access, payments not live), 3D town, parent report
-- Next: Islands 4–8, payments (Paddle or Lemon Squeezy), sign-in with Supabase, adult mode, teacher view
+- Done: privacy and terms pages, bundled fonts (no third-party requests), works without 3D graphics, front page, 2-minute fraction check with explained answers, Island 1 (Pizza Island), Island 2 (Sweet Shop Isle), Island 3 (Frog Path), paid plan (hidden, see `docs/paid-plan.md`), 3D town, parent report
+- Next: Islands 4–8, payments (Paddle or Lemon Squeezy), sign-in with Supabase, class tools for teachers

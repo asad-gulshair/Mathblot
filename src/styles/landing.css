@@ -25,7 +25,7 @@
 #home .lp-nav nav a{font-weight:600;color:#2a1f5c;text-decoration:none;font-size:17px}
 #home .lp-nav nav a:hover{text-decoration:underline;text-underline-offset:5px}
 #home .logo{display:flex;align-items:center;gap:8px;font:800 30px/1 "Baloo 2",sans-serif;color:#2a1f5c;text-decoration:none}
-#home .logo i{font-style:normal;color:#7a5cf0}
+#home .logo i{font-style:normal;color:#5131cf}
 #home .logo .bl{width:46px;display:block}#home .bl svg{width:100%;height:auto;display:block}
 #home .lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#ffcf33;color:#2a1f5c;font:800 21px/1 "Baloo 2",sans-serif;padding:15px 30px;border-radius:20px;border:3px solid #2a1f5c;box-shadow:0 6px 0 #2a1f5c;cursor:pointer;text-decoration:none;transition:transform .08s,box-shadow .08s;text-align:center}
 #home .lp-btn:hover{background:#ffd84f}
@@ -42,7 +42,7 @@
 #home .lp-lead{font-size:21px;line-height:1.5;margin:0 0 30px;max-width:32em;color:#2a1f5c}
 #home .lp-acts{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 #home .lp-acts[hidden]{display:none}
-#home .lp-prog{display:inline-flex;align-items:center;gap:6px;font:700 19px/1.2 "Baloo 2",sans-serif;background:#fff;border:3px solid #2a1f5c;border-radius:99px;padding:8px 16px}
+#home .lp-prog:not([hidden]){display:inline-flex;align-items:center;gap:6px;font:700 19px/1.2 "Baloo 2",sans-serif;background:#fff;border:3px solid #2a1f5c;border-radius:99px;padding:8px 16px}
 #home .lp-chips{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0;padding:0}
 #home .lp-chips li{background:#ffffffc8;border-radius:99px;padding:7px 16px;font-weight:600;font-size:16px}
 #home .lp-hart{position:relative}
@@ -99,7 +99,7 @@
 #home .lp-isl svg{width:150px;height:auto}
 #home .lp-isl b{font:800 21px/1.1 "Baloo 2",sans-serif}
 #home .lp-isl span{font-size:15px;color:#4b4378;margin-top:4px}
-#home .lp-isl em{font-style:normal;font:700 14px/1 Lexend,sans-serif;margin-top:10px;padding:5px 12px;border-radius:99px;background:#22b08a;color:#fff}
+#home .lp-isl em{font-style:normal;font:700 14px/1 Lexend,sans-serif;margin-top:10px;padding:5px 12px;border-radius:99px;background:#0f7a5a;color:#fff}
 #home .lp-isl .soon em{background:#e4e0f5;color:#4b4378}
 #home .lp-next{display:flex;align-items:center;gap:16px;margin-top:30px;background:#fff;border:3px solid #2a1f5c;border-radius:24px;padding:14px 22px;max-width:760px}
 #home .lp-next .bl{width:64px;flex:none}#home .lp-next p{margin:0;font-size:18px}
@@ -188,7 +188,7 @@
 #home .lp-path span{font-size:14px;color:#4b4378;flex:1}
 #home .lp-path em{font-style:normal;font-size:13px;font-weight:700;align-self:flex-start;border-radius:99px;padding:4px 10px;background:#e4e0f5;color:#4b4378;margin-top:6px}
 #home .lp-path li.open{border-color:#2a1f5c;box-shadow:0 6px 0 #22b08a;background:#e6f8ee}
-#home .lp-path li.open em{background:#22b08a;color:#fff}
+#home .lp-path li.open em{background:#0f7a5a;color:#fff}
 #home .lp-path li.next{border-color:#2a1f5c;border-style:dashed}
 #home .lp-path li.next em{background:#ffcf33;color:#2a1f5c}
 #home .lp-sec#path{background:#fff8ec}
@@ -280,7 +280,7 @@
 #home .lp-open-isl span{width:118px;display:block}#home .lp-open-isl svg{width:100%;height:auto;display:block}
 #home .lp-open-t h3{font-size:30px;margin:6px 0 6px}
 #home .lp-open-t p{margin:0 0 16px;font-size:17px;color:#3d3566;max-width:42em}
-#home .lp-badge{display:inline-block;background:#22b08a;color:#fff;font:700 14px/1 "Lexend",sans-serif;padding:6px 12px;border-radius:99px}
+#home .lp-badge{display:inline-block;background:#0f7a5a;color:#fff;font:700 14px/1 "Lexend",sans-serif;padding:6px 12px;border-radius:99px}
 #home .lp-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:3px solid #2a1f5c}
 #home .lp-levels article{padding:24px 26px 6px 0}
 #home .lp-levels article+article{padding-left:26px;border-left:1px solid #2a1f5c30}
@@ -290,16 +290,17 @@
 #home .lp-levels li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #2a1f5c18;font-size:16px;color:#7a739e}
 #home .lp-levels li.on{color:#2a1f5c;font-weight:600}
 #home .lp-levels li em{font-style:normal;font-size:13px;font-weight:700;padding:3px 9px;border-radius:99px;background:#efedf8;color:#5a5088;white-space:nowrap;align-self:center}
-#home .lp-levels li.on em{background:#22b08a;color:#fff}
+#home .lp-levels li.on em{background:#0f7a5a;color:#fff}
 #home .lp-depth{margin:30px 0 0;font-size:17px;color:#3d3566;max-width:46em;line-height:1.55}
 /* who it's for */
-#home .lp-ages4{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+#home .lp-ages4{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
 #home .lp-ages4 svg{width:86px;height:auto;display:block;margin-bottom:12px}
 #home .lp-ages4 h3{font-size:24px;margin-bottom:6px}
 #home .lp-ages4 p{margin:0;font-size:16px;line-height:1.5;color:#4b4378}
-@media(max-width:1000px){#home .lp-how4{grid-template-columns:repeat(2,1fr);gap:28px 20px}#home .lp-ages4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1000px){#home .lp-how4{grid-template-columns:repeat(2,1fr);gap:28px 20px}}
 @media(max-width:760px){#home .lp-levels{grid-template-columns:1fr}#home .lp-levels article,#home .lp-levels article+article{padding:22px 0 8px;border-left:0;border-top:1px solid #2a1f5c30}#home .lp-levels article:first-child{border-top:0}}
 @media(max-width:700px){#home .lp-open{grid-template-columns:1fr;padding:18px}#home .lp-open-isl span{width:84px}}
+@media(max-width:760px){#home .lp-ages4{grid-template-columns:1fr}}
 @media(max-width:560px){#home .lp-how4,#home .lp-ages4{grid-template-columns:1fr}
  #home .lp-hero h1{font-size:40px}#home .lp-lead{font-size:18px;margin-bottom:18px}
  #home .lp-acts{gap:10px;flex-wrap:nowrap}#home .lp-acts .lp-btn.big{flex:1;font-size:18px;padding:13px 10px;white-space:nowrap}
@@ -322,3 +323,5 @@
 #home section[id]{scroll-margin-top:36px}
 @media(max-width:900px){#home section[id]{scroll-margin-top:56px}}
 @media(max-width:560px){#home .hpz-stage:has(.hpz-lines) .hpz-blot{flex-basis:58px;width:58px}#home .hpz-stage:has(.hpz-lines) .hpz-bub{padding:10px}}
+#home .opts.c2{grid-template-columns:repeat(2,1fr)}@media(max-width:560px){#home .opts.c2{grid-template-columns:1fr}}
+#home #free .lp-acts{flex-wrap:wrap}#home #free .lp-btn{white-space:nowrap}

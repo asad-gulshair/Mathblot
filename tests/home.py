@@ -31,7 +31,7 @@ with sync_playwright() as p:
         if not g.evaluate("document.getElementById('setup').hidden"):opened+=1
         g.keyboard.press('Escape');g.evaluate("document.getElementById('setup').hidden=true");g.wait_for_timeout(60)
     vis=g.evaluate("[...document.querySelectorAll('#home [data-start]')].filter(b=>b.offsetParent!==null).length")
-    ok(opened==vis and vis>=6,f'all {vis} visible Play buttons open setup ({opened})')
+    ok(opened==vis and vis>=5,f'all {vis} visible Play buttons open setup ({opened})')
     t=g.inner_text('#home')
     ok('3D town' not in t and 'Fractions you really understand' not in t,'no out-of-date claims')
     ok(g.evaluate("document.querySelector('.lp-hpz').getBoundingClientRect().top")<(844 if 'm' in sys.argv else 800),'live puzzle starts on the first screen')

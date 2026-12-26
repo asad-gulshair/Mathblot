@@ -50,6 +50,9 @@ RUNS = [
     ('logic.py', []),
     ('logic.py', ['m']),
     ('sync.py', []),
+    ('keys.py', []),
+    ('stageb.py', []),
+    ('stageb.py', ['m']),
     ('mistakes.py', []),
     ('mistakes.py', ['m']),
 ]
